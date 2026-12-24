@@ -74,6 +74,8 @@ func test_gameplay_tap_research_and_era_flow() -> void:
 	game.get_viewport().push_input(up, true)
 	await _frames(2)
 	check_eq(m.total_clicks, 1, "a real click on the world counts")
+	var world: WorldView = game.find_children("*", "WorldView", true, false)[0]
+	check(world.is_bouncing(), "the world bounces on a tap")
 	check_big(m.amount("interaction_energy"), BigNumber.one(), "tap gives energy")
 	var research_button: IconButton = game.find_child("ResearchButton", true, false)
 	check(research_button != null and research_button.visible, "round research button in the HUD")

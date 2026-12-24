@@ -3,7 +3,7 @@
 Design source of truth: `docs/GDD.md` (Russian). Items marked УТВЕРЖДЕНО are owner decisions — do not change them without asking. ПРЕДЛОЖЕНИЕ/TBD may be refined.
 
 ## Engine & language
-- Godot **4.5**, Mobile renderer, typed GDScript.
+- Godot **4.8**, Mobile renderer, typed GDScript.
 - `debug/gdscript/warnings/untyped_declaration=2`: every `var` needs a type (`: T` or `:=`), otherwise it is a compile error.
 - Autoload scripts have **no** `class_name` (it would clash with the singleton name).
 - Never name a method `_set`/`_get` on a Node — those are engine virtuals.

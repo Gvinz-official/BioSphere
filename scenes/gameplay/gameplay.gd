@@ -370,6 +370,7 @@ func _on_save_failed(_slot: int, _err: Error) -> void:
 
 func _on_world_tapped(screen_pos: Vector2) -> void:
 	var gain := model.click()
+	_world.play_tap_bounce()
 	if SettingsManager.effects_enabled and not gain.is_zero():
 		FloatingText.spawn(self, "+" + LocalizationManager.format_number(gain), screen_pos,
 			UiTheme.palette(_palette_name)["accent_alt"])

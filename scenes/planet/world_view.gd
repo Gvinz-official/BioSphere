@@ -16,6 +16,11 @@ const ZOOM_MIN: float = 2.4
 const ZOOM_MAX: float = 9.0
 const PITCH_LIMIT: float = 1.35
 const IDLE_SPIN: float = 0.06 ## rad/s when the player is not touching the world.
+const TAP_SQUASH: float = 0.86
+const TAP_SQUASH_SEC: float = 0.06
+const TAP_SPRING_SEC: float = 0.5
+const RIPPLE_SEC: float = 0.7
+const RIPPLE_POOL: int = 4
 const TRANSITION_SEC: float = 1.6
 
 var _flags: Dictionary = {}
@@ -70,6 +75,9 @@ var _stellar_jet: MeshInstance3D
 var _swarm: MultiMeshInstance3D
 var _galaxy: MultiMeshInstance3D
 var _colony_colors: Array[Color] = []
+var _bounce: Tween
+var _ripples: Array[MeshInstance3D] = []
+var _next_ripple: int = 0
 
 
 func _ready() -> void:
@@ -81,6 +89,7 @@ func _ready() -> void:
 	_build_rocks()
 	_build_planet()
 	_build_life_layers()
+	_build_ripples()
 	_update_camera()
 	apply_flags({}, false)
 
@@ -242,15 +251,51 @@ func hit_test(screen_pos: Vector2) -> bool:
 		return false
 	var origin := _camera.project_ray_origin(screen_pos)
 	var dir := _camera.project_ray_normal(screen_pos)
-	var radius := 1.15
-	if not _has("dust_cloud"):
-		radius = 1.4
-	elif not _has("planet_formed"):
-		radius = 1.6
+	var radius := _body_radius()
 	# Ray–sphere intersection at the origin.
 	var b := origin.dot(dir)
 	var c := origin.length_squared() - radius * radius
 	return b * b - c >= 0.0 and -b > 0.0
+
+
+## Radius of the tappable central body at the current stage.
+func _body_radius() -> float:
+	if not _has("dust_cloud"):
+		return 1.4
+	if not _has("planet_formed"):
+		return 1.6
+	return 1.15
+
+
+## A tap on the central body: the world gives a quick springy bounce and a
+## ring of light spreads from it. Skipped when effects are off.
+func play_tap_bounce() -> void:
+	if not _effects:
+		return
+	if _bounce and _bounce.is_valid():
+		_bounce.kill()
+	_bounce = create_tween()
+	_bounce.tween_property(_pivot, "scale", Vector3.ONE * TAP_SQUASH, TAP_SQUASH_SEC) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_bounce.tween_property(_pivot, "scale", Vector3.ONE, TAP_SPRING_SEC) \
+		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	var ripple := _ripples[_next_ripple]
+	_next_ripple = (_next_ripple + 1) % _ripples.size()
+	var r := _body_radius()
+	ripple.visible = true
+	ripple.scale = Vector3.ONE * r * 1.6
+	var mat: StandardMaterial3D = ripple.material_override
+	mat.albedo_color.a = 1.0
+	var tw := ripple.create_tween().set_parallel(true)
+	tw.tween_property(ripple, "scale", Vector3.ONE * r * 4.6, RIPPLE_SEC).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# The ring stays bright while it spreads, then fades out.
+	tw.tween_property(mat, "albedo_color:a", 0.0, RIPPLE_SEC).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(ripple.hide)
+
+
+## True while the tap bounce is playing.
+func is_bouncing() -> bool:
+	return _bounce != null and _bounce.is_running()
 
 
 ## Showcase framing for menus: the world shifted sideways on screen (camera
@@ -819,3 +864,34 @@ func _build_galactic_layers() -> void:
 	_galaxy.rotation = Vector3(0.9, 0.0, 0.35)
 	add_child(_galaxy)
 	_galaxy.visible = false
+
+
+## A few billboard rings reused for tap ripples (drawn over the body).
+func _build_ripples() -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.55, 0.72, 0.9, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	for i in RIPPLE_POOL:
+		var ring := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE
+		ring.mesh = quad
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.no_depth_test = true
+		mat.albedo_texture = tex
+		mat.albedo_color = Color(0.75, 0.95, 1.0, 0.0)
+		ring.material_override = mat
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ring.visible = false
+		add_child(ring)
+		_ripples.append(ring)
