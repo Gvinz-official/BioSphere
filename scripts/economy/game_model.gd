@@ -537,6 +537,7 @@ func perform_prestige(prestige_id: String, next_planet: String = "", seed: int =
 	resources_changed.emit()
 	colonies_changed.emit()
 	prestige_performed.emit(prestige_id, gained)
+	_discover_species(true)
 	check_achievements()
 	return true
 
@@ -890,6 +891,24 @@ func _emit_unlock_changes(before: Modifiers) -> void:
 		if not discovered.has(entry_id) and not content.entry(entry_id).is_empty():
 			discovered.append(entry_id)
 			entry_discovered.emit(entry_id)
+	_discover_species(true)
+
+
+## Species appear when their conditions hold (GDD §6.4: guided, never random).
+func _discover_species(emit: bool) -> void:
+	for id in content.species_ids():
+		if not discovered.has(id) and Species.appears(self, content.entry(id)):
+			discovered.append(id)
+			if emit:
+				entry_discovered.emit(id)
+
+
+func species_found(rare_only: bool = false) -> int:
+	var n := 0
+	for id in content.species_ids():
+		if discovered.has(id) and (not rare_only or Species.is_rare(content.entry(id))):
+			n += 1
+	return n
 
 
 ## Records discoveries implied by current research without signalling (load).
@@ -897,6 +916,7 @@ func _sync_discoveries() -> void:
 	for entry_id: String in modifiers.discoveries:
 		if not discovered.has(entry_id) and not content.entry(entry_id).is_empty():
 			discovered.append(entry_id)
+	_discover_species(false)
 
 
 static func _serialize_amounts(src: Dictionary) -> Dictionary:

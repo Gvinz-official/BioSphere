@@ -104,6 +104,22 @@
 			"desc_key": "era.superstructures.desc",
 			"palette": "superstructures",
 			"music": "stellar"
+		},
+		{
+			"id": "clusters",
+			"order": 13,
+			"name_key": "era.clusters.name",
+			"desc_key": "era.clusters.desc",
+			"palette": "clusters",
+			"music": "stellar"
+		},
+		{
+			"id": "multiverse",
+			"order": 14,
+			"name_key": "era.multiverse.name",
+			"desc_key": "era.multiverse.desc",
+			"palette": "multiverse",
+			"music": "stellar"
 		}
 	]
 }

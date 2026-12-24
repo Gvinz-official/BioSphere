@@ -24,6 +24,7 @@ var _specialization_order: Array[String] = []
 var _era_order: Array[String] = []
 var _resource_order: Array[String] = []
 var _entry_order: Array[String] = []
+var _species_order: Array[String] = []
 var _biome_order: Array[String] = []
 var _nodes_by_era: Dictionary = {}
 var _meta_by_prestige: Dictionary = {}
@@ -57,6 +58,9 @@ static func from_raw(data: Dictionary) -> Content:
 	c._era_order = _sorted_ids(c._eras, "order")
 	c._resource_order = _sorted_ids(c._resources, "display_order")
 	c._entry_order = _ordered_ids(data.get("encyclopedia", []))
+	for id in c._entry_order:
+		if Species.is_species(c.entry(id)):
+			c._species_order.append(id)
 	c._biome_order = _ordered_ids(data.get("biomes", []))
 	c._nodes_by_era = _group(c._nodes, "era_id")
 	c._meta_by_prestige = _group(c._meta, "prestige")
@@ -173,6 +177,11 @@ func meta_nodes_for(prestige_id: String) -> Array[String]:
 
 func entry_ids() -> Array[String]:
 	return _entry_order
+
+
+## Entries that are living species with their own conditions (see [Species]).
+func species_ids() -> Array[String]:
+	return _species_order
 
 
 ## Research node whose effect discovers [param entry_id].

@@ -18,7 +18,9 @@
 				"civilization": 8,
 				"planet_mature": 15,
 				"galactic": 20,
-				"superstructures": 30
+				"superstructures": 30,
+				"clusters": 40,
+				"multiverse": 50
 			},
 			"reset_eras": [
 				"abiogenesis",
@@ -31,7 +33,9 @@
 				"space_age",
 				"colonization",
 				"galactic",
-				"superstructures"
+				"superstructures",
+				"clusters",
+				"multiverse"
 			],
 			"name_key": "prestige.evolution.name",
 			"desc_key": "prestige.evolution.desc",
@@ -55,7 +59,9 @@
 				"interplanetary": 2,
 				"colonies_established": 5,
 				"galactic": 8,
-				"superstructures": 12
+				"superstructures": 12,
+				"clusters": 16,
+				"multiverse": 20
 			},
 			"reset_eras": [
 				"matter",
@@ -70,7 +76,9 @@
 				"space_age",
 				"colonization",
 				"galactic",
-				"superstructures"
+				"superstructures",
+				"clusters",
+				"multiverse"
 			],
 			"reset_meta": [
 				"evolution"
@@ -100,7 +108,9 @@
 			},
 			"milestone_bonus": {
 				"galactic": 5,
-				"superstructures": 10
+				"superstructures": 10,
+				"clusters": 15,
+				"multiverse": 25
 			},
 			"reset_eras": [
 				"matter",
@@ -115,7 +125,9 @@
 				"space_age",
 				"colonization",
 				"galactic",
-				"superstructures"
+				"superstructures",
+				"clusters",
+				"multiverse"
 			],
 			"reset_meta": [
 				"evolution",

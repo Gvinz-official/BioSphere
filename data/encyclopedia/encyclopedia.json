@@ -539,6 +539,104 @@
 			"category": "cosmic",
 			"name_key": "entry.unknown_worlds.name",
 			"desc_key": "entry.unknown_worlds.desc"
+		},
+		{
+			"id": "dark_halo",
+			"category": "cosmic",
+			"era_id": "clusters",
+			"name_key": "entry.dark_halo.name",
+			"desc_key": "entry.dark_halo.desc"
+		},
+		{
+			"id": "gravity_lens",
+			"category": "cosmic",
+			"era_id": "clusters",
+			"name_key": "entry.gravity_lens.name",
+			"desc_key": "entry.gravity_lens.desc"
+		},
+		{
+			"id": "local_group",
+			"category": "cosmic",
+			"era_id": "clusters",
+			"name_key": "entry.local_group.name",
+			"desc_key": "entry.local_group.desc"
+		},
+		{
+			"id": "cosmic_web",
+			"category": "cosmic",
+			"era_id": "clusters",
+			"name_key": "entry.cosmic_web.name",
+			"desc_key": "entry.cosmic_web.desc"
+		},
+		{
+			"id": "quasar_engine",
+			"category": "cosmic",
+			"era_id": "clusters",
+			"name_key": "entry.quasar_engine.name",
+			"desc_key": "entry.quasar_engine.desc"
+		},
+		{
+			"id": "great_attractor",
+			"category": "cosmic",
+			"era_id": "clusters",
+			"name_key": "entry.great_attractor.name",
+			"desc_key": "entry.great_attractor.desc"
+		},
+		{
+			"id": "supercluster",
+			"category": "cosmic",
+			"era_id": "clusters",
+			"name_key": "entry.supercluster.name",
+			"desc_key": "entry.supercluster.desc"
+		},
+		{
+			"id": "quantum_foam",
+			"category": "cosmic",
+			"era_id": "multiverse",
+			"name_key": "entry.quantum_foam.name",
+			"desc_key": "entry.quantum_foam.desc"
+		},
+		{
+			"id": "fine_tuning",
+			"category": "cosmic",
+			"era_id": "multiverse",
+			"name_key": "entry.fine_tuning.name",
+			"desc_key": "entry.fine_tuning.desc"
+		},
+		{
+			"id": "pocket_universe",
+			"category": "cosmic",
+			"era_id": "multiverse",
+			"name_key": "entry.pocket_universe.name",
+			"desc_key": "entry.pocket_universe.desc"
+		},
+		{
+			"id": "world_bridge",
+			"category": "cosmic",
+			"era_id": "multiverse",
+			"name_key": "entry.world_bridge.name",
+			"desc_key": "entry.world_bridge.desc"
+		},
+		{
+			"id": "entropy_garden",
+			"category": "cosmic",
+			"era_id": "multiverse",
+			"name_key": "entry.entropy_garden.name",
+			"desc_key": "entry.entropy_garden.desc"
+		},
+		{
+			"id": "first_atom_again",
+			"category": "cosmic",
+			"era_id": "multiverse",
+			"name_key": "entry.first_atom_again.name",
+			"desc_key": "entry.first_atom_again.desc"
+		},
+		{
+			"id": "multiverse",
+			"category": "cosmic",
+			"era_id": "multiverse",
+			"name_key": "entry.multiverse.name",
+			"desc_key": "entry.multiverse.desc"
 		}
 	]
 }

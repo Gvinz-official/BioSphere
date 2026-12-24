@@ -46,7 +46,7 @@ const RESEARCH_ONLY_EFFECTS: PackedStringArray = [
 
 ## Encyclopedia categories (GDD §11.1).
 const ENTRY_CATEGORIES: PackedStringArray = [
-	"elements", "planetary", "microorganisms", "plants", "animals", "sapient", "technology", "cosmic",
+	"elements", "planetary", "microorganisms", "fungi", "plants", "animals", "sapient", "technology", "cosmic",
 ]
 
 ## World states the planet view knows how to show (GDD §7.3).
@@ -55,6 +55,7 @@ const WORLD_FLAGS: PackedStringArray = [
 	"atmosphere", "oceans", "lightning", "life_signs", "microbial_mats", "oxygen_sky",
 	"vegetation", "fauna", "settlements", "cities", "orbital", "launches", "space_station",
 	"moon_base", "dyson_swarm", "galaxy", "ring_world", "stellar_engine",
+	"galaxy_cluster", "pocket_universes",
 ]
 
 ## Tutorial condition type -> required parameters and their kinds.
@@ -181,6 +182,7 @@ static func validate(content: Dictionary) -> PackedStringArray:
 		errors.append("exactly one resource must be clickable (found %d)" % clickable)
 
 	_validate_entries(content.get("encyclopedia", []), refs, discovered, errors)
+	_validate_species(content, refs, discovered, errors)
 	_validate_biomes(content, refs, spreading, errors)
 	_validate_prestige(content.get("prestige", []), refs, resources, milestones, errors)
 	_validate_planets(content.get("planets", []), refs, milestones, errors)
@@ -362,8 +364,62 @@ static func _validate_entries(entries: Array, refs: Refs, discovered: Dictionary
 			errors.append("encyclopedia entry '%s': unknown category '%s'" % [id, entry["category"]])
 		if entry.has("era_id") and not refs.eras.has(entry["era_id"]):
 			errors.append("encyclopedia entry '%s': unknown era '%s'" % [id, entry["era_id"]])
-		if not discovered.has(id):
+		if not discovered.has(id) and not entry.has("requires"):
 			errors.append("encyclopedia entry '%s': no research node discovers it" % id)
+
+
+## Species conditions must be reachable in one run (see [Species]).
+static func _validate_species(content: Dictionary, refs: Refs, discovered: Dictionary, errors: PackedStringArray) -> void:
+	var era_order := {}
+	for era_v: Variant in content.get("eras", []):
+		if typeof(era_v) == TYPE_DICTIONARY:
+			era_order[str((era_v as Dictionary).get("id", ""))] = float((era_v as Dictionary).get("order", 0))
+	var node_defs := {}
+	for node_v: Variant in content.get("research_nodes", []):
+		if typeof(node_v) == TYPE_DICTIONARY:
+			node_defs[str((node_v as Dictionary).get("id", ""))] = node_v
+	var biome_count := maxi((content.get("biomes", []) as Array).size(), 1)
+	# Territories go to the least used biome, so each gets an equal share.
+	var max_per_biome := (content.get("territory_thresholds", []) as Array).size() / biome_count
+	for entry_v: Variant in content.get("encyclopedia", []):
+		if typeof(entry_v) != TYPE_DICTIONARY or not (entry_v as Dictionary).has("requires"):
+			continue
+		var entry: Dictionary = entry_v
+		var id := str(entry.get("id", "?"))
+		if typeof(entry["requires"]) != TYPE_DICTIONARY:
+			errors.append("species '%s': requires must be an object" % id)
+			continue
+		var req: Dictionary = entry["requires"]
+		if discovered.has(id):
+			errors.append("species '%s': also discovered by a research node" % id)
+		var nodes: Array = _as_array(req, "nodes", id, errors)
+		if nodes.is_empty():
+			errors.append("species '%s': requires at least one research node" % id)
+		var groups := {}
+		for node: Variant in nodes:
+			if not refs.nodes.has(node):
+				errors.append("species '%s': unknown node '%s'" % [id, node])
+				continue
+			var def: Dictionary = node_defs[str(node)]
+			if float(era_order.get(str(def.get("era_id", "")), 0)) > float(era_order.get(str(entry.get("era_id", "")), 0)):
+				errors.append("species '%s': node '%s' belongs to a later era" % [id, node])
+			var group := str(def.get("exclusive_group", ""))
+			if not group.is_empty():
+				if groups.has(group):
+					errors.append("species '%s': needs two exclusive nodes of '%s'" % [id, group])
+				groups[group] = true
+		if req.has("planet") and not refs.planets.has(req["planet"]):
+			errors.append("species '%s': unknown planet '%s'" % [id, req["planet"]])
+		var biomes: Variant = req.get("biomes", {})
+		if typeof(biomes) != TYPE_DICTIONARY:
+			errors.append("species '%s': biomes must be an object" % id)
+			continue
+		for biome: Variant in (biomes as Dictionary):
+			if not refs.biomes.has(biome):
+				errors.append("species '%s': unknown biome '%s'" % [id, biome])
+			var count: Variant = biomes[biome]
+			if not _is_number(count) or int(count) < 1 or int(count) > max_per_biome:
+				errors.append("species '%s': biome count must be 1..%d" % [id, max_per_biome])
 
 
 static func _validate_biomes(content: Dictionary, refs: Refs, spreading: int, errors: PackedStringArray) -> void:

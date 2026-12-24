@@ -7,7 +7,7 @@ extends SceneTree
 ## several depths included.
 ## Pass "-- --nodes" to also list every node purchase.
 
-const FINAL: String = "superstructures"
+const FINAL: String = "multiverse"
 const GALACTIC: String = "galactic"
 const COLONIES: String = "colonies_established"
 

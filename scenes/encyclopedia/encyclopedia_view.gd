@@ -14,6 +14,7 @@ var palette: Dictionary = {}
 var _category: String = ""
 var _selected: String = ""
 var _tabs: HBoxContainer
+var _tabs_scroll: ScrollContainer
 var _grid: GridContainer
 var _details: VBoxContainer
 var _progress: Label
@@ -57,13 +58,13 @@ func _ready() -> void:
 	close.pressed.connect(_on_close_pressed)
 	top.add_child(close)
 
-	var tabs_scroll := ScrollContainer.new()
-	tabs_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	tabs_scroll.custom_minimum_size = Vector2(0, 48)
-	root.add_child(tabs_scroll)
+	_tabs_scroll = ScrollContainer.new()
+	_tabs_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_tabs_scroll.custom_minimum_size = Vector2(0, 48)
+	root.add_child(_tabs_scroll)
 	_tabs = HBoxContainer.new()
 	_tabs.add_theme_constant_override("separation", 6)
-	tabs_scroll.add_child(_tabs)
+	_tabs_scroll.add_child(_tabs)
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -83,9 +84,13 @@ func _ready() -> void:
 	var details_panel := PanelContainer.new()
 	details_panel.custom_minimum_size = Vector2(380, 0)
 	body.add_child(details_panel)
+	var details_scroll := ScrollContainer.new()
+	details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	details_panel.add_child(details_scroll)
 	_details = VBoxContainer.new()
+	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_details.add_theme_constant_override("separation", 10)
-	details_panel.add_child(_details)
+	details_scroll.add_child(_details)
 
 	model.entry_discovered.connect(_on_entry_discovered)
 	LocalizationManager.locale_changed.connect(_on_locale_changed)
@@ -156,6 +161,8 @@ func _rebuild() -> void:
 		b.text = "%s  %d/%d" % [tr(StringName("entry_category." + cat)), found, total]
 		b.pressed.connect(select_category.bind(cat))
 		_tabs.add_child(b)
+		if cat == _category:
+			_scroll_tab_into_view.call_deferred(b)
 
 	for c in _grid.get_children():
 		c.queue_free()
@@ -179,6 +186,11 @@ func _rebuild() -> void:
 	_rebuild_details()
 
 
+func _scroll_tab_into_view(tab: Button) -> void:
+	if is_instance_valid(tab):
+		_tabs_scroll.ensure_control_visible(tab)
+
+
 func _refresh_grid_selection() -> void:
 	for b: Node in _grid.get_children():
 		if b is Button:
@@ -198,11 +210,14 @@ func _rebuild_details() -> void:
 		_details.add_child(_label(tr(&"research.unknown"), "SubtitleLabel"))
 		_details.add_child(_label(tr(&"encyclopedia.unknown"), "DimLabel"))
 		var source := model.content.entry_source(_selected)
+		if Species.is_rare(def):
+			_details.add_child(_rare_label())
 		if model.is_era_unlocked(era_id):
 			_details.add_child(_label(tr(&"encyclopedia.era").format({"era": era_name}), "DimLabel"))
 			if not source.is_empty():
 				_details.add_child(_label(tr(&"encyclopedia.discovered_by").format({
 					"node": tr(StringName(model.content.name_key("node", source)))})))
+			_add_conditions(def)
 		else:
 			_details.add_child(_label(tr(&"encyclopedia.hint"), "DimLabel"))
 		return
@@ -210,12 +225,45 @@ func _rebuild_details() -> void:
 	var cat := _label(tr(StringName("entry_category." + str(def.get("category", "")))), "DimLabel")
 	cat.add_theme_color_override("font_color", palette["accent_alt"])
 	_details.add_child(cat)
+	if Species.is_rare(def):
+		_details.add_child(_rare_label())
 	_details.add_child(_label(tr(&"encyclopedia.era").format({"era": era_name}), "DimLabel"))
 	_details.add_child(_label(tr(StringName(str(def.get("desc_key", ""))))))
 	var src := model.content.entry_source(_selected)
 	if not src.is_empty():
 		_details.add_child(_label(tr(&"encyclopedia.discovered_by").format({
 			"node": tr(StringName(model.content.name_key("node", src)))}), "DimLabel"))
+
+
+func _rare_label() -> Label:
+	var l := _label(tr(&"encyclopedia.rare"), "DimLabel")
+	l.add_theme_color_override("font_color", ResearchNodeButton.KEY_COLOR)
+	return l
+
+
+## What an undiscovered species needs, with what already holds marked.
+func _add_conditions(def: Dictionary) -> void:
+	if not Species.is_species(def):
+		return
+	_details.add_child(_label(tr(&"encyclopedia.appears"), "DimLabel"))
+	for cond in Species.conditions(model, def):
+		var id: String = cond["id"]
+		var text := ""
+		match str(cond["kind"]):
+			"planet":
+				var known := model.is_planet_unlocked(id) or model.planet_id == id
+				text = tr(&"encyclopedia.needs_planet").format({
+					"planet": tr(StringName(model.content.name_key("planet", id))) if known else tr(&"research.unknown")})
+			"node":
+				text = tr(&"encyclopedia.needs_node").format({"node": tr(StringName(model.content.name_key("node", id)))})
+			"biome":
+				text = tr(&"encyclopedia.needs_biome").format({
+					"biome": tr(StringName(model.content.name_key("biome", id))),
+					"have": mini(model.territories.count(id), int(cond["count"])), "count": cond["count"]})
+		var line := _label(("✓ " if cond["met"] else "• ") + text)
+		if cond["met"]:
+			line.add_theme_color_override("font_color", palette["accent_alt"])
+		_details.add_child(line)
 
 
 func _label(text: String, variation: String = "") -> Label:

@@ -76,6 +76,8 @@ var _ring_world: MeshInstance3D
 var _stellar_jet: MeshInstance3D
 var _swarm: MultiMeshInstance3D
 var _galaxy: MultiMeshInstance3D
+var _cluster: MultiMeshInstance3D
+var _universes: Node3D
 var _colony_colors: Array[Color] = []
 var _bounce: Tween
 var _ripples: Array[MeshInstance3D] = []
@@ -107,7 +109,7 @@ func _on_profile_changed(level: String) -> void:
 	var p := QualityProfile.params(level)
 	_environment.glow_enabled = bool(p["glow"])
 	_detail = float(p["detail"])
-	for layer: MultiMeshInstance3D in [_stars, _dust, _rocks, _swarm, _galaxy]:
+	for layer: MultiMeshInstance3D in [_stars, _dust, _rocks, _swarm, _galaxy, _cluster]:
 		var mm := layer.multimesh
 		mm.visible_instance_count = ceili(mm.instance_count * _detail)
 
@@ -172,6 +174,8 @@ func apply_flags(flags: Dictionary, animate: bool) -> void:
 	_show(_galaxy, _has("galaxy"), animate)
 	_show(_ring_world, _has("ring_world"), animate)
 	_show(_stellar_jet, _has("stellar_engine"), animate)
+	_show(_cluster, _has("galaxy_cluster"), animate)
+	_show(_universes, _has("pocket_universes"), animate)
 
 	if animate and not added.is_empty():
 		play_discovery_shot()
@@ -781,6 +785,11 @@ func _animate(delta: float) -> void:
 		_swarm.rotate_object_local(Vector3.UP, delta * 0.15)
 	if _galaxy.visible:
 		_galaxy.rotate_object_local(Vector3.UP, delta * 0.004)
+	if _universes.visible:
+		for bubble: Node3D in _universes.get_children():
+			var phase: float = bubble.get_meta("phase")
+			var home: Vector3 = bubble.get_meta("home")
+			bubble.position = home + Vector3(0.0, sin(_time * 0.35 + phase) * 0.35, 0.0)
 	if _has("lightning") and _atmosphere.visible:
 		_next_flash -= delta
 		if _next_flash <= 0.0:
@@ -899,6 +908,69 @@ func _build_galactic_layers() -> void:
 	_galaxy.rotation = Vector3(0.9, 0.0, 0.35)
 	add_child(_galaxy)
 	_galaxy.visible = false
+	_build_cluster(rng, dot)
+	_build_universes()
+
+
+## Other galaxies of the cluster: small tilted spirals across the far sky.
+## Instances are shuffled between them, so a lower detail thins them evenly.
+func _build_cluster(rng: RandomNumberGenerator, dot: Mesh) -> void:
+	const PLACES: Array[Vector3] = [
+		Vector3(-34.0, 16.0, -50.0), Vector3(-14.0, 25.0, -56.0), Vector3(16.0, 22.0, -52.0),
+		Vector3(38.0, 9.0, -50.0), Vector3(-40.0, -8.0, -52.0), Vector3(-20.0, -22.0, -50.0),
+		Vector3(34.0, -20.0, -54.0), Vector3(2.0, 15.0, -60.0),
+	]
+	var bases: Array[Basis] = []
+	var tints: Array[Color] = []
+	for i in PLACES.size():
+		bases.append(Basis.from_euler(Vector3(rng.randf_range(0.4, 1.3), rng.randf() * TAU, rng.randf_range(-0.6, 0.6))))
+		tints.append(Color.from_hsv(rng.randf_range(0.5, 0.95), 0.35, 1.0))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = dot
+	mm.instance_count = 720
+	for i in mm.instance_count:
+		var g := i % PLACES.size()
+		var t := rng.randf()
+		var angle := t * 7.0 + (i / PLACES.size() % 2) * PI + rng.randf_range(-0.3, 0.3)
+		var p := bases[g] * Vector3(cos(angle), rng.randf_range(-0.06, 0.06), sin(angle)) * (0.3 + t * 3.6)
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * rng.randf_range(0.6, 1.1)), PLACES[g] + p))
+		mm.set_instance_color(i, tints[g].lerp(Color(1.0, 0.95, 0.85), 1.0 - t) * rng.randf_range(0.5, 1.0))
+	_cluster = MultiMeshInstance3D.new()
+	_cluster.multimesh = mm
+	_cluster.visible = false
+	add_child(_cluster)
+
+
+## Universes raised by the civilization: glowing bubbles drifting behind the
+## planet.
+func _build_universes() -> void:
+	_universes = Node3D.new()
+	_universes.visible = false
+	add_child(_universes)
+	var shader: Shader = load("res://assets/shaders/bubble.gdshader")
+	var homes: Array[Vector3] = [
+		Vector3(-9.5, 4.2, -14.0), Vector3(10.5, 5.0, -18.0), Vector3(-13.0, -4.5, -20.0),
+		Vector3(8.0, -4.6, -13.0), Vector3(-2.5, 8.0, -22.0),
+	]
+	var radii: Array[float] = [1.5, 1.9, 2.1, 1.0, 1.3]
+	for i in homes.size():
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		var hue := fposmod(0.88 + i * 0.17, 1.0)
+		mat.set_shader_parameter("color", Color.from_hsv(hue, 0.55, 1.0))
+		mat.set_shader_parameter("inner_color", Color.from_hsv(fposmod(hue + 0.45, 1.0), 0.5, 1.0))
+		var ball := SphereMesh.new()
+		ball.radius = radii[i]
+		ball.height = radii[i] * 2.0
+		var bubble := MeshInstance3D.new()
+		bubble.mesh = ball
+		bubble.material_override = mat
+		bubble.position = homes[i]
+		bubble.set_meta("home", homes[i])
+		bubble.set_meta("phase", i * 1.7)
+		_universes.add_child(bubble)
 
 
 ## A few billboard rings reused for tap ripples (drawn over the body).

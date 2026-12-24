@@ -30,6 +30,10 @@ var _touches: Dictionary = {} ## index -> position, for pinch zoom
 var _pinch_distance: float = 0.0
 var _buttons: Dictionary = {} ## node id -> ResearchNodeButton
 var _details: VBoxContainer
+var _body: HBoxContainer
+var _map: EraMap
+var _map_button: Button
+var _zoom_buttons: Array[Button] = []
 var _refresh_timer: float = 0.0
 var _dirty: bool = true
 
@@ -62,6 +66,11 @@ func _ready() -> void:
 	title.text = "research.title"
 	title.theme_type_variation = "SubtitleLabel"
 	top.add_child(title)
+	_map_button = Button.new()
+	_map_button.name = "MapButton"
+	_map_button.text = "research.map"
+	_map_button.pressed.connect(toggle_map)
+	top.add_child(_map_button)
 	# Nine and more eras do not fit in one row: the era tabs scroll sideways.
 	_tabs_scroll = ScrollContainer.new()
 	_tabs_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -80,6 +89,7 @@ func _ready() -> void:
 		zb.custom_minimum_size = Vector2(46, 46)
 		zb.pressed.connect(zoom_by.bind(ZOOM_STEP if step > 0 else 1.0 / ZOOM_STEP))
 		top.add_child(zb)
+		_zoom_buttons.append(zb)
 	var close := Button.new()
 	close.text = "research.close"
 	close.pressed.connect(func() -> void: closed.emit())
@@ -89,6 +99,13 @@ func _ready() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 12)
 	root.add_child(body)
+	_body = body
+	_map = EraMap.new(model, palette)
+	_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_map.visible = false
+	_map.era_picked.connect(_on_map_era_picked)
+	_map.node_picked.connect(show_node)
+	root.add_child(_map)
 
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -137,7 +154,10 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		closed.emit()
+		if _map.visible:
+			toggle_map()
+		else:
+			closed.emit()
 	elif event is InputEventKey and (event as InputEventKey).pressed:
 		match (event as InputEventKey).physical_keycode:
 			KEY_EQUAL, KEY_KP_ADD:
@@ -215,6 +235,51 @@ func _on_locale_changed(_code: String) -> void:
 func select_node(node_id: String) -> void:
 	_selected = node_id
 	_mark_dirty()
+
+
+# --- Era map and search --------------------------------------------------------------
+
+func toggle_map() -> void:
+	_map.visible = not _map.visible
+	_body.visible = not _map.visible
+	# The tabs and zoom belong to the tree; the empty tab strip keeps the layout.
+	_tabs.visible = not _map.visible
+	for zb in _zoom_buttons:
+		zb.visible = not _map.visible
+	_map_button.text = "research.back_to_tree" if _map.visible else "research.map"
+	if _map.visible:
+		_map.refresh()
+		if not DisplayServer.is_touchscreen_available():
+			_map.focus_search()
+
+
+func is_map_open() -> bool:
+	return _map.visible
+
+
+## Opens the tree at [param node_id], wherever it is.
+func show_node(node_id: String) -> void:
+	if _map.visible:
+		toggle_map()
+	_switch_era(str(model.content.node(node_id).get("era_id", "")))
+	select_node(node_id)
+	_scroll_to_selected.call_deferred()
+
+
+func _on_map_era_picked(era_id: String) -> void:
+	toggle_map()
+	_switch_era(era_id)
+
+
+func _scroll_to_selected() -> void:
+	var btn: ResearchNodeButton = _buttons.get(_selected)
+	if btn == null:
+		return
+	await get_tree().process_frame # the scroll area learns the new tree's size
+	if is_instance_valid(btn):
+		var center := (btn.position + btn.size * 0.5) * _zoom
+		_scroll.scroll_horizontal = int(center.x - _scroll.size.x * 0.5)
+		_scroll.scroll_vertical = int(center.y - _scroll.size.y * 0.5)
 
 
 # --- Tabs (era map) ------------------------------------------------------------------

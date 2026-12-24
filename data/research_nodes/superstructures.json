@@ -388,11 +388,17 @@
 					"id": "superstructures"
 				},
 				{
+					"type": "unlock_era",
+					"era": "clusters"
+				},
+				{
 					"type": "discover",
 					"entry": "superstructure_age"
 				}
 			],
-			"unlocks": [],
+			"unlocks": [
+				"galactic_neighbours"
+			],
 			"display_order": 8,
 			"name_key": "node.age_of_superstructures.name",
 			"desc_key": "node.age_of_superstructures.desc"
