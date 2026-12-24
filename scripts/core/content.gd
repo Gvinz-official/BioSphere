@@ -2,7 +2,7 @@ class_name Content
 extends RefCounted
 ## Indexed, read-only view of validated content definitions.
 ##
-## Built from the raw dictionaries produced by ContentDB.load_all(). Pure
+## Built from the raw dictionaries produced by ContentLoader.load_all(). Pure
 ## data access with no engine state, so simulations and tests can create
 ## their own instances.
 
@@ -11,10 +11,19 @@ var raw: Dictionary = {}
 var _eras: Dictionary = {}
 var _resources: Dictionary = {}
 var _nodes: Dictionary = {}
+var _meta: Dictionary = {}
+var _entries: Dictionary = {}
+var _biomes: Dictionary = {}
+var _prestige: Dictionary = {}
 var _era_order: Array[String] = []
 var _resource_order: Array[String] = []
+var _entry_order: Array[String] = []
+var _biome_order: Array[String] = []
 var _nodes_by_era: Dictionary = {}
+var _meta_by_prestige: Dictionary = {}
 var _tutorial: Array[Dictionary] = []
+var _thresholds: Array[BigNumber] = []
+var _entry_sources: Dictionary = {} ## entry id -> research node id that discovers it
 
 
 static func from_raw(data: Dictionary) -> Content:
@@ -23,30 +32,31 @@ static func from_raw(data: Dictionary) -> Content:
 	c._eras = _index(data.get("eras", []))
 	c._resources = _index(data.get("resources", []))
 	c._nodes = _index(data.get("research_nodes", []))
+	c._meta = _index(data.get("meta_nodes", []))
+	c._entries = _index(data.get("encyclopedia", []))
+	c._biomes = _index(data.get("biomes", []))
+	c._prestige = _index(data.get("prestige", []))
 	for item: Variant in data.get("tutorial_steps", []):
 		if typeof(item) == TYPE_DICTIONARY:
 			c._tutorial.append(item)
+	for t: Variant in data.get("territory_thresholds", []):
+		c._thresholds.append(BigNumber.from_variant(t))
 
-	for id: String in c._eras:
-		c._era_order.append(id)
-	c._era_order.sort_custom(func(a: String, b: String) -> bool:
-		return float(c._eras[a].get("order", 0)) < float(c._eras[b].get("order", 0)))
-
-	for id: String in c._resources:
-		c._resource_order.append(id)
-	c._resource_order.sort_custom(func(a: String, b: String) -> bool:
-		return float(c._resources[a].get("display_order", 0)) < float(c._resources[b].get("display_order", 0)))
-
-	for id: String in c._nodes:
-		var era := str(c._nodes[id].get("era_id", ""))
-		if not c._nodes_by_era.has(era):
-			c._nodes_by_era[era] = [] as Array[String]
-		(c._nodes_by_era[era] as Array[String]).append(id)
-	for era: String in c._nodes_by_era:
-		(c._nodes_by_era[era] as Array[String]).sort_custom(func(a: String, b: String) -> bool:
-			return float(c._nodes[a].get("display_order", 0)) < float(c._nodes[b].get("display_order", 0)))
+	c._era_order = _sorted_ids(c._eras, "order")
+	c._resource_order = _sorted_ids(c._resources, "display_order")
+	c._entry_order = _ordered_ids(data.get("encyclopedia", []))
+	c._biome_order = _ordered_ids(data.get("biomes", []))
+	c._nodes_by_era = _group(c._nodes, "era_id")
+	c._meta_by_prestige = _group(c._meta, "prestige")
+	for node_id: String in c._nodes:
+		for effect_v: Variant in c._nodes[node_id].get("effects", []):
+			var effect: Dictionary = effect_v
+			if str(effect.get("type", "")) == "discover":
+				c._entry_sources[str(effect.get("entry", ""))] = node_id
 	return c
 
+
+# --- Lookups -------------------------------------------------------------------
 
 func era(id: String) -> Dictionary:
 	return _eras.get(id, {})
@@ -60,12 +70,36 @@ func node(id: String) -> Dictionary:
 	return _nodes.get(id, {})
 
 
+func meta_node(id: String) -> Dictionary:
+	return _meta.get(id, {})
+
+
+func entry(id: String) -> Dictionary:
+	return _entries.get(id, {})
+
+
+func biome(id: String) -> Dictionary:
+	return _biomes.get(id, {})
+
+
+func prestige(id: String) -> Dictionary:
+	return _prestige.get(id, {})
+
+
 func has_node(id: String) -> bool:
 	return _nodes.has(id)
 
 
+func has_meta_node(id: String) -> bool:
+	return _meta.has(id)
+
+
 func era_ids() -> Array[String]:
 	return _era_order
+
+
+func era_index(id: String) -> int:
+	return _era_order.find(id)
 
 
 func resource_ids() -> Array[String]:
@@ -91,8 +125,44 @@ func key_nodes_in_era(era_id: String) -> Array[String]:
 	return out
 
 
+func meta_nodes_for(prestige_id: String) -> Array[String]:
+	return _meta_by_prestige.get(prestige_id, [] as Array[String])
+
+
+func entry_ids() -> Array[String]:
+	return _entry_order
+
+
+## Research node whose effect discovers [param entry_id].
+func entry_source(entry_id: String) -> String:
+	return str(_entry_sources.get(entry_id, ""))
+
+
+func biome_ids() -> Array[String]:
+	return _biome_order
+
+
+func prestige_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for id: String in _prestige:
+		ids.append(id)
+	return ids
+
+
+func territory_thresholds() -> Array[BigNumber]:
+	return _thresholds
+
+
 func tutorial_steps() -> Array[Dictionary]:
 	return _tutorial
+
+
+## The resource whose production this run opens new territories (GDD §7.2).
+func territory_resource_id() -> String:
+	for id in _resource_order:
+		if bool(_resources[id].get("spreads_territory", false)):
+			return id
+	return ""
 
 
 ## The resource produced by tapping the world object.
@@ -110,10 +180,20 @@ func name_key(kind: String, id: String) -> String:
 			def = era(id)
 		"resource":
 			def = resource(id)
+		"meta":
+			def = meta_node(id)
+		"entry":
+			def = entry(id)
+		"biome":
+			def = biome(id)
+		"prestige":
+			def = prestige(id)
 		_:
 			def = node(id)
 	return str(def.get("name_key", id))
 
+
+# --- Internals -----------------------------------------------------------------
 
 static func _index(items: Variant) -> Dictionary:
 	var out := {}
@@ -125,4 +205,35 @@ static func _index(items: Variant) -> Dictionary:
 			var id := str(d.get("id", ""))
 			if not id.is_empty():
 				out[id] = d
+	return out
+
+
+static func _sorted_ids(index: Dictionary, order_field: String) -> Array[String]:
+	var ids: Array[String] = []
+	for id: String in index:
+		ids.append(id)
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		return float(index[a].get(order_field, 0)) < float(index[b].get(order_field, 0)))
+	return ids
+
+
+static func _ordered_ids(items: Variant) -> Array[String]:
+	var ids: Array[String] = []
+	if typeof(items) == TYPE_ARRAY:
+		for item: Variant in items:
+			if typeof(item) == TYPE_DICTIONARY:
+				ids.append(str((item as Dictionary).get("id", "")))
+	return ids
+
+
+static func _group(index: Dictionary, field: String) -> Dictionary:
+	var out := {}
+	for id: String in index:
+		var key := str(index[id].get(field, ""))
+		if not out.has(key):
+			out[key] = [] as Array[String]
+		(out[key] as Array[String]).append(id)
+	for key: String in out:
+		(out[key] as Array[String]).sort_custom(func(a: String, b: String) -> bool:
+			return float(index[a].get("display_order", 0)) < float(index[b].get("display_order", 0)))
 	return out

@@ -110,6 +110,10 @@
 				{
 					"type": "world_flag",
 					"flag": "planet_formed"
+				},
+				{
+					"type": "discover",
+					"entry": "protoplanet"
 				}
 			],
 			"unlocks": [
@@ -269,6 +273,10 @@
 				{
 					"type": "world_flag",
 					"flag": "crust"
+				},
+				{
+					"type": "discover",
+					"entry": "basalt"
 				}
 			],
 			"unlocks": [
@@ -423,6 +431,10 @@
 				{
 					"type": "world_flag",
 					"flag": "oceans"
+				},
+				{
+					"type": "discover",
+					"entry": "primordial_ocean"
 				}
 			],
 			"unlocks": [

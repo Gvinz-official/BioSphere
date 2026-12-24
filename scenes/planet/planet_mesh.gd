@@ -5,6 +5,9 @@ extends RefCounted
 ## An icosphere displaced by seeded noise, built with flat (per-face) shading.
 ## Face colour depends on the planet's development stage; the alpha channel
 ## carries a lava mask that the planet shader turns into emission.
+##
+## Living worlds add [Decor]: a green tint for vegetation and territories,
+## regions of land painted in their biome colour (GDD §7.2–7.3).
 
 enum Stage { MOLTEN, CRUST, OCEANS }
 
@@ -12,10 +15,23 @@ const HEIGHT_SCALE: float = 0.09
 const SEA_LEVEL: float = 0.0 ## In noise units [-1, 1].
 
 
+## Number of land regions territories are drawn into.
+const REGION_COUNT: int = 18
+
+
 class Shape:
 	var vertices: PackedVector3Array = PackedVector3Array() ## Unit directions.
 	var heights: PackedFloat32Array = PackedFloat32Array() ## Noise value per vertex.
 	var faces: PackedInt32Array = PackedInt32Array() ## Triangle vertex indices.
+	var face_regions: PackedInt32Array = PackedInt32Array() ## Region per face (-1 = sea), lazily built.
+	var region_centers: PackedVector3Array = PackedVector3Array()
+
+
+## Optional life on the planet surface.
+class Decor:
+	var vegetation: bool = false
+	## Colour of each opened territory, in opening order (territory i = region i).
+	var territory_colors: Array[Color] = []
 
 
 ## Deterministic for a given seed and subdivision count.
@@ -43,7 +59,9 @@ static func sea_radius() -> float:
 	return radius_at(SEA_LEVEL)
 
 
-static func build_mesh(shape: Shape, stage: Stage) -> ArrayMesh:
+static func build_mesh(shape: Shape, stage: Stage, decor: Decor = null) -> ArrayMesh:
+	if decor != null and shape.face_regions.is_empty():
+		_build_regions(shape)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for f in range(0, shape.faces.size(), 3):
@@ -61,12 +79,93 @@ static func build_mesh(shape: Shape, stage: Stage) -> ArrayMesh:
 			c = tmp
 		var normal := -(b - a).cross(c - a).normalized()
 		var color := face_color(h, stage, (a + b + c).normalized())
+		if decor != null and stage == Stage.OCEANS and h >= SEA_LEVEL:
+			color = _decorate(color, h, shape.face_regions[f / 3], decor)
 		st.set_normal(normal)
 		st.set_color(color)
 		st.add_vertex(a)
 		st.add_vertex(b)
 		st.add_vertex(c)
 	return st.commit()
+
+
+static func _decorate(color: Color, h: float, region: int, decor: Decor) -> Color:
+	var c := color
+	if decor.vegetation and h < 0.45:
+		c = c.lerp(Color(0.32, 0.44, 0.24), 0.35 * (1.0 - h / 0.45))
+	if region >= 0 and region < decor.territory_colors.size():
+		# Keep a little of the height shading so regions are not flat blots.
+		c = c.lerp(decor.territory_colors[region], 0.72 - clampf(h, 0.0, 0.8) * 0.3)
+	c.a = 0.0
+	return c
+
+
+## Splits land into [constant REGION_COUNT] regions: centres are spread out
+## by farthest-point sampling over land faces, starting at the coast.
+static func _build_regions(shape: Shape) -> void:
+	var land: Array[int] = []
+	var centroids := PackedVector3Array()
+	var face_count := shape.faces.size() / 3
+	centroids.resize(face_count)
+	for i in face_count:
+		var ia := shape.faces[i * 3]
+		var ib := shape.faces[i * 3 + 1]
+		var ic := shape.faces[i * 3 + 2]
+		centroids[i] = (shape.vertices[ia] + shape.vertices[ib] + shape.vertices[ic]).normalized()
+		if (shape.heights[ia] + shape.heights[ib] + shape.heights[ic]) / 3.0 >= SEA_LEVEL:
+			land.append(i)
+	shape.face_regions.resize(face_count)
+	shape.face_regions.fill(-1)
+	if land.is_empty():
+		return
+	var lowest := land[0]
+	for i in land:
+		if _face_height(shape, i) < _face_height(shape, lowest):
+			lowest = i
+	var centers := PackedVector3Array([centroids[lowest]])
+	var nearest := PackedFloat32Array()
+	nearest.resize(land.size())
+	nearest.fill(INF)
+	while centers.size() < mini(REGION_COUNT, land.size()):
+		var last := centers[centers.size() - 1]
+		var best := 0
+		for k in land.size():
+			nearest[k] = minf(nearest[k], centroids[land[k]].distance_squared_to(last))
+			if nearest[k] > nearest[best]:
+				best = k
+		centers.append(centroids[land[best]])
+	shape.region_centers = centers
+	for i in land:
+		var best_region := 0
+		var best_dist := INF
+		for r in centers.size():
+			var d := centroids[i].distance_squared_to(centers[r])
+			if d < best_dist:
+				best_dist = d
+				best_region = r
+		shape.face_regions[i] = best_region
+
+
+static func _face_height(shape: Shape, face: int) -> float:
+	return (shape.heights[shape.faces[face * 3]] + shape.heights[shape.faces[face * 3 + 1]]
+		+ shape.heights[shape.faces[face * 3 + 2]]) / 3.0
+
+
+## Land points (unit directions) above sea level, used to place lights.
+static func land_points(shape: Shape, max_count: int, seed_value: int) -> PackedVector3Array:
+	var candidates := PackedVector3Array()
+	for i in shape.vertices.size():
+		var h := shape.heights[i]
+		if h > SEA_LEVEL + 0.05 and h < 0.6:
+			candidates.append(shape.vertices[i] * radius_at(h))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var out := PackedVector3Array()
+	while out.size() < max_count and not candidates.is_empty():
+		var idx := rng.randi_range(0, candidates.size() - 1)
+		out.append(candidates[idx])
+		candidates.remove_at(idx)
+	return out
 
 
 ## Shallow sea-floor points (unit directions), used to place signs of life.

@@ -42,4 +42,10 @@ static func evaluate(cond_v: Variant, model: GameModel, events: Dictionary) -> b
 			return bool(events.get("view_opened:" + str(cond.get("view", "")), false))
 		"world_rotated":
 			return bool(events.get("world_rotated", false))
+		"milestone":
+			return model.milestone_times.has(str(cond.get("id", "")))
+		"territories_at_least":
+			return model.territories.size() >= int(cond.get("count", 0))
+		"prestige_unlocked":
+			return model.is_prestige_unlocked(str(cond.get("prestige", "")))
 	return false

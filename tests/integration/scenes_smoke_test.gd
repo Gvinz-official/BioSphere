@@ -93,8 +93,71 @@ func test_gameplay_tap_research_and_era_flow() -> void:
 		if not bought:
 			break
 	await _frames(5)
-	check(m.has_flag("life_signs"), "reached the end of the slice")
-	check_eq(m.current_era(), "abiogenesis")
+	check(m.has_flag("life_signs"), "life appeared")
+	for flag: String in ["vegetation", "fauna", "settlements", "cities", "orbital"]:
+		check(m.has_flag(flag), "world shows " + flag)
+	check_eq(m.current_era(), "planetary_maturity")
+	check(m.modifiers.milestones.has("planet_mature"), "campaign complete")
+	await _unmount(game)
+
+
+func test_encyclopedia_and_evolution_reset_screens() -> void:
+	SaveManager.start_new_game(0)
+	var m := GameState.model
+	m.resources = {}
+	for id in m.content.resource_ids():
+		m.resources[id] = BigNumber.new(1.0, 30)
+	var guard := 0
+	while not m.modifiers.milestones.has("sapience") and guard < 50:
+		guard += 1
+		for id in m.content.node_ids():
+			while m.can_purchase(id):
+				m.purchase(id)
+	m.resources["evolution_points"] = BigNumber.zero()
+	m.produced["biomass"] = BigNumber.new(1.0, 9)
+	var game := _mount(SceneRouter.GAMEPLAY)
+	await _frames(3)
+	var enc_button: Button = game.find_child("EncyclopediaButton", true, false)
+	var evo_button: Button = game.find_child("EvolutionButton", true, false)
+	check(enc_button.visible, "encyclopedia button shown after discoveries")
+	check(evo_button.visible, "evolution button shown once the reset is unlocked")
+
+	enc_button.pressed.emit()
+	await _frames(3)
+	var enc: EncyclopediaView = game.find_children("*", "EncyclopediaView", true, false)[0]
+	enc.select_category("microorganisms")
+	enc.select_entry("cyanobacteria")
+	await _frames(2)
+	check(enc.find_child("Entry_cyanobacteria", true, false) != null, "entry listed")
+
+	evo_button.pressed.emit()
+	await _frames(3)
+	check(game.find_children("*", "EncyclopediaView", true, false).is_empty(), "one screen at a time")
+	var view: PrestigeView = game.find_children("*", "PrestigeView", true, false)[0]
+	var gain := m.prestige_gain("evolution")
+	check(gain.gt(BigNumber.zero()), "reset is worth something")
+	var reset: Button = view.find_child("ResetButton", true, false)
+	check(reset != null, "reset button shown")
+	if reset:
+		reset.pressed.emit()
+	await _frames(2)
+	var confirm: Button = view.find_child("ConfirmResetButton", true, false)
+	check(confirm != null, "reset asks for confirmation")
+	if confirm:
+		confirm.pressed.emit()
+	await _frames(3)
+	check_eq(int(m.prestige_counts.get("evolution", 0)), 1)
+	check_big(m.amount("evolution_points"), gain)
+	check_eq(m.current_era(), "abiogenesis", "biology starts again, the planet stays")
+	check(m.has_flag("oceans") and not m.has_flag("life_signs"))
+	view = game.find_children("*", "PrestigeView", true, false)[0]
+	view.select_meta("adaptive_memory")
+	await _frames(2)
+	var buy: Button = view.find_child("MetaBuyButton", true, false)
+	check(buy != null and not buy.disabled, "meta node affordable")
+	if buy:
+		buy.pressed.emit()
+	check_eq(m.meta_level("adaptive_memory"), 1)
 	await _unmount(game)
 
 

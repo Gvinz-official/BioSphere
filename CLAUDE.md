@@ -12,6 +12,8 @@ Design source of truth: `docs/GDD.md` (Russian). Items marked УТВЕРЖДЕН
 ## Architecture rules
 - Pure logic lives in `scripts/` as `RefCounted` classes and is unit-tested. Autoloads are thin wrappers that hold state and signals.
 - All game rules live in `GameModel` (`scripts/economy/`). Derived state (rates, unlocked resources/eras, world flags) is rebuilt from research levels by `Modifiers`; never store it in saves. `GameState.model` is one persistent instance, reset in place.
+- Prestige resets only what its data table says (`data/prestige/*.json` → `reset_eras`; persistent resources, meta levels, the encyclopedia and milestones always survive). Change that table only with the owner's approval (GDD §10.4) and keep `docs/stage2.md` in sync.
+- Converters (`convert`) divert a share of the input's *production*, never its stock, so chains cannot dead-end; keep it that way.
 - UI must not connect lambdas to long-lived objects (autoloads, `GameState.model`): connect methods, which Godot disconnects automatically when the node is freed.
 - Pacing: after changing numbers in `data/`, run `tools/simulate.gd` and keep `tests/unit/balance_test.gd` green (GDD §4.3: first signs of life in ~15 min).
 - UI (`scenes/`) only displays state and calls systems; no business logic.

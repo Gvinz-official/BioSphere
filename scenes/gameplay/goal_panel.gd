@@ -3,7 +3,8 @@ extends PanelContainer
 ## Current era and the next key discovery to aim for (GDD §22.1: the player
 ## always has a clear next goal), with progress toward its cost.
 
-const FINAL_MILESTONE: String = "first_life"
+const FINAL_MILESTONE: String = "planet_mature"
+const PRESTIGE_ID: String = "evolution"
 
 var model: GameModel
 var _era: Label
@@ -61,7 +62,12 @@ func refresh() -> void:
 	_era.text = tr(&"game.era").format({"name": tr(StringName(model.content.name_key("era", era_id)))})
 	var node_id := goal_node(model)
 	if node_id.is_empty():
-		_goal.text = tr(&"game.goal_done") if model.milestone_times.has(FINAL_MILESTONE) else ""
+		if model.modifiers.milestones.has(FINAL_MILESTONE):
+			_goal.text = tr(&"game.goal_done")
+		elif model.can_prestige(PRESTIGE_ID):
+			_goal.text = tr(&"game.goal_prestige")
+		else:
+			_goal.text = ""
 		_progress.visible = false
 		return
 	_goal.text = tr(&"game.goal") + ": " + tr(&"game.goal_next").format({

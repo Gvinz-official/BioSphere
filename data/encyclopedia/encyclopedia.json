@@ -1,0 +1,299 @@
+{
+	"schema_version": 1,
+	"encyclopedia": [
+		{
+			"id": "hydrogen",
+			"category": "elements",
+			"era_id": "matter",
+			"name_key": "entry.hydrogen.name",
+			"desc_key": "entry.hydrogen.desc"
+		},
+		{
+			"id": "water_molecule",
+			"category": "elements",
+			"era_id": "matter",
+			"name_key": "entry.water_molecule.name",
+			"desc_key": "entry.water_molecule.desc"
+		},
+		{
+			"id": "cosmic_dust",
+			"category": "planetary",
+			"era_id": "matter",
+			"name_key": "entry.cosmic_dust.name",
+			"desc_key": "entry.cosmic_dust.desc"
+		},
+		{
+			"id": "protoplanet",
+			"category": "planetary",
+			"era_id": "planetogenesis",
+			"name_key": "entry.protoplanet.name",
+			"desc_key": "entry.protoplanet.desc"
+		},
+		{
+			"id": "basalt",
+			"category": "planetary",
+			"era_id": "planetogenesis",
+			"name_key": "entry.basalt.name",
+			"desc_key": "entry.basalt.desc"
+		},
+		{
+			"id": "primordial_ocean",
+			"category": "planetary",
+			"era_id": "planetogenesis",
+			"name_key": "entry.primordial_ocean.name",
+			"desc_key": "entry.primordial_ocean.desc"
+		},
+		{
+			"id": "amino_acids",
+			"category": "elements",
+			"era_id": "abiogenesis",
+			"name_key": "entry.amino_acids.name",
+			"desc_key": "entry.amino_acids.desc"
+		},
+		{
+			"id": "rna",
+			"category": "elements",
+			"era_id": "abiogenesis",
+			"name_key": "entry.rna.name",
+			"desc_key": "entry.rna.desc"
+		},
+		{
+			"id": "protocell",
+			"category": "microorganisms",
+			"era_id": "abiogenesis",
+			"name_key": "entry.protocell.name",
+			"desc_key": "entry.protocell.desc"
+		},
+		{
+			"id": "cyanobacteria",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "entry.cyanobacteria.name",
+			"desc_key": "entry.cyanobacteria.desc"
+		},
+		{
+			"id": "stromatolites",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "entry.stromatolites.name",
+			"desc_key": "entry.stromatolites.desc"
+		},
+		{
+			"id": "eukaryotes",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "entry.eukaryotes.name",
+			"desc_key": "entry.eukaryotes.desc"
+		},
+		{
+			"id": "plankton",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "entry.plankton.name",
+			"desc_key": "entry.plankton.desc"
+		},
+		{
+			"id": "endosymbiosis",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "entry.endosymbiosis.name",
+			"desc_key": "entry.endosymbiosis.desc"
+		},
+		{
+			"id": "sponges",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "entry.sponges.name",
+			"desc_key": "entry.sponges.desc"
+		},
+		{
+			"id": "ozone_layer",
+			"category": "planetary",
+			"era_id": "land_colonization",
+			"name_key": "entry.ozone_layer.name",
+			"desc_key": "entry.ozone_layer.desc"
+		},
+		{
+			"id": "mosses",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "entry.mosses.name",
+			"desc_key": "entry.mosses.desc"
+		},
+		{
+			"id": "ferns",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "entry.ferns.name",
+			"desc_key": "entry.ferns.desc"
+		},
+		{
+			"id": "insects",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "entry.insects.name",
+			"desc_key": "entry.insects.desc"
+		},
+		{
+			"id": "conifers",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "entry.conifers.name",
+			"desc_key": "entry.conifers.desc"
+		},
+		{
+			"id": "amphibians",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "entry.amphibians.name",
+			"desc_key": "entry.amphibians.desc"
+		},
+		{
+			"id": "reptiles",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "entry.reptiles.name",
+			"desc_key": "entry.reptiles.desc"
+		},
+		{
+			"id": "flowering_plants",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "entry.flowering_plants.name",
+			"desc_key": "entry.flowering_plants.desc"
+		},
+		{
+			"id": "birds",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "entry.birds.name",
+			"desc_key": "entry.birds.desc"
+		},
+		{
+			"id": "mammals",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "entry.mammals.name",
+			"desc_key": "entry.mammals.desc"
+		},
+		{
+			"id": "corals",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "entry.corals.name",
+			"desc_key": "entry.corals.desc"
+		},
+		{
+			"id": "primates",
+			"category": "sapient",
+			"era_id": "intelligence",
+			"name_key": "entry.primates.name",
+			"desc_key": "entry.primates.desc"
+		},
+		{
+			"id": "cephalopods",
+			"category": "sapient",
+			"era_id": "intelligence",
+			"name_key": "entry.cephalopods.name",
+			"desc_key": "entry.cephalopods.desc"
+		},
+		{
+			"id": "hive_minds",
+			"category": "sapient",
+			"era_id": "intelligence",
+			"name_key": "entry.hive_minds.name",
+			"desc_key": "entry.hive_minds.desc"
+		},
+		{
+			"id": "agriculture",
+			"category": "technology",
+			"era_id": "civilization",
+			"name_key": "entry.agriculture.name",
+			"desc_key": "entry.agriculture.desc"
+		},
+		{
+			"id": "settlements",
+			"category": "technology",
+			"era_id": "civilization",
+			"name_key": "entry.settlements.name",
+			"desc_key": "entry.settlements.desc"
+		},
+		{
+			"id": "bronze",
+			"category": "technology",
+			"era_id": "civilization",
+			"name_key": "entry.bronze.name",
+			"desc_key": "entry.bronze.desc"
+		},
+		{
+			"id": "writing",
+			"category": "technology",
+			"era_id": "civilization",
+			"name_key": "entry.writing.name",
+			"desc_key": "entry.writing.desc"
+		},
+		{
+			"id": "cities",
+			"category": "technology",
+			"era_id": "civilization",
+			"name_key": "entry.cities.name",
+			"desc_key": "entry.cities.desc"
+		},
+		{
+			"id": "scientific_method",
+			"category": "technology",
+			"era_id": "civilization",
+			"name_key": "entry.scientific_method.name",
+			"desc_key": "entry.scientific_method.desc"
+		},
+		{
+			"id": "factories",
+			"category": "technology",
+			"era_id": "civilization",
+			"name_key": "entry.factories.name",
+			"desc_key": "entry.factories.desc"
+		},
+		{
+			"id": "internet",
+			"category": "technology",
+			"era_id": "planetary_maturity",
+			"name_key": "entry.internet.name",
+			"desc_key": "entry.internet.desc"
+		},
+		{
+			"id": "solar_power",
+			"category": "technology",
+			"era_id": "planetary_maturity",
+			"name_key": "entry.solar_power.name",
+			"desc_key": "entry.solar_power.desc"
+		},
+		{
+			"id": "nature_reserves",
+			"category": "planetary",
+			"era_id": "planetary_maturity",
+			"name_key": "entry.nature_reserves.name",
+			"desc_key": "entry.nature_reserves.desc"
+		},
+		{
+			"id": "satellites",
+			"category": "technology",
+			"era_id": "planetary_maturity",
+			"name_key": "entry.satellites.name",
+			"desc_key": "entry.satellites.desc"
+		},
+		{
+			"id": "global_archive",
+			"category": "technology",
+			"era_id": "planetary_maturity",
+			"name_key": "entry.global_archive.name",
+			"desc_key": "entry.global_archive.desc"
+		},
+		{
+			"id": "launch_site",
+			"category": "technology",
+			"era_id": "planetary_maturity",
+			"name_key": "entry.launch_site.name",
+			"desc_key": "entry.launch_site.desc"
+		}
+	]
+}

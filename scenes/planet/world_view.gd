@@ -1,9 +1,10 @@
 class_name WorldView
 extends Node3D
 ## The 3D world (GDD §7.1, §7.3): from a lone atom through a dust cloud and
-## accretion to a planet with crust, atmosphere, oceans and the first signs of
-## life. Visual state is derived from world flags only; this node holds no
-## game logic. Input arrives from the gameplay screen via [method rotate_by],
+## accretion to a planet with crust, atmosphere, oceans, life, territories
+## painted in biome colours, animals, the lights of settlements and cities and
+## orbital satellites. Visual state is derived from world flags and the list
+## of opened territories only; this node holds no game logic. Input arrives from the gameplay screen via [method rotate_by],
 ## [method zoom_by] and [method hit_test].
 
 const PLANET_SEED: int = 20_261_224
@@ -23,6 +24,7 @@ var _target_distance: float = 4.2
 var _idle_time: float = 10.0
 var _time: float = 0.0
 var _cinematic: Tween
+var _shot_return_distance: float = 4.2
 
 var _camera: Camera3D
 var _pivot: Node3D
@@ -40,7 +42,12 @@ var _atmosphere_material: ShaderMaterial
 var _life: MultiMeshInstance3D
 var _life_material: ShaderMaterial
 var _shape: PlanetMesh.Shape
-var _planet_stage: int = -1
+var _planet_key: String = ""
+var _territory_colors: Array[Color] = []
+var _ocean_material: StandardMaterial3D
+var _birds: Node3D
+var _lights: MultiMeshInstance3D
+var _orbit: Node3D
 var _flash: float = 0.0
 var _next_flash: float = 3.0
 
@@ -53,6 +60,7 @@ func _ready() -> void:
 	_build_dust()
 	_build_rocks()
 	_build_planet()
+	_build_life_layers()
 	_update_camera()
 	apply_flags({}, false)
 
@@ -84,14 +92,7 @@ func apply_flags(flags: Dictionary, animate: bool) -> void:
 	_show(_rocks, _has("accretion") and not _has("crust"), animate)
 
 	if has_planet or _has("accretion"):
-		var stage := PlanetMesh.Stage.MOLTEN
-		if _has("oceans"):
-			stage = PlanetMesh.Stage.OCEANS
-		elif _has("crust"):
-			stage = PlanetMesh.Stage.CRUST
-		if stage != _planet_stage:
-			_planet.mesh = PlanetMesh.build_mesh(_shape, stage)
-			_planet_stage = stage
+		_rebuild_planet_mesh()
 		_planet.visible = true
 		var target_scale := 1.0 if has_planet else 0.35
 		_tween_scale(_planet, target_scale, animate and added.size() > 0)
@@ -104,9 +105,44 @@ func apply_flags(flags: Dictionary, animate: bool) -> void:
 	_show(_atmosphere, _has("atmosphere"), animate)
 	_show(_ocean, _has("oceans"), animate)
 	_show(_life, _has("life_signs"), animate)
+	_ocean_material.albedo_color = Color(0.1, 0.42, 0.5, 0.82) if _has("microbial_mats") else Color(0.1, 0.35, 0.65, 0.82)
+	_atmosphere_material.set_shader_parameter("tint", Color(0.3, 0.62, 1.0) if _has("oxygen_sky") else Color(0.55, 0.5, 0.75))
+	_atmosphere_material.set_shader_parameter("intensity", 1.1 if _has("oxygen_sky") else 0.8)
+	_show(_birds, _has("fauna"), animate)
+	_lights.visible = _has("settlements")
+	_lights.multimesh.visible_instance_count = _lights.multimesh.instance_count if _has("cities") else 50
+	_show(_orbit, _has("orbital"), animate)
 
 	if animate and not added.is_empty():
 		play_discovery_shot()
+
+
+## Paints opened territories (GDD §7.2): one colour per territory, in order.
+func set_territories(colors: Array[Color], animate: bool) -> void:
+	if colors == _territory_colors:
+		return
+	_territory_colors = colors.duplicate()
+	if _planet.visible:
+		_rebuild_planet_mesh()
+		if animate and _effects:
+			play_discovery_shot()
+
+
+func _rebuild_planet_mesh() -> void:
+	var stage := PlanetMesh.Stage.MOLTEN
+	if _has("oceans"):
+		stage = PlanetMesh.Stage.OCEANS
+	elif _has("crust"):
+		stage = PlanetMesh.Stage.CRUST
+	var decor: PlanetMesh.Decor = null
+	if stage == PlanetMesh.Stage.OCEANS and (_has("vegetation") or not _territory_colors.is_empty()):
+		decor = PlanetMesh.Decor.new()
+		decor.vegetation = _has("vegetation")
+		decor.territory_colors = _territory_colors
+	var key := "%d|%s|%s" % [stage, decor != null and decor.vegetation, str(_territory_colors)]
+	if key != _planet_key:
+		_planet_key = key
+		_planet.mesh = PlanetMesh.build_mesh(_shape, stage, decor)
 
 
 func rotate_by(screen_delta: Vector2) -> void:
@@ -142,9 +178,12 @@ func hit_test(screen_pos: Vector2) -> bool:
 func play_discovery_shot() -> void:
 	if not _effects:
 		return
+	# Shots in quick succession return to the distance the player chose.
+	var start := _target_distance
 	if _cinematic and _cinematic.is_valid():
 		_cinematic.kill()
-	var start := _target_distance
+		start = _shot_return_distance
+	_shot_return_distance = start
 	_cinematic = create_tween()
 	_cinematic.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_cinematic.tween_property(self, "_target_distance", clampf(start * 0.75, ZOOM_MIN, ZOOM_MAX), TRANSITION_SEC * 0.5)
@@ -347,6 +386,7 @@ func _build_planet() -> void:
 	_ocean = MeshInstance3D.new()
 	_ocean.mesh = PlanetMesh.build_sphere(3, PlanetMesh.sea_radius())
 	var ocean_mat := StandardMaterial3D.new()
+	_ocean_material = ocean_mat
 	ocean_mat.albedo_color = Color(0.1, 0.35, 0.65, 0.82)
 	ocean_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ocean_mat.roughness = 0.55
@@ -384,6 +424,64 @@ func _build_planet() -> void:
 		mm.set_instance_custom_data(i, Color(rng.randf(), 0, 0, 0))
 	_life.multimesh = mm
 	_pivot.add_child(_life)
+
+
+## Animals (flocks circling the planet), settlement and city lights, and
+## orbital satellites (GDD §7.3).
+func _build_life_layers() -> void:
+	_birds = Node3D.new()
+	_pivot.add_child(_birds)
+	var bird_mat := _emissive(Color(0.95, 0.95, 0.85), 0.3)
+	var bird_mesh := PrismMesh.new()
+	bird_mesh.size = Vector3(0.05, 0.012, 0.03)
+	for flock in 3:
+		var ring := Node3D.new()
+		ring.basis = Basis(Vector3(0.3 * flock - 0.3, 1.0, 0.2).normalized(), 0.0) \
+			* Basis(Vector3.RIGHT, deg_to_rad(20.0 + flock * 35.0))
+		ring.set_meta("speed", 0.18 + flock * 0.07)
+		_birds.add_child(ring)
+		for i in 7:
+			var bird := MeshInstance3D.new()
+			bird.mesh = bird_mesh
+			bird.material_override = bird_mat
+			var a := i * 0.09
+			bird.position = Vector3(cos(a), (i % 2) * 0.012, sin(a)) * 1.13
+			bird.basis = Basis.looking_at(Vector3(-sin(a), 0, cos(a)), bird.position.normalized())
+			ring.add_child(bird)
+
+	_lights = MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var dot := SphereMesh.new()
+	dot.radius = 0.012
+	dot.height = 0.024
+	dot.radial_segments = 6
+	dot.rings = 3
+	dot.material = _emissive(Color(1.0, 0.78, 0.4), 2.2)
+	mm.mesh = dot
+	var points := PlanetMesh.land_points(_shape, 220, 41)
+	mm.instance_count = points.size()
+	for i in points.size():
+		mm.set_instance_transform(i, Transform3D(Basis(), points[i] * 1.003))
+	_lights.multimesh = mm
+	_lights.visible = false
+	_pivot.add_child(_lights)
+
+	_orbit = Node3D.new()
+	_pivot.add_child(_orbit)
+	var sat_mesh := BoxMesh.new()
+	sat_mesh.size = Vector3(0.035, 0.02, 0.06)
+	var sat_mat := _emissive(Color(0.85, 0.9, 1.0), 0.8)
+	for i in 10:
+		var ring := Node3D.new()
+		ring.basis = Basis(Vector3.FORWARD, deg_to_rad(-50.0 + i * 11.0)) * Basis(Vector3.UP, i * 0.7)
+		ring.set_meta("speed", 0.35 + (i % 3) * 0.12)
+		_orbit.add_child(ring)
+		var sat := MeshInstance3D.new()
+		sat.mesh = sat_mesh
+		sat.material_override = sat_mat
+		sat.position = Vector3(1.45 + (i % 4) * 0.08, 0, 0)
+		ring.add_child(sat)
 
 
 # --- Helpers -----------------------------------------------------------------------
@@ -438,6 +536,12 @@ func _animate(delta: float) -> void:
 	_bonds.rotation.y += delta * 0.25
 	_dust.rotation.y += delta * 0.12
 	_rocks.rotation.y += delta * 0.08
+	if _birds.visible:
+		for ring: Node3D in _birds.get_children():
+			ring.rotate_object_local(Vector3.UP, -delta * float(ring.get_meta("speed")))
+	if _orbit.visible:
+		for ring: Node3D in _orbit.get_children():
+			ring.rotate_object_local(Vector3.UP, delta * float(ring.get_meta("speed")))
 	if _has("lightning") and _atmosphere.visible:
 		_next_flash -= delta
 		if _next_flash <= 0.0:

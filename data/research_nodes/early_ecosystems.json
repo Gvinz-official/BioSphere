@@ -1,0 +1,459 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "cyanobacteria",
+			"era_id": "early_ecosystems",
+			"category": "biology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 30
+				},
+				{
+					"resource": "organic_compounds",
+					"amount": 1500
+				}
+			],
+			"prerequisites": [
+				"protocells"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "biomass",
+					"amount": 0.5
+				},
+				{
+					"type": "discover",
+					"entry": "cyanobacteria"
+				},
+				{
+					"type": "world_flag",
+					"flag": "microbial_mats"
+				}
+			],
+			"unlocks": [
+				"stromatolites",
+				"photosynthesis"
+			],
+			"display_order": 0,
+			"name_key": "node.cyanobacteria.name",
+			"desc_key": "node.cyanobacteria.desc"
+		},
+		{
+			"id": "stromatolites",
+			"era_id": "early_ecosystems",
+			"category": "upgrade",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 40
+				}
+			],
+			"prerequisites": [
+				"cyanobacteria"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "biomass",
+					"amount": 0.4
+				},
+				{
+					"type": "discover",
+					"entry": "stromatolites"
+				}
+			],
+			"unlocks": [],
+			"display_order": 1,
+			"name_key": "node.stromatolites.name",
+			"desc_key": "node.stromatolites.desc",
+			"max_level": 20,
+			"cost_growth": 1.35
+		},
+		{
+			"id": "photosynthesis",
+			"era_id": "early_ecosystems",
+			"category": "biology",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 120
+				},
+				{
+					"resource": "water",
+					"amount": 3000
+				}
+			],
+			"prerequisites": [
+				"cyanobacteria"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "oxygen"
+				},
+				{
+					"type": "add_production",
+					"resource": "oxygen",
+					"amount": 2
+				}
+			],
+			"unlocks": [
+				"eukaryotes",
+				"coastal_colonies"
+			],
+			"display_order": 2,
+			"name_key": "node.photosynthesis.name",
+			"desc_key": "node.photosynthesis.desc"
+		},
+		{
+			"id": "eukaryotes",
+			"era_id": "early_ecosystems",
+			"category": "biology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 300
+				},
+				{
+					"resource": "oxygen",
+					"amount": 100
+				}
+			],
+			"prerequisites": [
+				"photosynthesis"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "genetic_diversity"
+				},
+				{
+					"type": "add_production",
+					"resource": "genetic_diversity",
+					"amount": 0.5
+				},
+				{
+					"type": "discover",
+					"entry": "eukaryotes"
+				}
+			],
+			"unlocks": [
+				"sexual_reproduction",
+				"plankton_blooms",
+				"food_webs"
+			],
+			"display_order": 3,
+			"name_key": "node.eukaryotes.name",
+			"desc_key": "node.eukaryotes.desc"
+		},
+		{
+			"id": "coastal_colonies",
+			"era_id": "early_ecosystems",
+			"category": "biology",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 400
+				},
+				{
+					"resource": "oxygen",
+					"amount": 150
+				}
+			],
+			"prerequisites": [
+				"photosynthesis"
+			],
+			"effects": [
+				{
+					"type": "unlock_biome",
+					"biome": "coastal_shallows"
+				},
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"food_webs"
+			],
+			"display_order": 4,
+			"name_key": "node.coastal_colonies.name",
+			"desc_key": "node.coastal_colonies.desc"
+		},
+		{
+			"id": "sexual_reproduction",
+			"era_id": "early_ecosystems",
+			"category": "upgrade",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 400
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 40
+				}
+			],
+			"prerequisites": [
+				"eukaryotes"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "genetic_diversity",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"great_oxidation"
+			],
+			"display_order": 5,
+			"name_key": "node.sexual_reproduction.name",
+			"desc_key": "node.sexual_reproduction.desc"
+		},
+		{
+			"id": "plankton_blooms",
+			"era_id": "early_ecosystems",
+			"category": "upgrade",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 200
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 20
+				}
+			],
+			"prerequisites": [
+				"eukaryotes"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "genetic_diversity",
+					"amount": 0.4
+				},
+				{
+					"type": "discover",
+					"entry": "plankton"
+				}
+			],
+			"unlocks": [],
+			"display_order": 6,
+			"name_key": "node.plankton_blooms.name",
+			"desc_key": "node.plankton_blooms.desc",
+			"max_level": 20,
+			"cost_growth": 1.38
+		},
+		{
+			"id": "food_webs",
+			"era_id": "early_ecosystems",
+			"category": "synergy",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 1500
+				},
+				{
+					"resource": "oxygen",
+					"amount": 500
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 100
+				}
+			],
+			"prerequisites": [
+				"eukaryotes",
+				"coastal_colonies"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "genetic_diversity",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "oxygen",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"endosymbiosis",
+				"multicellularity"
+			],
+			"display_order": 7,
+			"name_key": "node.food_webs.name",
+			"desc_key": "node.food_webs.desc"
+		},
+		{
+			"id": "great_oxidation",
+			"era_id": "early_ecosystems",
+			"category": "material",
+			"position": [
+				4,
+				0
+			],
+			"costs": [
+				{
+					"resource": "oxygen",
+					"amount": 1500
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 150
+				}
+			],
+			"prerequisites": [
+				"sexual_reproduction"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "oxygen",
+					"factor": 3
+				},
+				{
+					"type": "world_flag",
+					"flag": "oxygen_sky"
+				}
+			],
+			"unlocks": [
+				"multicellularity"
+			],
+			"display_order": 8,
+			"name_key": "node.great_oxidation.name",
+			"desc_key": "node.great_oxidation.desc"
+		},
+		{
+			"id": "endosymbiosis",
+			"era_id": "early_ecosystems",
+			"category": "upgrade",
+			"position": [
+				4,
+				2
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 2000
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 200
+				}
+			],
+			"prerequisites": [
+				"food_webs"
+			],
+			"effects": [
+				{
+					"type": "offline_cap_bonus",
+					"seconds": 7200
+				},
+				{
+					"type": "offline_efficiency_bonus",
+					"amount": 0.05
+				},
+				{
+					"type": "discover",
+					"entry": "endosymbiosis"
+				}
+			],
+			"unlocks": [],
+			"display_order": 9,
+			"name_key": "node.endosymbiosis.name",
+			"desc_key": "node.endosymbiosis.desc"
+		},
+		{
+			"id": "multicellularity",
+			"era_id": "early_ecosystems",
+			"category": "key",
+			"position": [
+				5,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 4000
+				},
+				{
+					"resource": "oxygen",
+					"amount": 2000
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 500
+				}
+			],
+			"prerequisites": [
+				"great_oxidation",
+				"food_webs"
+			],
+			"effects": [
+				{
+					"type": "unlock_era",
+					"era": "land_colonization"
+				},
+				{
+					"type": "milestone",
+					"id": "multicellular"
+				},
+				{
+					"type": "discover",
+					"entry": "sponges"
+				}
+			],
+			"unlocks": [
+				"ozone_layer"
+			],
+			"display_order": 10,
+			"name_key": "node.multicellularity.name",
+			"desc_key": "node.multicellularity.desc"
+		}
+	]
+}

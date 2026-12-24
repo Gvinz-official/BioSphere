@@ -8,6 +8,11 @@ const SOURCES: Dictionary = {
 	"resources": "res://data/resources",
 	"research_nodes": "res://data/research_nodes",
 	"tutorial_steps": "res://data/tutorial",
+	"encyclopedia": "res://data/encyclopedia",
+	"biomes": "res://data/biomes",
+	"territory_thresholds": "res://data/biomes",
+	"meta_nodes": "res://data/meta_nodes",
+	"prestige": "res://data/prestige",
 }
 
 

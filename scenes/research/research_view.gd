@@ -16,6 +16,7 @@ var palette: Dictionary = {}
 var _era_id: String = ""
 var _selected: String = ""
 var _tabs: HBoxContainer
+var _tabs_scroll: ScrollContainer
 var _scroll: ScrollContainer
 var _canvas: Control
 var _buttons: Dictionary = {} ## node id -> ResearchNodeButton
@@ -52,10 +53,15 @@ func _ready() -> void:
 	title.text = "research.title"
 	title.theme_type_variation = "SubtitleLabel"
 	top.add_child(title)
+	# Nine and more eras do not fit in one row: the era tabs scroll sideways.
+	_tabs_scroll = ScrollContainer.new()
+	_tabs_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tabs_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_tabs_scroll.custom_minimum_size = Vector2(0, 48)
+	top.add_child(_tabs_scroll)
 	_tabs = HBoxContainer.new()
 	_tabs.add_theme_constant_override("separation", 6)
-	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(_tabs)
+	_tabs_scroll.add_child(_tabs)
 	var close := Button.new()
 	close.text = "research.close"
 	close.pressed.connect(func() -> void: closed.emit())
@@ -146,6 +152,13 @@ func _rebuild_tabs() -> void:
 			shown_locked = true
 		b.pressed.connect(_switch_era.bind(era_id))
 		_tabs.add_child(b)
+		if era_id == _era_id:
+			_scroll_tab_into_view.call_deferred(b)
+
+
+func _scroll_tab_into_view(tab: Button) -> void:
+	if is_instance_valid(tab):
+		_tabs_scroll.ensure_control_visible(tab)
 
 
 func _switch_era(era_id: String) -> void:
@@ -197,7 +210,10 @@ func _cell_of(def: Dictionary) -> Vector2:
 func _draw_links() -> void:
 	for node_id: String in _buttons:
 		var to_btn: ResearchNodeButton = _buttons[node_id]
-		for pre: Variant in model.content.node(node_id).get("prerequisites", []):
+		var def := model.content.node(node_id)
+		var pres: Array = (def.get("prerequisites", []) as Array).duplicate()
+		pres.append_array(def.get("prerequisites_any", []))
+		for pre: Variant in pres:
 			if not _buttons.has(pre):
 				continue
 			var from_btn: ResearchNodeButton = _buttons[pre]
@@ -219,6 +235,8 @@ func _refresh() -> void:
 		var state := model.node_state(node_id)
 		var look := ResearchNodeButton.Look.LOCKED
 		match state:
+			GameModel.NodeState.EXCLUDED:
+				look = ResearchNodeButton.Look.EXCLUDED
 			GameModel.NodeState.MAXED:
 				look = ResearchNodeButton.Look.DONE
 			GameModel.NodeState.AVAILABLE:
@@ -274,6 +292,10 @@ func _build_details() -> void:
 		cat_label.add_theme_color_override("font_color", ResearchNodeButton.KEY_COLOR)
 	_details.add_child(cat_label)
 	_details.add_child(_label(tr(StringName(str(def.get("desc_key", ""))))))
+	if def.has("exclusive_group"):
+		var note := _label(tr(&"effect.exclusive"), "DimLabel")
+		note.add_theme_color_override("font_color", ResearchNodeButton.KEY_COLOR)
+		_details.add_child(note)
 	if repeatable:
 		_details.add_child(_label(tr(&"research.level").format({
 			"level": model.level(_selected), "max": model.max_level(_selected)}), "DimLabel"))
@@ -291,15 +313,27 @@ func _build_details() -> void:
 		_details.add_child(_label(tr(&"research.maxed") if repeatable else tr(&"research.completed"), "ValueLabel"))
 		return
 
+	if state == GameModel.NodeState.EXCLUDED:
+		_details.add_child(_label(tr(&"research.excluded"), "DimLabel"))
+		return
+
 	if state == GameModel.NodeState.LOCKED:
 		var missing := PackedStringArray()
 		for pre: Variant in def.get("prerequisites", []):
 			if model.level(str(pre)) <= 0:
 				missing.append(tr(StringName(model.content.name_key("node", str(pre)))))
+		var any_names := PackedStringArray()
+		var any_met := false
+		for pre: Variant in def.get("prerequisites_any", []):
+			any_names.append(tr(StringName(model.content.name_key("node", str(pre)))))
+			any_met = any_met or model.level(str(pre)) > 0
 		if not model.is_era_unlocked(str(def.get("era_id", ""))):
 			_details.add_child(_label(tr(&"research.era_locked"), "DimLabel"))
-		elif not missing.is_empty():
-			_details.add_child(_label(tr(&"research.locked").format({"list": ", ".join(missing)}), "DimLabel"))
+		else:
+			if not missing.is_empty():
+				_details.add_child(_label(tr(&"research.locked").format({"list": ", ".join(missing)}), "DimLabel"))
+			if not any_names.is_empty() and not any_met:
+				_details.add_child(_label(tr(&"research.requires_any").format({"list": ", ".join(any_names)}), "DimLabel"))
 
 	_details.add_child(_label(tr(&"research.cost"), "DimLabel"))
 	for cost in model.node_cost(_selected):

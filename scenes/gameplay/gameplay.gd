@@ -1,7 +1,8 @@
 extends Control
-## Gameplay screen (GDD §13.2): the 3D world with a minimal HUD, and the
-## research screen as an equal second mode. Presentation only: all rules
-## live in [GameModel] (GameState.model).
+## Gameplay screen (GDD §13.2): the 3D world with a minimal HUD, and full
+## screen modes on top of it: research, the encyclopedia and evolution
+## (prestige). Presentation only: all rules live in [GameModel]
+## (GameState.model).
 
 const HUD_REFRESH_SEC: float = 0.1
 const TUTORIAL_REFRESH_SEC: float = 0.3
@@ -15,7 +16,11 @@ var _resources: ResourcePanel
 var _goal: GoalPanel
 var _tutorial: TutorialBubble
 var _per_click: Label
-var _research: ResearchView
+## The open full-screen mode (ResearchView, EncyclopediaView or PrestigeView).
+var _mode: Control
+var _mode_name: String = ""
+var _encyclopedia_button: Button
+var _evolution_button: Button
 var _overlay: Control
 var _tutorial_events: Dictionary = {}
 var _hud_timer: float = 0.0
@@ -36,6 +41,7 @@ func _ready() -> void:
 	add_child(_world)
 	_world.set_effects_enabled(SettingsManager.effects_enabled)
 	_world.apply_flags(model.modifiers.world_flags, false)
+	_world.set_territories(_territory_colors(), false)
 
 	_input = WorldInput.new()
 	_input.world = _world
@@ -51,6 +57,9 @@ func _ready() -> void:
 	model.era_unlocked.connect(_on_era_unlocked)
 	model.world_flag_added.connect(_on_world_flag_added)
 	model.milestone_reached.connect(_on_milestone)
+	model.territory_opened.connect(_on_territory_opened)
+	model.entry_discovered.connect(_on_entry_discovered)
+	model.prestige_performed.connect(_on_prestige_performed)
 	SettingsManager.setting_changed.connect(_on_setting_changed)
 	LocalizationManager.locale_changed.connect(_on_locale_changed)
 	SaveManager.save_failed.connect(_on_save_failed)
@@ -76,10 +85,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.TOGGLE_RESEARCH):
 		get_viewport().set_input_as_handled()
 		_toggle_research()
+	elif event.is_action_pressed(InputActions.TOGGLE_ENCYCLOPEDIA):
+		get_viewport().set_input_as_handled()
+		_toggle_encyclopedia()
+	elif event.is_action_pressed(InputActions.TOGGLE_EVOLUTION) and _evolution_button.visible:
+		get_viewport().set_input_as_handled()
+		_toggle_evolution()
 	elif event.is_action_pressed(InputActions.OPEN_HINTS) and not _has_overlay():
 		get_viewport().set_input_as_handled()
 		_open_hints()
-	elif event.is_action_pressed("ui_cancel") and not _has_overlay() and _research == null:
+	elif event.is_action_pressed("ui_cancel") and not _has_overlay() and _mode == null:
 		get_viewport().set_input_as_handled()
 		_open_settings()
 
@@ -120,6 +135,12 @@ func _build_hud() -> void:
 	var research_btn := _button("game.research", _toggle_research)
 	research_btn.name = "ResearchButton"
 	buttons.add_child(research_btn)
+	_encyclopedia_button = _button("game.encyclopedia", _toggle_encyclopedia)
+	_encyclopedia_button.name = "EncyclopediaButton"
+	buttons.add_child(_encyclopedia_button)
+	_evolution_button = _button("game.evolution", _toggle_evolution)
+	_evolution_button.name = "EvolutionButton"
+	buttons.add_child(_evolution_button)
 	buttons.add_child(_button("game.help", _open_hints))
 	buttons.add_child(_button("game.save", _save))
 	buttons.add_child(_button("game.settings", _open_settings))
@@ -148,6 +169,8 @@ func _refresh_hud() -> void:
 	_resources.refresh()
 	_goal.refresh()
 	_per_click.text = tr(&"game.per_click").format({"amount": LocalizationManager.format_number(model.click_gain())})
+	_encyclopedia_button.visible = not model.discovered.is_empty()
+	_evolution_button.visible = model.is_prestige_unlocked(PrestigeView.PRESTIGE_ID) or not model.prestige_counts.is_empty()
 
 
 func _mark_hud_dirty() -> void:
@@ -204,9 +227,9 @@ func _on_research_completed(node_id: String, level: int) -> void:
 func _on_era_unlocked(era_id: String) -> void:
 	_apply_palette()
 	_announce(tr(&"game.new_era"), tr(StringName(model.content.name_key("era", era_id))))
-	if _research:
+	if _mode_name == "research":
 		# Reopen the research screen in the new era's palette.
-		_close_research()
+		_close_mode()
 		_open_research()
 	SaveManager.save_current()
 
@@ -214,6 +237,45 @@ func _on_era_unlocked(era_id: String) -> void:
 func _on_milestone(milestone_id: String) -> void:
 	_announce(tr(&"game.discovery"), tr(StringName("game.milestone." + milestone_id)))
 	SaveManager.save_current()
+
+
+func _on_territory_opened(_index: int, biome_id: String) -> void:
+	_world.set_territories(_territory_colors(), true)
+	Toast.show_message(self, tr(&"game.new_territory").format({
+		"biome": tr(StringName(model.content.name_key("biome", biome_id)))}))
+	_refresh_tutorial()
+
+
+func _on_entry_discovered(entry_id: String) -> void:
+	_mark_hud_dirty()
+	Toast.show_message(self, "%s: %s" % [tr(&"game.encyclopedia"),
+		tr(StringName(model.content.name_key("entry", entry_id)))])
+
+
+## After a reset the world loses its life layers; the planet itself stays.
+func _on_prestige_performed(prestige_id: String, gained: BigNumber) -> void:
+	_world.apply_flags(model.modifiers.world_flags, false)
+	_world.set_territories(_territory_colors(), false)
+	_apply_palette()
+	var def := model.content.prestige(prestige_id)
+	_announce(tr(StringName(str(def.get("name_key", "")))), tr(&"prestige.done").format({
+		"amount": LocalizationManager.format_number(gained),
+		"currency": tr(StringName(model.content.name_key("resource", str(def.get("currency", "")))))}))
+	if not _mode_name.is_empty():
+		# Reopen the open screen in the (earlier) era's palette.
+		var name_was := _mode_name
+		_close_mode()
+		_open_mode(name_was)
+	_mark_hud_dirty()
+	SaveManager.save_current()
+
+
+func _territory_colors() -> Array[Color]:
+	var out: Array[Color] = []
+	for biome_id in model.territories:
+		var c: Array = model.content.biome(biome_id).get("color", [0.5, 0.5, 0.5])
+		out.append(Color(float(c[0]), float(c[1]), float(c[2])))
+	return out
 
 
 func _has_effect(def: Dictionary, type: String) -> bool:
@@ -246,33 +308,70 @@ func _apply_palette() -> void:
 	theme = UiTheme.build(_palette_name)
 
 
-# --- Research mode ---------------------------------------------------------------------
+# --- Full-screen modes ----------------------------------------------------------------
 
 func _toggle_research() -> void:
-	if _research:
-		_close_research()
+	_toggle_mode("research")
+
+
+func _toggle_encyclopedia() -> void:
+	_toggle_mode("encyclopedia")
+
+
+func _toggle_evolution() -> void:
+	_toggle_mode("evolution")
+
+
+func _toggle_mode(mode_name: String) -> void:
+	if _mode_name == mode_name:
+		_close_mode()
 	elif not _has_overlay():
-		_open_research()
+		_close_mode()
+		_open_mode(mode_name)
 
 
 func _open_research() -> void:
-	_research = ResearchView.new(model, UiTheme.palette(_palette_name))
-	_research.closed.connect(_close_research)
-	add_child(_research)
-	_research.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_tutorial_events["view_opened:research"] = true
-	# Keep tutorial hints visible above the research screen; the research
-	# screen has its own header, so the HUD's top row steps aside.
+	_open_mode("research")
+
+
+func _open_mode(mode_name: String) -> void:
+	var palette := UiTheme.palette(_palette_name)
+	match mode_name:
+		"research":
+			var view := ResearchView.new(model, palette)
+			view.closed.connect(_close_mode)
+			_mode = view
+		"encyclopedia":
+			var view := EncyclopediaView.new(model, palette)
+			view.closed.connect(_close_mode)
+			_mode = view
+		"evolution":
+			var view := PrestigeView.new(model, palette)
+			view.closed.connect(_close_mode)
+			_mode = view
+		_:
+			return
+	_mode_name = mode_name
+	add_child(_mode)
+	_mode.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Tutorial events use the original view names.
+	_tutorial_events["view_opened:" + ("prestige" if mode_name == "evolution" else mode_name)] = true
+	# Keep tutorial hints visible above the screen; screens have their own
+	# header, so the HUD's top row steps aside.
 	_hud.move_to_front()
+	var toasts := get_node_or_null(Toast.STACK_NAME)
+	if toasts:
+		toasts.move_to_front()
 	_top_row.visible = false
 	_per_click.visible = false
 	_refresh_tutorial()
 
 
-func _close_research() -> void:
-	if _research:
-		_research.queue_free()
-		_research = null
+func _close_mode() -> void:
+	if _mode:
+		_mode.queue_free()
+		_mode = null
+	_mode_name = ""
 	_top_row.visible = true
 	_per_click.visible = true
 

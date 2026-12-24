@@ -66,7 +66,73 @@
 			"name_key": "resource.biomass.name",
 			"desc_key": "resource.biomass.desc",
 			"display_order": 7,
+			"starting_amount": 0,
+			"spreads_territory": true
+		},
+		{
+			"id": "genetic_diversity",
+			"era_id": "early_ecosystems",
+			"name_key": "resource.genetic_diversity.name",
+			"desc_key": "resource.genetic_diversity.desc",
+			"display_order": 8,
 			"starting_amount": 0
+		},
+		{
+			"id": "oxygen",
+			"era_id": "early_ecosystems",
+			"name_key": "resource.oxygen.name",
+			"desc_key": "resource.oxygen.desc",
+			"display_order": 9,
+			"starting_amount": 0
+		},
+		{
+			"id": "flora",
+			"era_id": "land_colonization",
+			"name_key": "resource.flora.name",
+			"desc_key": "resource.flora.desc",
+			"display_order": 10,
+			"starting_amount": 0
+		},
+		{
+			"id": "fauna",
+			"era_id": "complex_life",
+			"name_key": "resource.fauna.name",
+			"desc_key": "resource.fauna.desc",
+			"display_order": 11,
+			"starting_amount": 0
+		},
+		{
+			"id": "knowledge",
+			"era_id": "intelligence",
+			"name_key": "resource.knowledge.name",
+			"desc_key": "resource.knowledge.desc",
+			"display_order": 12,
+			"starting_amount": 0
+		},
+		{
+			"id": "industry",
+			"era_id": "civilization",
+			"name_key": "resource.industry.name",
+			"desc_key": "resource.industry.desc",
+			"display_order": 13,
+			"starting_amount": 0
+		},
+		{
+			"id": "technology",
+			"era_id": "civilization",
+			"name_key": "resource.technology.name",
+			"desc_key": "resource.technology.desc",
+			"display_order": 14,
+			"starting_amount": 0
+		},
+		{
+			"id": "evolution_points",
+			"era_id": "intelligence",
+			"name_key": "resource.evolution_points.name",
+			"desc_key": "resource.evolution_points.desc",
+			"display_order": 100,
+			"starting_amount": 0,
+			"persistent": true
 		}
 	]
 }

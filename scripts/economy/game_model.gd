@@ -2,27 +2,43 @@ class_name GameModel
 extends RefCounted
 ## Complete playthrough simulation without engine dependencies (GDD §16.3).
 ##
-## Owns resources, research levels, tutorial progress and milestones; derives
-## everything else (rates, unlocks, eras, world flags) from research through
-## [Modifiers]. GameState wraps one instance for the running game; tests and
-## the balance simulator create their own.
+## Owns resources, research and meta levels, territories, the encyclopedia
+## and milestones; derives everything else (rates, unlocks, eras, world
+## flags) through [Modifiers]. GameState wraps one instance for the running
+## game; tests and the balance simulator create their own.
+##
+## Two lifetimes of state:
+## - run state, cleared by a prestige reset for the eras it covers
+##   (resources and research of those eras, territories, run totals);
+## - persistent state, never cleared by prestige (GDD §10.4): meta levels,
+##   prestige currencies, encyclopedia, milestones, tutorial, statistics.
 
 signal ticked ## Resources changed through production (batched per tick).
-signal resources_changed ## Resources changed through a click, purchase or offline gain.
+signal resources_changed ## Resources changed through a click, purchase, offline gain or reset.
 signal research_completed(node_id: String, level: int)
+signal meta_purchased(node_id: String, level: int)
 signal era_unlocked(era_id: String)
 signal world_flag_added(flag: String)
 signal milestone_reached(milestone_id: String)
+signal entry_discovered(entry_id: String)
+signal territory_opened(index: int, biome_id: String)
+signal prestige_performed(prestige_id: String, gained: BigNumber)
 
-enum NodeState { LOCKED, AVAILABLE, MAXED }
+enum NodeState { LOCKED, AVAILABLE, MAXED, EXCLUDED }
 
 var content: Content
 var resources: Dictionary = {} ## id -> BigNumber
-var levels: Dictionary = {} ## node id -> int
+var levels: Dictionary = {} ## research node id -> int
+var meta_levels: Dictionary = {} ## meta node id -> int (persistent)
+var territories: Array[String] = [] ## biome id per opened territory
+var produced: Dictionary = {} ## id -> BigNumber produced this run
+var discovered: Array[String] = [] ## encyclopedia entries (persistent)
+var prestige_counts: Dictionary = {} ## prestige id -> int (persistent)
 var tutorial_done: Array[String] = []
-var milestone_times: Dictionary = {} ## milestone id -> play time (sec) when reached
+var milestone_times: Dictionary = {} ## milestone id -> play time (sec) when first reached
 var total_clicks: int = 0
 var play_time_sec: float = 0.0
+var run_time_sec: float = 0.0
 var modifiers: Modifiers
 
 
@@ -31,16 +47,25 @@ func _init(p_content: Content) -> void:
 	reset()
 
 
+## A brand-new game: clears everything, persistent state included.
 func reset() -> void:
 	resources = {}
 	levels = {}
+	meta_levels = {}
+	territories = []
+	produced = {}
+	discovered = []
+	prestige_counts = {}
 	tutorial_done = []
 	milestone_times = {}
 	total_clicks = 0
 	play_time_sec = 0.0
+	run_time_sec = 0.0
+	modifiers = Modifiers.build(content, {}, {}, [])
 	for id in content.resource_ids():
-		resources[id] = BigNumber.from_variant(content.resource(id).get("starting_amount", 0))
+		resources[id] = _starting_amount(id)
 	_rebuild()
+	_sync_discoveries()
 
 
 # --- Queries -------------------------------------------------------------------
@@ -50,8 +75,19 @@ func amount(id: String) -> BigNumber:
 	return v if v is BigNumber else BigNumber.zero()
 
 
+## Net production per second, converters included.
 func rate(id: String) -> BigNumber:
 	return modifiers.production(id)
+
+
+## Net change per second (converters are part of the rate).
+func net_rate(id: String) -> BigNumber:
+	return rate(id)
+
+
+func produced_total(id: String) -> BigNumber:
+	var v: Variant = produced.get(id)
+	return v if v is BigNumber else BigNumber.zero()
 
 
 func click_gain() -> BigNumber:
@@ -62,11 +98,22 @@ func level(node_id: String) -> int:
 	return int(levels.get(node_id, 0))
 
 
+func meta_level(node_id: String) -> int:
+	return int(meta_levels.get(node_id, 0))
+
+
 func max_level(node_id: String) -> int:
 	return maxi(int(content.node(node_id).get("max_level", 1)), 1)
 
 
+func meta_max_level(node_id: String) -> int:
+	return maxi(int(content.meta_node(node_id).get("max_level", 1)), 1)
+
+
+## Prestige currencies show up once the player has ever held some.
 func is_resource_unlocked(id: String) -> bool:
+	if bool(content.resource(id).get("persistent", false)):
+		return not prestige_counts.is_empty() or amount(id).gt(BigNumber.zero())
 	return modifiers.unlocked_resources.has(id)
 
 
@@ -76,6 +123,10 @@ func is_era_unlocked(era_id: String) -> bool:
 
 func has_flag(flag: String) -> bool:
 	return modifiers.world_flags.has(flag)
+
+
+func is_discovered(entry_id: String) -> bool:
+	return discovered.has(entry_id)
 
 
 ## The most advanced unlocked era.
@@ -99,54 +150,166 @@ func node_state(node_id: String) -> NodeState:
 	var def := content.node(node_id)
 	if def.is_empty() or not is_era_unlocked(str(def.get("era_id", ""))):
 		return NodeState.LOCKED
-	for prereq: Variant in def.get("prerequisites", []):
-		if level(str(prereq)) <= 0:
-			return NodeState.LOCKED
+	var group := str(def.get("exclusive_group", ""))
+	if not group.is_empty() and level(node_id) == 0:
+		for other in content.nodes_in_era(str(def.get("era_id", ""))):
+			if other != node_id and level(other) > 0 and str(content.node(other).get("exclusive_group", "")) == group:
+				return NodeState.EXCLUDED
+	if not _prerequisites_met(def, levels):
+		return NodeState.LOCKED
 	if level(node_id) >= max_level(node_id):
 		return NodeState.MAXED
 	return NodeState.AVAILABLE
 
 
 ## Costs of the next level: [{resource: String, amount: BigNumber}].
-## cost = base × growth^level (GDD §8.4).
+## cost = base × growth^level × era cost multiplier (GDD §8.4).
 func node_cost(node_id: String) -> Array[Dictionary]:
 	var def := content.node(node_id)
-	var growth := float(def.get("cost_growth", 1.0))
-	var factor := pow(growth, level(node_id))
-	var out: Array[Dictionary] = []
-	for cost_v: Variant in def.get("costs", []):
-		var cost: Dictionary = cost_v
-		out.append({
-			"resource": str(cost.get("resource", "")),
-			"amount": BigNumber.from_variant(cost.get("amount", 0)).mul_float(factor),
-		})
-	return out
+	var factor := pow(float(def.get("cost_growth", 1.0)), level(node_id))
+	factor *= modifiers.era_cost_multiplier(str(def.get("era_id", "")))
+	return _costs(def, factor)
 
 
 func can_afford(node_id: String) -> bool:
-	for cost in node_cost(node_id):
-		if amount(cost["resource"]).lt(cost["amount"]):
-			return false
-	return true
+	return _affordable(node_cost(node_id))
 
 
 func can_purchase(node_id: String) -> bool:
 	return node_state(node_id) == NodeState.AVAILABLE and can_afford(node_id)
 
 
-## Seconds until the next level becomes affordable at current rates;
-## INF if some cost resource is not being produced.
+## Seconds until the next level becomes affordable at current net rates;
+## INF if some cost resource is not growing.
 func seconds_until_affordable(node_id: String) -> float:
 	var worst := 0.0
 	for cost in node_cost(node_id):
 		var missing: BigNumber = (cost["amount"] as BigNumber).sub(amount(cost["resource"]))
 		if missing.is_negative() or missing.is_zero():
 			continue
-		var r := rate(cost["resource"])
-		if r.is_zero():
+		var r := net_rate(cost["resource"])
+		if r.is_zero() or r.is_negative():
 			return INF
 		worst = maxf(worst, missing.div(r).to_float())
 	return worst
+
+
+# --- Meta-progression ------------------------------------------------------------
+
+func meta_state(node_id: String) -> NodeState:
+	var def := content.meta_node(node_id)
+	if def.is_empty() or not _prerequisites_met(def, meta_levels):
+		return NodeState.LOCKED
+	if meta_level(node_id) >= meta_max_level(node_id):
+		return NodeState.MAXED
+	return NodeState.AVAILABLE
+
+
+func meta_cost(node_id: String) -> Array[Dictionary]:
+	var def := content.meta_node(node_id)
+	return _costs(def, pow(float(def.get("cost_growth", 1.0)), meta_level(node_id)))
+
+
+func can_purchase_meta(node_id: String) -> bool:
+	return meta_state(node_id) == NodeState.AVAILABLE and _affordable(meta_cost(node_id))
+
+
+func purchase_meta(node_id: String) -> bool:
+	if not can_purchase_meta(node_id):
+		return false
+	_pay(meta_cost(node_id))
+	meta_levels[node_id] = meta_level(node_id) + 1
+	var before := modifiers
+	_rebuild()
+	resources_changed.emit()
+	meta_purchased.emit(node_id, meta_level(node_id))
+	_emit_unlock_changes(before)
+	return true
+
+
+# --- Prestige (GDD §10) ----------------------------------------------------------
+
+## True once the prestige's unlock milestone has ever been reached.
+func is_prestige_unlocked(prestige_id: String) -> bool:
+	var def := content.prestige(prestige_id)
+	return not def.is_empty() and milestone_times.has(str(def.get("unlock_milestone", "")))
+
+
+## Currency a reset would grant now:
+## floor((produced this run / divisor) ^ exponent × gain multiplier).
+func prestige_gain(prestige_id: String) -> BigNumber:
+	var def := content.prestige(prestige_id)
+	var gain_v: Variant = def.get("gain", {})
+	if typeof(gain_v) != TYPE_DICTIONARY:
+		return BigNumber.zero()
+	var gain: Dictionary = gain_v
+	var base := produced_total(str(gain.get("resource", ""))).div(BigNumber.from_variant(gain.get("divisor", 1)))
+	if base.lt(BigNumber.one()):
+		return BigNumber.zero()
+	var value := base.pow_float(float(gain.get("exponent", 0.5)))
+	value = value.mul_float(float(modifiers.prestige_gain_multiplier.get(prestige_id, 1.0)))
+	if value.exponent < 15:
+		return BigNumber.from_float(floorf(value.to_float()))
+	return value
+
+
+## Amount of the gain resource that must be produced this run for the
+## reset to grant one more point than [method prestige_gain] does now.
+func prestige_next_threshold(prestige_id: String) -> BigNumber:
+	var gain_v: Variant = content.prestige(prestige_id).get("gain", {})
+	if typeof(gain_v) != TYPE_DICTIONARY:
+		return BigNumber.zero()
+	var gain: Dictionary = gain_v
+	var target := prestige_gain(prestige_id).add(BigNumber.one())
+	var mult := float(modifiers.prestige_gain_multiplier.get(prestige_id, 1.0))
+	var base := target.div_float(maxf(mult, 0.0001)).pow_float(1.0 / float(gain.get("exponent", 0.5)))
+	return base.mul(BigNumber.from_variant(gain.get("divisor", 1)))
+
+
+func can_prestige(prestige_id: String) -> bool:
+	return is_prestige_unlocked(prestige_id) and prestige_gain(prestige_id).gte(BigNumber.one())
+
+
+## Eras whose research and resources the prestige clears.
+func prestige_reset_eras(prestige_id: String) -> Array[String]:
+	var out: Array[String] = []
+	for e: Variant in content.prestige(prestige_id).get("reset_eras", []):
+		out.append(str(e))
+	return out
+
+
+## Performs the reset exactly as the prestige's data table describes:
+## research of the listed eras is cleared, non-persistent resources of those
+## eras return to their starting amounts (plus meta bonuses), territories and
+## run totals are cleared. Everything else is kept.
+func perform_prestige(prestige_id: String) -> bool:
+	if not can_prestige(prestige_id):
+		return false
+	var def := content.prestige(prestige_id)
+	var gained := prestige_gain(prestige_id)
+	var reset_eras := prestige_reset_eras(prestige_id)
+
+	for node_id: String in levels.keys():
+		if reset_eras.has(str(content.node(node_id).get("era_id", ""))):
+			levels.erase(node_id)
+	territories = []
+	produced = {}
+	run_time_sec = 0.0
+	modifiers = Modifiers.build(content, levels, meta_levels, territories)
+	for id in content.resource_ids():
+		var res_def := content.resource(id)
+		if bool(res_def.get("persistent", false)):
+			continue
+		if reset_eras.has(str(res_def.get("era_id", ""))):
+			resources[id] = _starting_amount(id)
+
+	var currency := str(def.get("currency", ""))
+	_add(currency, gained)
+	prestige_counts[prestige_id] = int(prestige_counts.get(prestige_id, 0)) + 1
+	_rebuild()
+	resources_changed.emit()
+	prestige_performed.emit(prestige_id, gained)
+	return true
 
 
 # --- Actions -------------------------------------------------------------------
@@ -156,7 +319,7 @@ func click() -> BigNumber:
 	if id.is_empty() or not is_resource_unlocked(id):
 		return BigNumber.zero()
 	var gain := click_gain()
-	_add(id, gain)
+	_produce(id, gain)
 	total_clicks += 1
 	resources_changed.emit()
 	return gain
@@ -165,9 +328,7 @@ func click() -> BigNumber:
 func purchase(node_id: String) -> bool:
 	if not can_purchase(node_id):
 		return false
-	for cost in node_cost(node_id):
-		var id: String = cost["resource"]
-		resources[id] = amount(id).sub(cost["amount"]).max_zero()
+	_pay(node_cost(node_id))
 	levels[node_id] = level(node_id) + 1
 	var before := modifiers
 	_rebuild()
@@ -177,25 +338,28 @@ func purchase(node_id: String) -> bool:
 	return true
 
 
-## Advances production by [param delta] seconds.
+## Advances production and converters by [param delta] seconds.
 func tick(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	play_time_sec += delta
+	run_time_sec += delta
 	var changed := false
-	for id: String in modifiers.base_production:
+	for id in content.resource_ids():
 		if not is_resource_unlocked(id):
 			continue
 		var r := rate(id)
-		if not r.is_zero():
-			_add(id, r.mul_float(delta))
+		if r.gt(BigNumber.zero()):
+			_produce(id, r.mul_float(delta))
 			changed = true
+	_check_territories()
 	if changed:
 		ticked.emit()
 
 
-## Grants offline production for [param seconds] of credited time
-## (already validated and capped by TimeValidator). Returns id -> BigNumber gained.
+## Grants offline production for [param seconds] of credited time (already
+## validated and capped by TimeValidator):
+## gain = min(seconds, cap) × efficiency × rate. Returns id -> BigNumber.
 func apply_offline(seconds: int) -> Dictionary:
 	var gains := {}
 	if seconds <= 0:
@@ -204,8 +368,9 @@ func apply_offline(seconds: int) -> Dictionary:
 	for id in unlocked_resource_ids():
 		var gain := rate(id).mul_float(effective)
 		if gain.gt(BigNumber.zero()):
-			_add(id, gain)
+			_produce(id, gain)
 			gains[id] = gain
+	_check_territories()
 	if not gains.is_empty():
 		resources_changed.emit()
 	return gains
@@ -219,16 +384,19 @@ func complete_tutorial_step(step_id: String) -> void:
 # --- Serialization -------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	var res := {}
-	for id: String in resources:
-		res[id] = (resources[id] as BigNumber).to_serialized()
 	return {
-		"resources": res,
+		"resources": _serialize_amounts(resources),
+		"produced": _serialize_amounts(produced),
 		"research_levels": levels.duplicate(),
+		"meta_levels": meta_levels.duplicate(),
+		"territories": territories.duplicate(),
+		"discovered": discovered.duplicate(),
+		"prestige_counts": prestige_counts.duplicate(),
 		"tutorial_done": tutorial_done.duplicate(),
 		"milestone_times": milestone_times.duplicate(),
 		"total_clicks": total_clicks,
 		"play_time_sec": play_time_sec,
+		"run_time_sec": run_time_sec,
 	}
 
 
@@ -236,18 +404,24 @@ func to_dict() -> Dictionary:
 ## clamped to the current max_level; derived state is rebuilt.
 func load_dict(data: Dictionary) -> void:
 	reset()
-	var res: Variant = data.get("resources", {})
-	if typeof(res) == TYPE_DICTIONARY:
-		for id: String in (res as Dictionary):
-			if not content.resource(id).is_empty():
-				resources[id] = BigNumber.from_variant(res[id]).max_zero()
-	var lv: Variant = data.get("research_levels", {})
-	if typeof(lv) == TYPE_DICTIONARY:
-		for id: String in (lv as Dictionary):
-			if content.has_node(id):
-				var value := clampi(int(lv[id]), 0, max_level(id))
-				if value > 0:
-					levels[id] = value
+	_load_amounts(data.get("resources", {}), resources)
+	_load_amounts(data.get("produced", {}), produced)
+	levels = _load_levels(data.get("research_levels", {}), content.has_node, max_level)
+	meta_levels = _load_levels(data.get("meta_levels", {}), content.has_meta_node, meta_max_level)
+	var terr: Variant = data.get("territories", [])
+	if typeof(terr) == TYPE_ARRAY:
+		for b: Variant in terr:
+			if not content.biome(str(b)).is_empty():
+				territories.append(str(b))
+	var disc: Variant = data.get("discovered", [])
+	if typeof(disc) == TYPE_ARRAY:
+		for e: Variant in disc:
+			if not content.entry(str(e)).is_empty() and not discovered.has(str(e)):
+				discovered.append(str(e))
+	var pc: Variant = data.get("prestige_counts", {})
+	if typeof(pc) == TYPE_DICTIONARY:
+		for id: String in (pc as Dictionary):
+			prestige_counts[id] = maxi(int(pc[id]), 0)
 	var tut: Variant = data.get("tutorial_done", [])
 	if typeof(tut) == TYPE_ARRAY:
 		for step: Variant in tut:
@@ -258,17 +432,100 @@ func load_dict(data: Dictionary) -> void:
 			milestone_times[id] = maxf(float(ms[id]), 0.0)
 	total_clicks = maxi(int(data.get("total_clicks", 0)), 0)
 	play_time_sec = maxf(float(data.get("play_time_sec", 0.0)), 0.0)
+	run_time_sec = maxf(float(data.get("run_time_sec", play_time_sec)), 0.0)
 	_rebuild()
+	_sync_discoveries()
 
 
 # --- Internals -----------------------------------------------------------------
+
+func _starting_amount(id: String) -> BigNumber:
+	var base := BigNumber.from_variant(content.resource(id).get("starting_amount", 0))
+	var bonus: Variant = modifiers.starting_resources.get(id) if modifiers != null else null
+	return base.add(bonus) if bonus is BigNumber else base
+
+
+func _prerequisites_met(def: Dictionary, lv: Dictionary) -> bool:
+	for prereq: Variant in def.get("prerequisites", []):
+		if int(lv.get(str(prereq), 0)) <= 0:
+			return false
+	var any: Array = def.get("prerequisites_any", [])
+	if not any.is_empty():
+		for prereq: Variant in any:
+			if int(lv.get(str(prereq), 0)) > 0:
+				return true
+		return false
+	return true
+
+
+func _costs(def: Dictionary, factor: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for cost_v: Variant in def.get("costs", []):
+		var cost: Dictionary = cost_v
+		out.append({
+			"resource": str(cost.get("resource", "")),
+			"amount": BigNumber.from_variant(cost.get("amount", 0)).mul_float(factor),
+		})
+	return out
+
+
+func _affordable(costs: Array[Dictionary]) -> bool:
+	for cost in costs:
+		if amount(cost["resource"]).lt(cost["amount"]):
+			return false
+	return true
+
+
+func _pay(costs: Array[Dictionary]) -> void:
+	for cost in costs:
+		var id: String = cost["resource"]
+		resources[id] = amount(id).sub(cost["amount"]).max_zero()
+
 
 func _add(id: String, value: BigNumber) -> void:
 	resources[id] = amount(id).add(value).max_zero()
 
 
+## Adds production and counts it toward this run's totals.
+func _produce(id: String, value: BigNumber) -> void:
+	_add(id, value)
+	produced[id] = produced_total(id).add(value)
+
+
+func _check_territories() -> void:
+	if modifiers.unlocked_biomes.is_empty():
+		return
+	var thresholds := content.territory_thresholds()
+	var spread := produced_total(_territory_resource())
+	var opened := false
+	while territories.size() < thresholds.size() and spread.gte(thresholds[territories.size()]):
+		var biome := _least_used_biome()
+		territories.append(biome)
+		territory_opened.emit(territories.size() - 1, biome)
+		opened = true
+	if opened:
+		var before := modifiers
+		_rebuild()
+		_emit_unlock_changes(before)
+
+
+func _territory_resource() -> String:
+	return content.territory_resource_id()
+
+
+func _least_used_biome() -> String:
+	var best := ""
+	var best_count := 1 << 30
+	for biome_id in modifiers.unlocked_biomes:
+		var n := territories.count(biome_id)
+		if n < best_count:
+			best_count = n
+			best = biome_id
+	return best
+
+
 func _rebuild() -> void:
-	modifiers = Modifiers.build(content, levels)
+	modifiers = Modifiers.build(content, levels, meta_levels, territories)
 	for id: String in modifiers.milestones:
 		if not milestone_times.has(id):
 			milestone_times[id] = play_time_sec
@@ -284,3 +541,41 @@ func _emit_unlock_changes(before: Modifiers) -> void:
 	for id: String in modifiers.milestones:
 		if not before.milestones.has(id):
 			milestone_reached.emit(id)
+	for entry_id: String in modifiers.discoveries:
+		if not discovered.has(entry_id) and not content.entry(entry_id).is_empty():
+			discovered.append(entry_id)
+			entry_discovered.emit(entry_id)
+
+
+## Records discoveries implied by current research without signalling (load).
+func _sync_discoveries() -> void:
+	for entry_id: String in modifiers.discoveries:
+		if not discovered.has(entry_id) and not content.entry(entry_id).is_empty():
+			discovered.append(entry_id)
+
+
+static func _serialize_amounts(src: Dictionary) -> Dictionary:
+	var out := {}
+	for id: String in src:
+		out[id] = (src[id] as BigNumber).to_serialized()
+	return out
+
+
+func _load_amounts(src: Variant, dst: Dictionary) -> void:
+	if typeof(src) != TYPE_DICTIONARY:
+		return
+	for id: String in (src as Dictionary):
+		if not content.resource(id).is_empty():
+			dst[id] = BigNumber.from_variant(src[id]).max_zero()
+
+
+static func _load_levels(src: Variant, exists: Callable, max_of: Callable) -> Dictionary:
+	var out := {}
+	if typeof(src) != TYPE_DICTIONARY:
+		return out
+	for id: String in (src as Dictionary):
+		if bool(exists.call(id)):
+			var value := clampi(int(src[id]), 0, int(max_of.call(id)))
+			if value > 0:
+				out[id] = value
+	return out

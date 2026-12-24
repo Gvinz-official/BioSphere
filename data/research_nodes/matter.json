@@ -124,6 +124,10 @@
 				{
 					"type": "world_flag",
 					"flag": "atoms"
+				},
+				{
+					"type": "discover",
+					"entry": "hydrogen"
 				}
 			],
 			"unlocks": [
@@ -277,6 +281,10 @@
 				{
 					"type": "world_flag",
 					"flag": "molecules"
+				},
+				{
+					"type": "discover",
+					"entry": "water_molecule"
 				}
 			],
 			"unlocks": [
@@ -403,6 +411,10 @@
 				{
 					"type": "world_flag",
 					"flag": "dust_cloud"
+				},
+				{
+					"type": "discover",
+					"entry": "cosmic_dust"
 				}
 			],
 			"unlocks": [

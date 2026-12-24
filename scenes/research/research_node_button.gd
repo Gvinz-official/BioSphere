@@ -3,7 +3,7 @@ extends Button
 ## One node of the research tree. Appearance reflects its state; key nodes get
 ## a gold border (GDD §6.2). Pure view: state is pushed in by the tree.
 
-enum Look { LOCKED, UNAFFORDABLE, AFFORDABLE, DONE }
+enum Look { LOCKED, UNAFFORDABLE, AFFORDABLE, DONE, EXCLUDED }
 
 const SIZE: Vector2 = Vector2(185, 70)
 const KEY_COLOR: Color = Color(1.0, 0.8, 0.3)
@@ -37,6 +37,10 @@ func update_view(title: String, subtitle: String, look: Look, selected: bool) ->
 	var border: Color = _palette["panel_border"]
 	var font: Color = _palette["text"]
 	match look:
+		Look.EXCLUDED:
+			bg = Color(bg, 0.35)
+			border = Color(0.3, 0.3, 0.32, 0.4)
+			font = Color(_palette["text_dim"], 0.5)
 		Look.LOCKED:
 			bg = Color(bg, 0.55)
 			border = Color(0.35, 0.37, 0.42, 0.6)
@@ -49,7 +53,7 @@ func update_view(title: String, subtitle: String, look: Look, selected: bool) ->
 		Look.DONE:
 			bg = Color(_palette["accent_alt"], 0.14).blend(Color(bg, 0.9))
 			border = Color(_palette["accent_alt"], 0.8)
-	if is_key and look != Look.LOCKED:
+	if is_key and look != Look.LOCKED and look != Look.EXCLUDED:
 		border = KEY_COLOR
 	var width := 3 if selected else (2 if is_key else 1)
 	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:

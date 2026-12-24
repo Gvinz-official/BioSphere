@@ -1,0 +1,26 @@
+{
+	"schema_version": 1,
+	"prestige": [
+		{
+			"id": "evolution",
+			"currency": "evolution_points",
+			"unlock_milestone": "sapience",
+			"gain": {
+				"resource": "biomass",
+				"divisor": 100000,
+				"exponent": 0.5
+			},
+			"reset_eras": [
+				"abiogenesis",
+				"early_ecosystems",
+				"land_colonization",
+				"complex_life",
+				"intelligence",
+				"civilization",
+				"planetary_maturity"
+			],
+			"name_key": "prestige.evolution.name",
+			"desc_key": "prestige.evolution.desc"
+		}
+	]
+}

@@ -4,50 +4,165 @@
 		{
 			"id": "tap_atom",
 			"text_key": "tutorial.tap_atom",
-			"show_when": { "type": "always" },
-			"complete_when": { "type": "resource_at_least", "resource": "interaction_energy", "amount": 10 }
+			"show_when": {
+				"type": "always"
+			},
+			"complete_when": {
+				"type": "resource_at_least",
+				"resource": "interaction_energy",
+				"amount": 10
+			}
 		},
 		{
 			"id": "open_research",
 			"text_key": "tutorial.open_research",
-			"show_when": { "type": "can_afford", "node": "particle_resonance" },
-			"complete_when": { "type": "view_opened", "view": "research" }
+			"show_when": {
+				"type": "can_afford",
+				"node": "particle_resonance"
+			},
+			"complete_when": {
+				"type": "view_opened",
+				"view": "research"
+			}
 		},
 		{
 			"id": "first_research",
 			"text_key": "tutorial.first_research",
-			"show_when": { "type": "always" },
-			"complete_when": { "type": "research_level", "node": "particle_resonance", "level": 1 }
+			"show_when": {
+				"type": "always"
+			},
+			"complete_when": {
+				"type": "research_level",
+				"node": "particle_resonance",
+				"level": 1
+			}
 		},
 		{
 			"id": "automation",
 			"text_key": "tutorial.automation",
-			"show_when": { "type": "always" },
-			"complete_when": { "type": "research_level", "node": "quantum_foam", "level": 1 }
+			"show_when": {
+				"type": "always"
+			},
+			"complete_when": {
+				"type": "research_level",
+				"node": "quantum_foam",
+				"level": 1
+			}
 		},
 		{
 			"id": "key_nodes",
 			"text_key": "tutorial.key_nodes",
-			"show_when": { "type": "always" },
-			"complete_when": { "type": "research_level", "node": "atomic_binding", "level": 1 }
+			"show_when": {
+				"type": "always"
+			},
+			"complete_when": {
+				"type": "research_level",
+				"node": "atomic_binding",
+				"level": 1
+			}
 		},
 		{
 			"id": "repeatable",
 			"text_key": "tutorial.repeatable",
-			"show_when": { "type": "research_level", "node": "atomic_binding", "level": 1 },
-			"complete_when": { "type": "research_level", "node": "nucleosynthesis", "level": 2 }
+			"show_when": {
+				"type": "research_level",
+				"node": "atomic_binding",
+				"level": 1
+			},
+			"complete_when": {
+				"type": "research_level",
+				"node": "nucleosynthesis",
+				"level": 2
+			}
 		},
 		{
 			"id": "rotate_planet",
 			"text_key": "tutorial.rotate_planet",
-			"show_when": { "type": "world_flag", "flag": "accretion" },
-			"complete_when": { "type": "world_rotated" }
+			"show_when": {
+				"type": "world_flag",
+				"flag": "accretion"
+			},
+			"complete_when": {
+				"type": "world_rotated"
+			}
 		},
 		{
 			"id": "offline",
 			"text_key": "tutorial.offline",
-			"show_when": { "type": "world_flag", "flag": "crust" },
-			"complete_when": { "type": "research_level", "node": "radiogenic_heat", "level": 1 }
+			"show_when": {
+				"type": "world_flag",
+				"flag": "crust"
+			},
+			"complete_when": {
+				"type": "research_level",
+				"node": "radiogenic_heat",
+				"level": 1
+			}
+		},
+		{
+			"id": "encyclopedia",
+			"text_key": "tutorial.encyclopedia",
+			"show_when": {
+				"type": "research_level",
+				"node": "cyanobacteria",
+				"level": 1
+			},
+			"complete_when": {
+				"type": "view_opened",
+				"view": "encyclopedia"
+			}
+		},
+		{
+			"id": "territories",
+			"text_key": "tutorial.territories",
+			"show_when": {
+				"type": "territories_at_least",
+				"count": 1
+			},
+			"complete_when": {
+				"type": "territories_at_least",
+				"count": 3
+			}
+		},
+		{
+			"id": "mind_paths",
+			"text_key": "tutorial.mind_paths",
+			"show_when": {
+				"type": "research_level",
+				"node": "curiosity",
+				"level": 1
+			},
+			"complete_when": {
+				"type": "research_level",
+				"node": "language",
+				"level": 1
+			}
+		},
+		{
+			"id": "prestige",
+			"text_key": "tutorial.prestige",
+			"show_when": {
+				"type": "prestige_unlocked",
+				"prestige": "evolution"
+			},
+			"complete_when": {
+				"type": "view_opened",
+				"view": "prestige"
+			}
+		},
+		{
+			"id": "converters",
+			"text_key": "tutorial.converters",
+			"show_when": {
+				"type": "research_level",
+				"node": "science",
+				"level": 1
+			},
+			"complete_when": {
+				"type": "research_level",
+				"node": "laboratories",
+				"level": 1
+			}
 		}
 	]
 }

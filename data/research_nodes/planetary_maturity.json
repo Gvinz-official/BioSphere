@@ -1,0 +1,305 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "global_network",
+			"era_id": "planetary_maturity",
+			"category": "technology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "industry",
+					"amount": 100000
+				},
+				{
+					"resource": "technology",
+					"amount": 20000
+				}
+			],
+			"prerequisites": [
+				"industrial_revolution"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "technology",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "internet"
+				}
+			],
+			"unlocks": [
+				"renewable_energy",
+				"ecological_balance",
+				"orbital_satellites"
+			],
+			"display_order": 0,
+			"name_key": "node.global_network.name",
+			"desc_key": "node.global_network.desc"
+		},
+		{
+			"id": "renewable_energy",
+			"era_id": "planetary_maturity",
+			"category": "technology",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "industry",
+					"amount": 200000
+				},
+				{
+					"resource": "technology",
+					"amount": 40000
+				}
+			],
+			"prerequisites": [
+				"global_network"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "industry",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "solar_power"
+				}
+			],
+			"unlocks": [
+				"space_science"
+			],
+			"display_order": 1,
+			"name_key": "node.renewable_energy.name",
+			"desc_key": "node.renewable_energy.desc"
+		},
+		{
+			"id": "ecological_balance",
+			"era_id": "planetary_maturity",
+			"category": "synergy",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 3000000
+				},
+				{
+					"resource": "flora",
+					"amount": 30000000
+				},
+				{
+					"resource": "technology",
+					"amount": 50000
+				}
+			],
+			"prerequisites": [
+				"global_network"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "genetic_diversity",
+					"factor": 3
+				},
+				{
+					"type": "discover",
+					"entry": "nature_reserves"
+				}
+			],
+			"unlocks": [
+				"planetary_archive"
+			],
+			"display_order": 2,
+			"name_key": "node.ecological_balance.name",
+			"desc_key": "node.ecological_balance.desc"
+		},
+		{
+			"id": "space_science",
+			"era_id": "planetary_maturity",
+			"category": "upgrade",
+			"position": [
+				2,
+				0
+			],
+			"costs": [
+				{
+					"resource": "technology",
+					"amount": 20000
+				}
+			],
+			"prerequisites": [
+				"renewable_energy"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "technology",
+					"amount": 50
+				}
+			],
+			"unlocks": [
+				"launch_readiness"
+			],
+			"display_order": 3,
+			"name_key": "node.space_science.name",
+			"desc_key": "node.space_science.desc",
+			"max_level": 20,
+			"cost_growth": 1.4
+		},
+		{
+			"id": "orbital_satellites",
+			"era_id": "planetary_maturity",
+			"category": "technology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "industry",
+					"amount": 400000
+				},
+				{
+					"resource": "technology",
+					"amount": 100000
+				}
+			],
+			"prerequisites": [
+				"global_network"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "technology",
+					"factor": 2
+				},
+				{
+					"type": "world_flag",
+					"flag": "orbital"
+				},
+				{
+					"type": "discover",
+					"entry": "satellites"
+				}
+			],
+			"unlocks": [
+				"launch_readiness"
+			],
+			"display_order": 4,
+			"name_key": "node.orbital_satellites.name",
+			"desc_key": "node.orbital_satellites.desc"
+		},
+		{
+			"id": "planetary_archive",
+			"era_id": "planetary_maturity",
+			"category": "upgrade",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "knowledge",
+					"amount": 3000000
+				},
+				{
+					"resource": "technology",
+					"amount": 200000
+				}
+			],
+			"prerequisites": [
+				"ecological_balance"
+			],
+			"effects": [
+				{
+					"type": "offline_cap_bonus",
+					"seconds": 14400
+				},
+				{
+					"type": "offline_efficiency_bonus",
+					"amount": 0.05
+				},
+				{
+					"type": "discover",
+					"entry": "global_archive"
+				}
+			],
+			"unlocks": [],
+			"display_order": 5,
+			"name_key": "node.planetary_archive.name",
+			"desc_key": "node.planetary_archive.desc"
+		},
+		{
+			"id": "launch_readiness",
+			"era_id": "planetary_maturity",
+			"category": "key",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "knowledge",
+					"amount": 4000000
+				},
+				{
+					"resource": "industry",
+					"amount": 600000
+				},
+				{
+					"resource": "technology",
+					"amount": 300000
+				}
+			],
+			"prerequisites": [
+				"orbital_satellites",
+				"space_science"
+			],
+			"effects": [
+				{
+					"type": "milestone",
+					"id": "planet_mature"
+				},
+				{
+					"type": "discover",
+					"entry": "launch_site"
+				}
+			],
+			"unlocks": [],
+			"display_order": 6,
+			"name_key": "node.launch_readiness.name",
+			"desc_key": "node.launch_readiness.desc"
+		}
+	]
+}

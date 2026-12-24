@@ -6,12 +6,13 @@ extends RefCounted
 ## static step function that converts the previous version, register it in
 ## [method create_migrator], and add a fixture-based test in tests/unit.
 
-const CURRENT_SCHEMA_VERSION: int = 2
+const CURRENT_SCHEMA_VERSION: int = 3
 
 
 static func create_migrator() -> SaveMigrator:
 	return SaveMigrator.new(CURRENT_SCHEMA_VERSION, {
 		1: SaveMigrations.v1_to_v2,
+		2: SaveMigrations.v2_to_v3,
 	})
 
 
@@ -34,4 +35,21 @@ static func v1_to_v2(payload: Dictionary) -> Dictionary:
 		"play_time_sec": float(game.get("total_play_time_sec", 0.0)),
 	}
 	payload["game"] = migrated
+	return payload
+
+
+## Stage 1 -> Stage 2: adds prestige/meta state, territories, the encyclopedia
+## and per-run totals. "produced" starts from the amounts held, so a reset
+## right after the update is not worth zero.
+static func v2_to_v3(payload: Dictionary) -> Dictionary:
+	var game_v: Variant = payload.get("game", {})
+	var game: Dictionary = game_v if typeof(game_v) == TYPE_DICTIONARY else {}
+	var resources: Variant = game.get("resources", {})
+	game["produced"] = (resources as Dictionary).duplicate() if typeof(resources) == TYPE_DICTIONARY else {}
+	game["meta_levels"] = {}
+	game["territories"] = []
+	game["discovered"] = []
+	game["prestige_counts"] = {}
+	game["run_time_sec"] = float(game.get("play_time_sec", 0.0))
+	payload["game"] = game
 	return payload

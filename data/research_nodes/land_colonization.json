@@ -1,0 +1,431 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "ozone_layer",
+			"era_id": "land_colonization",
+			"category": "material",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "oxygen",
+					"amount": 5000
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 600
+				}
+			],
+			"prerequisites": [
+				"multicellularity"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "oxygen",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 1.5
+				},
+				{
+					"type": "discover",
+					"entry": "ozone_layer"
+				}
+			],
+			"unlocks": [
+				"land_plants"
+			],
+			"display_order": 0,
+			"name_key": "node.ozone_layer.name",
+			"desc_key": "node.ozone_layer.desc"
+		},
+		{
+			"id": "land_plants",
+			"era_id": "land_colonization",
+			"category": "biology",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 8000
+				},
+				{
+					"resource": "water",
+					"amount": 20000
+				}
+			],
+			"prerequisites": [
+				"ozone_layer"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "flora"
+				},
+				{
+					"type": "add_production",
+					"resource": "flora",
+					"amount": 5
+				},
+				{
+					"type": "world_flag",
+					"flag": "vegetation"
+				},
+				{
+					"type": "unlock_biome",
+					"biome": "wetlands"
+				},
+				{
+					"type": "discover",
+					"entry": "mosses"
+				}
+			],
+			"unlocks": [
+				"soil_formation",
+				"vascular_plants",
+				"arthropods"
+			],
+			"display_order": 1,
+			"name_key": "node.land_plants.name",
+			"desc_key": "node.land_plants.desc"
+		},
+		{
+			"id": "soil_formation",
+			"era_id": "land_colonization",
+			"category": "upgrade",
+			"position": [
+				2,
+				0
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 60
+				},
+				{
+					"resource": "minerals",
+					"amount": 20000
+				}
+			],
+			"prerequisites": [
+				"land_plants"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "flora",
+					"amount": 4
+				}
+			],
+			"unlocks": [],
+			"display_order": 2,
+			"name_key": "node.soil_formation.name",
+			"desc_key": "node.soil_formation.desc",
+			"max_level": 20,
+			"cost_growth": 1.35
+		},
+		{
+			"id": "vascular_plants",
+			"era_id": "land_colonization",
+			"category": "biology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 400
+				},
+				{
+					"resource": "biomass",
+					"amount": 10000
+				}
+			],
+			"prerequisites": [
+				"land_plants"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 2
+				},
+				{
+					"type": "unlock_biome",
+					"biome": "forest"
+				},
+				{
+					"type": "discover",
+					"entry": "ferns"
+				}
+			],
+			"unlocks": [
+				"tidal_wetlands",
+				"seeds"
+			],
+			"display_order": 3,
+			"name_key": "node.vascular_plants.name",
+			"desc_key": "node.vascular_plants.desc"
+		},
+		{
+			"id": "arthropods",
+			"era_id": "land_colonization",
+			"category": "biology",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 600
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 1500
+				}
+			],
+			"prerequisites": [
+				"land_plants"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "genetic_diversity",
+					"factor": 2
+				},
+				{
+					"type": "add_production",
+					"resource": "genetic_diversity",
+					"amount": 2
+				},
+				{
+					"type": "discover",
+					"entry": "insects"
+				}
+			],
+			"unlocks": [
+				"pollination"
+			],
+			"display_order": 4,
+			"name_key": "node.arthropods.name",
+			"desc_key": "node.arthropods.desc"
+		},
+		{
+			"id": "tidal_wetlands",
+			"era_id": "land_colonization",
+			"category": "upgrade",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 300
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 500
+				}
+			],
+			"prerequisites": [
+				"vascular_plants"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "genetic_diversity",
+					"amount": 1.5
+				}
+			],
+			"unlocks": [],
+			"display_order": 5,
+			"name_key": "node.tidal_wetlands.name",
+			"desc_key": "node.tidal_wetlands.desc",
+			"max_level": 20,
+			"cost_growth": 1.38
+		},
+		{
+			"id": "seeds",
+			"era_id": "land_colonization",
+			"category": "biology",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 2000
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 2000
+				}
+			],
+			"prerequisites": [
+				"vascular_plants"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 2
+				},
+				{
+					"type": "unlock_biome",
+					"biome": "grassland"
+				},
+				{
+					"type": "discover",
+					"entry": "conifers"
+				}
+			],
+			"unlocks": [
+				"pollination",
+				"amphibians"
+			],
+			"display_order": 6,
+			"name_key": "node.seeds.name",
+			"desc_key": "node.seeds.desc"
+		},
+		{
+			"id": "pollination",
+			"era_id": "land_colonization",
+			"category": "synergy",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 4000
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 4000
+				}
+			],
+			"prerequisites": [
+				"arthropods",
+				"seeds"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "genetic_diversity",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"terrestrial_ecosystems"
+			],
+			"display_order": 7,
+			"name_key": "node.pollination.name",
+			"desc_key": "node.pollination.desc"
+		},
+		{
+			"id": "amphibians",
+			"era_id": "land_colonization",
+			"category": "biology",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 30000
+				},
+				{
+					"resource": "flora",
+					"amount": 8000
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 6000
+				}
+			],
+			"prerequisites": [
+				"seeds"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "amphibians"
+				}
+			],
+			"unlocks": [
+				"terrestrial_ecosystems"
+			],
+			"display_order": 8,
+			"name_key": "node.amphibians.name",
+			"desc_key": "node.amphibians.desc"
+		},
+		{
+			"id": "terrestrial_ecosystems",
+			"era_id": "land_colonization",
+			"category": "key",
+			"position": [
+				5,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 50000
+				},
+				{
+					"resource": "flora",
+					"amount": 20000
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 15000
+				}
+			],
+			"prerequisites": [
+				"amphibians",
+				"pollination"
+			],
+			"effects": [
+				{
+					"type": "unlock_era",
+					"era": "complex_life"
+				},
+				{
+					"type": "milestone",
+					"id": "land_conquered"
+				}
+			],
+			"unlocks": [
+				"amniotic_egg"
+			],
+			"display_order": 9,
+			"name_key": "node.terrestrial_ecosystems.name",
+			"desc_key": "node.terrestrial_ecosystems.desc"
+		}
+	]
+}

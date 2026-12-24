@@ -106,6 +106,10 @@
 					"type": "multiply_production",
 					"resource": "organic_compounds",
 					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "amino_acids"
 				}
 			],
 			"unlocks": [
@@ -185,6 +189,10 @@
 					"type": "multiply_production",
 					"resource": "organic_compounds",
 					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "rna"
 				}
 			],
 			"unlocks": [
@@ -285,6 +293,10 @@
 			],
 			"effects": [
 				{
+					"type": "unlock_era",
+					"era": "early_ecosystems"
+				},
+				{
 					"type": "unlock_resource",
 					"resource": "biomass"
 				},
@@ -300,10 +312,15 @@
 				{
 					"type": "milestone",
 					"id": "first_life"
+				},
+				{
+					"type": "discover",
+					"entry": "protocell"
 				}
 			],
 			"unlocks": [
-				"early_metabolism"
+				"early_metabolism",
+				"cyanobacteria"
 			],
 			"display_order": 7,
 			"name_key": "node.protocells.name",
