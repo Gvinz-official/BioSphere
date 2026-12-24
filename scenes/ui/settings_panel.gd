@@ -15,6 +15,7 @@ var _motion: CheckButton
 var _contrast: CheckButton
 var _text_size: OptionButton
 var _language: OptionButton
+var _quality: OptionButton
 var _apply_timer: Timer
 
 
@@ -59,6 +60,14 @@ func _ready() -> void:
 	_sfx = _slider_row(left, "settings.sfx_volume", 0.0, 1.0, 0.05, SettingsManager.sfx_volume)
 	_sfx.name = "SfxSlider"
 	_sfx.value_changed.connect(SettingsManager.set_sfx_volume)
+
+	_quality = _option_row(left, "settings.quality", "Quality")
+	for choice in QualityProfile.CHOICES:
+		_quality.add_item("settings.quality_" + choice)
+		_quality.set_item_metadata(_quality.item_count - 1, choice)
+		if choice == SettingsManager.quality:
+			_quality.select(_quality.item_count - 1)
+	_quality.item_selected.connect(_on_quality_selected)
 
 	var lang_row := HBoxContainer.new()
 	var lang_label := Label.new()
@@ -114,6 +123,12 @@ func _ready() -> void:
 	_contrast = _check(right, "settings.high_contrast", SettingsManager.high_contrast, "HighContrast")
 	_contrast.toggled.connect(SettingsManager.set_high_contrast)
 
+	var about := Button.new()
+	about.name = "About"
+	about.text = "settings.about"
+	about.pressed.connect(_open_about)
+	left.add_child(about)
+
 	var close := Button.new()
 	close.name = "Close"
 	close.text = "settings.close"
@@ -143,6 +158,28 @@ func _check(parent: Container, key: String, value: bool, node_name: String) -> C
 	c.custom_minimum_size = Vector2(0, 40)
 	parent.add_child(c)
 	return c
+
+
+func _option_row(parent: Container, key: String, node_name: String) -> OptionButton:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = key
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var option := OptionButton.new()
+	option.name = node_name
+	row.add_child(option)
+	parent.add_child(row)
+	return option
+
+
+func _on_quality_selected(index: int) -> void:
+	SettingsManager.set_quality(str(_quality.get_item_metadata(index)))
+
+
+## The overlay covers the whole settings overlay this panel sits in.
+func _open_about() -> void:
+	AboutPanel.open_overlay(get_parent().get_parent() as Control)
 
 
 func _on_language_selected(index: int) -> void:

@@ -20,6 +20,7 @@ var _summary: VBoxContainer
 var _canvas: Control
 var _buttons: Dictionary = {} ## meta id -> ResearchNodeButton
 var _details: VBoxContainer
+var _actions: HBoxContainer ## Cost and buy button: always visible below the scrolled text.
 var _currency: Label
 var _selected: String = ""
 var _confirming: bool = false
@@ -99,11 +100,23 @@ func _ready() -> void:
 	_canvas.draw.connect(_draw_links)
 	scroll.add_child(_canvas)
 	var details_panel := PanelContainer.new()
-	details_panel.custom_minimum_size = Vector2(0, 190)
+	details_panel.custom_minimum_size = Vector2(0, clampf(get_viewport_rect().size.y * 0.36, 190.0, 300.0))
 	right.add_child(details_panel)
+	var details_box := VBoxContainer.new()
+	details_box.add_theme_constant_override("separation", 8)
+	details_panel.add_child(details_box)
+	# Some nodes list many effects: the text scrolls, the buy button does not.
+	var details_scroll := ScrollContainer.new()
+	details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	details_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	details_box.add_child(details_scroll)
 	_details = VBoxContainer.new()
+	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_details.add_theme_constant_override("separation", 6)
-	details_panel.add_child(_details)
+	details_scroll.add_child(_details)
+	_actions = HBoxContainer.new()
+	_actions.add_theme_constant_override("separation", 12)
+	details_box.add_child(_actions)
 
 	model.resources_changed.connect(_refresh)
 	model.meta_purchased.connect(_on_meta_purchased)
@@ -444,9 +457,10 @@ func _draw_links() -> void:
 
 func _build_details() -> void:
 	# Detach before freeing so rebuilt controls keep their names (tests look them up).
-	for c in _details.get_children():
-		_details.remove_child(c)
-		c.queue_free()
+	for box: Container in [_details, _actions]:
+		for c in box.get_children():
+			box.remove_child(c)
+			c.queue_free()
 	if _selected.is_empty():
 		return
 	var def := model.content.meta_node(_selected)
@@ -467,18 +481,15 @@ func _build_details() -> void:
 	if state == GameModel.NodeState.MAXED:
 		_details.add_child(_label(tr(&"research.maxed"), "ValueLabel"))
 		return
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	_details.add_child(row)
 	for cost in model.meta_cost(_selected):
-		row.add_child(_label("%s: %s %s" % [tr(&"research.cost"), LocalizationManager.format_number(cost["amount"]),
+		_actions.add_child(_label("%s: %s %s" % [tr(&"research.cost"), LocalizationManager.format_number(cost["amount"]),
 			tr(StringName(model.content.name_key("resource", str(cost["resource"]))))]))
 	var buy := Button.new()
 	buy.name = "MetaBuyButton"
 	buy.text = tr(&"meta.buy_level").format({"level": level + 1}) if level > 0 else tr(&"meta.buy")
 	buy.disabled = not model.can_purchase_meta(_selected)
 	buy.pressed.connect(_on_buy_pressed)
-	row.add_child(buy)
+	_actions.add_child(buy)
 	if state == GameModel.NodeState.LOCKED:
 		var missing := PackedStringArray()
 		for pre: Variant in def.get("prerequisites", []):

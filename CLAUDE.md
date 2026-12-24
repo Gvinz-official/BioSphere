@@ -19,6 +19,9 @@ Design source of truth: `docs/GDD.md` (Russian). Items marked УТВЕРЖДЕН
 - UI must not connect lambdas to long-lived objects (autoloads, `GameState.model`): connect methods, which Godot disconnects automatically when the node is freed.
 - Sound is procedural: effects are recipes in `SoundSynth.RECIPES`, played with `AudioManager.play(id)`; an era's music mood is its `music` field (a `MusicSynth.MOODS` key). Do not add audio files without the owner's approval.
 - Visual effects go through `ScreenFx` and respect `SettingsManager.effects_enabled` and `SettingsManager.motion_enabled()` (reduce motion); sizes of text go through `UiTheme.font()`.
+- Rendering quality is set only by `QualityProfile`/`QualityManager`; a profile may drop decoration but never anything that shows progress, and never touches the interface.
+- Every screen must pass `tests/integration/layout_test.gd` (both languages, large text, small screens): put long text in a scroll area and keep action buttons outside it. Add new screens to that test.
+- The version lives in `project.godot` and `export_presets.cfg` (a test compares them); release steps are in `docs/release.md`.
 - Time spent in the background on mobile is offline time: it goes through `SaveManager.resume_from_background()` → `TimeValidator`, never through online ticks.
 - Pacing: after changing numbers in `data/`, run `tools/simulate.gd` and keep `tests/unit/balance_test.gd` green (GDD §4.3: first signs of life in ~15 min).
 - UI (`scenes/`) only displays state and calls systems; no business logic.
@@ -31,7 +34,7 @@ Design source of truth: `docs/GDD.md` (Russian). Items marked УТВЕРЖДЕН
 
 ## Commands
 ```bash
-GODOT=/path/to/godot tools/run_tests.sh       # headless tests, exit 1 on failure
+GODOT=/path/to/godot tools/run_tests.sh       # headless tests, exit 1 on failure; add file name parts to run a subset
 godot --headless --path . --script res://tools/simulate.gd   # pacing report
 godot --headless --path . --export-release "Linux" build/linux/biosphere.x86_64
 ```

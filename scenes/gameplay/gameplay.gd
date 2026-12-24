@@ -47,6 +47,7 @@ var _research_button: IconButton
 var _menu_button: IconButton
 var _bottom_row: Control
 var _menu_layer: Control
+var _menu_scroll: ScrollContainer
 var _menu_screens_sep: HSeparator
 var _overlay: Control
 var _tutorial_events: Dictionary = {}
@@ -288,25 +289,39 @@ func _build_menu() -> void:
 	close.name = "MenuClose"
 	close.pressed.connect(close_menu)
 	header.add_child(close)
+	# The list scrolls when it is taller than the screen (large text or scale).
+	_menu_scroll = ScrollContainer.new()
+	_menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_menu_scroll.follow_focus = true
+	box.add_child(_menu_scroll)
+	var items := VBoxContainer.new()
+	items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	items.add_theme_constant_override("separation", 8)
+	_menu_scroll.add_child(items)
 	_menu_screens_sep = HSeparator.new()
-	box.add_child(_menu_screens_sep)
-	_encyclopedia_button = _menu_item(box, "game.encyclopedia", _toggle_encyclopedia, "EncyclopediaButton",
+	items.add_child(_menu_screens_sep)
+	_encyclopedia_button = _menu_item(items, "game.encyclopedia", _toggle_encyclopedia, "EncyclopediaButton",
 			InputActions.TOGGLE_ENCYCLOPEDIA)
-	_evolution_button = _menu_item(box, "game.evolution", _toggle_evolution, "EvolutionButton",
+	_evolution_button = _menu_item(items, "game.evolution", _toggle_evolution, "EvolutionButton",
 			InputActions.TOGGLE_EVOLUTION)
-	_colonies_button = _menu_item(box, "game.colonies", _toggle_mode.bind("colonies"), "ColoniesButton",
+	_colonies_button = _menu_item(items, "game.colonies", _toggle_mode.bind("colonies"), "ColoniesButton",
 			InputActions.TOGGLE_COLONIES)
-	_planets_button = _menu_item(box, "game.planets", _toggle_mode.bind("planets"), "PlanetsButton",
+	_planets_button = _menu_item(items, "game.planets", _toggle_mode.bind("planets"), "PlanetsButton",
 			InputActions.TOGGLE_PLANETS)
-	_universe_button = _menu_item(box, "game.universe", _toggle_mode.bind("universe"), "UniverseButton",
+	_universe_button = _menu_item(items, "game.universe", _toggle_mode.bind("universe"), "UniverseButton",
 			InputActions.TOGGLE_UNIVERSE)
-	_achievements_button = _menu_item(box, "game.achievements", _toggle_mode.bind("achievements"),
+	_achievements_button = _menu_item(items, "game.achievements", _toggle_mode.bind("achievements"),
 			"AchievementsButton", InputActions.TOGGLE_ACHIEVEMENTS)
-	box.add_child(HSeparator.new())
-	_menu_item(box, "game.help", _open_hints, "HintsButton", InputActions.OPEN_HINTS)
-	_menu_item(box, "game.save", _save, "SaveButton")
-	_menu_item(box, "game.settings", _open_settings, "SettingsButton")
-	_menu_item(box, "game.main_menu", _back_to_menu, "ExitButton")
+	items.add_child(HSeparator.new())
+	_menu_item(items, "game.help", _open_hints, "HintsButton", InputActions.OPEN_HINTS)
+	_menu_item(items, "game.save", _save, "SaveButton")
+	_menu_item(items, "game.settings", _open_settings, "SettingsButton")
+	_menu_item(items, "game.main_menu", _back_to_menu, "ExitButton")
+
+
+func _fit_menu() -> void:
+	var needed := (_menu_scroll.get_child(0) as Control).get_combined_minimum_size().y
+	_menu_scroll.custom_minimum_size.y = minf(needed, get_viewport_rect().size.y - 130.0)
 
 
 func _menu_item(box: Control, key: String, action: Callable, node_name: String,
@@ -353,6 +368,7 @@ func toggle_menu(from_keyboard: bool = false) -> void:
 	elif not _has_overlay():
 		_close_mode()
 		_menu_layer.visible = true
+		_fit_menu()
 		_menu_layer.move_to_front()
 		ScreenFx.pop_in(_menu_layer.get_child(1).get_child(0) as Control, 0.16)
 		AudioManager.play("ui_open")

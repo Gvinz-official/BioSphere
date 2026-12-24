@@ -7,6 +7,7 @@ extends Control
 signal closed
 
 const REFRESH_SEC: float = 0.25
+const TWO_COLUMNS_WIDTH: float = 960.0
 
 var model: GameModel
 var palette: Dictionary = {}
@@ -75,10 +76,16 @@ func _ready() -> void:
 	_list.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(_list)
 
+	resized.connect(_fit_columns)
+	_fit_columns()
 	model.colonies_changed.connect(_on_colonies_changed)
 	model.colony_founded.connect(_on_colony_founded)
 	LocalizationManager.locale_changed.connect(_on_locale_changed)
 	_refresh()
+
+
+func _fit_columns() -> void:
+	_list.columns = 2 if size.x >= TWO_COLUMNS_WIDTH * SettingsManager.text_scale else 1
 
 
 func _process(delta: float) -> void:
@@ -135,7 +142,6 @@ func _build_cards() -> void:
 	for i in model.colony_count():
 		var panel := PanelContainer.new()
 		panel.name = "Colony_%d" % i
-		panel.custom_minimum_size = Vector2(440, 0)
 		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_list.add_child(panel)
 		var box := VBoxContainer.new()
@@ -159,8 +165,10 @@ func _build_cards() -> void:
 		var next := Label.new()
 		next.theme_type_variation = "DimLabel"
 		box.add_child(next)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 6)
+		# Wraps to a second line when the names are long or the text is large.
+		var row := HFlowContainer.new()
+		row.add_theme_constant_override("h_separation", 6)
+		row.add_theme_constant_override("v_separation", 6)
 		box.add_child(row)
 		var group := ButtonGroup.new()
 		var buttons := {}

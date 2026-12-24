@@ -16,6 +16,7 @@ var _world: WorldView
 var _slot_list: VBoxContainer
 var _overlay: Control
 var _ui: Control
+var _roomy: Array[Control] = [] ## Hidden when the screen is too short for them.
 
 
 func _ready() -> void:
@@ -42,8 +43,6 @@ func _ready() -> void:
 
 	_ui = MarginContainer.new()
 	_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		_ui.add_theme_constant_override("margin_" + side, 48)
 	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_ui)
 
@@ -75,12 +74,15 @@ func _ready() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_color_override("font_color", Color(palette["accent"], 0.9))
 	right.add_child(subtitle)
-	right.add_child(_spacer(18))
+	_roomy.append(subtitle)
+	_roomy.append(_spacer(18))
+	right.add_child(_roomy[1])
 
 	_slot_list = VBoxContainer.new()
 	_slot_list.add_theme_constant_override("separation", 12)
 	right.add_child(_slot_list)
-	right.add_child(_spacer(10))
+	_roomy.append(_spacer(10))
+	right.add_child(_roomy[2])
 
 	var bottom := HBoxContainer.new()
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -94,11 +96,30 @@ func _ready() -> void:
 		quit.custom_minimum_size = Vector2(180, 46)
 		bottom.add_child(quit)
 
+	var version := Label.new()
+	version.name = "Version"
+	version.text = AboutPanel.version_text()
+	version.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	version.theme_type_variation = "DimLabel"
+	version.size_flags_vertical = Control.SIZE_SHRINK_END
+	_ui.add_child(version)
+	version.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+
+	get_viewport().size_changed.connect(_fit_margins)
+	_fit_margins()
 	LocalizationManager.locale_changed.connect(_on_locale_changed)
 	SettingsManager.setting_changed.connect(_on_setting_changed)
 	_refresh_slots()
 	_fade_in(title)
 	AudioManager.set_music_mood(MusicSynth.DEFAULT_MOOD)
+
+
+## Wide margins only where there is height to spare.
+func _fit_margins() -> void:
+	var roomy := get_viewport_rect().size.y >= 600.0 * SettingsManager.text_scale
+	SafeArea.apply_margins(_ui, 48.0 if roomy else 16.0)
+	for c in _roomy:
+		c.visible = roomy
 
 
 ## Android back button: closes an open dialog first, otherwise leaves the app.
@@ -117,6 +138,7 @@ func _on_setting_changed(key: StringName, _value: Variant) -> void:
 			_world.set_motion_enabled(SettingsManager.motion_enabled())
 		&"text_scale", &"high_contrast":
 			theme = UiTheme.build("colonization")
+			_fit_margins()
 
 
 func _fade_in(title: Control) -> void:

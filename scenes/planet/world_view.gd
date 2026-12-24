@@ -80,6 +80,9 @@ var _colony_colors: Array[Color] = []
 var _bounce: Tween
 var _ripples: Array[MeshInstance3D] = []
 var _next_ripple: int = 0
+var _environment: Environment
+var _stars: MultiMeshInstance3D
+var _detail: float = 1.0
 
 
 func _ready() -> void:
@@ -94,6 +97,19 @@ func _ready() -> void:
 	_build_ripples()
 	_update_camera()
 	apply_flags({}, false)
+	QualityManager.profile_changed.connect(_on_profile_changed)
+	_on_profile_changed(QualityManager.level)
+
+
+## Glow and the number of small details follow the quality profile; anything
+## that tells the player about progress (life, lights, colonies) is kept.
+func _on_profile_changed(level: String) -> void:
+	var p := QualityProfile.params(level)
+	_environment.glow_enabled = bool(p["glow"])
+	_detail = float(p["detail"])
+	for layer: MultiMeshInstance3D in [_stars, _dust, _rocks, _swarm, _galaxy]:
+		var mm := layer.multimesh
+		mm.visible_instance_count = ceili(mm.instance_count * _detail)
 
 
 # --- Public API ------------------------------------------------------------------
@@ -359,6 +375,7 @@ func _build_environment() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.8
 	env.glow_bloom = 0.15
+	_environment = env
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
@@ -394,6 +411,7 @@ func _build_environment() -> void:
 		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * s), dir * 60.0))
 	stars.multimesh = mm
 	add_child(stars)
+	_stars = stars
 
 
 func _build_atom() -> void:
@@ -540,7 +558,13 @@ func _build_planet() -> void:
 	_pivot.add_child(_ocean)
 
 	_atmosphere = MeshInstance3D.new()
-	_atmosphere.mesh = PlanetMesh.build_sphere(3, 1.16)
+	# Smooth, unlike the low-poly surface: a faceted halo shows its edges.
+	var shell := SphereMesh.new()
+	shell.radius = 1.16
+	shell.height = 2.32
+	shell.radial_segments = 64
+	shell.rings = 32
+	_atmosphere.mesh = shell
 	_atmosphere_material = ShaderMaterial.new()
 	_atmosphere_material.shader = load("res://assets/shaders/atmosphere.gdshader")
 	_atmosphere.material_override = _atmosphere_material

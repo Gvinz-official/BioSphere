@@ -9,7 +9,8 @@ signal setting_changed(key: StringName, value: Variant)
 const SETTINGS_PATH: String = "user://settings.cfg"
 const SUPPORTED_LOCALES: PackedStringArray = ["en", "ru"]
 const UI_SCALE_MIN: float = 0.75
-const UI_SCALE_MAX: float = 2.0
+## Above this the base 1280×720 layout no longer fits the screen.
+const UI_SCALE_MAX: float = 1.25
 const AUTOSAVE_MIN_SEC: int = 15
 ## Text size steps offered in the settings (accessibility).
 const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3]
@@ -27,6 +28,12 @@ var autosave_interval_sec: int = 60
 var text_scale: float = 1.0
 var high_contrast: bool = false
 var reduce_motion: bool = false
+## Rendering quality (GDD §16.7): a [QualityProfile] choice. The automatic
+## result is remembered per graphics card so quality does not drop anew at
+## every launch.
+var quality: String = QualityProfile.AUTO
+var auto_quality: String = ""
+var auto_quality_adapter: String = ""
 
 ## Overridable in tests to avoid touching the real settings file.
 var settings_path: String = SETTINGS_PATH
@@ -49,6 +56,10 @@ func load_settings() -> void:
 	text_scale = nearest_text_scale(float(cfg.get_value("accessibility", "text_scale", text_scale)))
 	high_contrast = bool(cfg.get_value("accessibility", "high_contrast", high_contrast))
 	reduce_motion = bool(cfg.get_value("accessibility", "reduce_motion", reduce_motion))
+	var saved_quality := str(cfg.get_value("video", "quality", quality))
+	quality = saved_quality if QualityProfile.CHOICES.has(saved_quality) else QualityProfile.AUTO
+	auto_quality = str(cfg.get_value("video", "auto_quality", ""))
+	auto_quality_adapter = str(cfg.get_value("video", "auto_quality_adapter", ""))
 	autosave_interval_sec = maxi(int(cfg.get_value("game", "autosave_interval_sec", autosave_interval_sec)), AUTOSAVE_MIN_SEC)
 	var saved_locale := str(cfg.get_value("ui", "locale", ""))
 	locale = saved_locale if SUPPORTED_LOCALES.has(saved_locale) else detect_os_locale()
@@ -64,6 +75,9 @@ func save_settings() -> void:
 	cfg.set_value("accessibility", "text_scale", text_scale)
 	cfg.set_value("accessibility", "high_contrast", high_contrast)
 	cfg.set_value("accessibility", "reduce_motion", reduce_motion)
+	cfg.set_value("video", "quality", quality)
+	cfg.set_value("video", "auto_quality", auto_quality)
+	cfg.set_value("video", "auto_quality_adapter", auto_quality_adapter)
 	cfg.set_value("game", "autosave_interval_sec", autosave_interval_sec)
 	var err := cfg.save(settings_path)
 	if err != OK:
@@ -97,6 +111,23 @@ func set_high_contrast(value: bool) -> void:
 
 func set_reduce_motion(value: bool) -> void:
 	_update(&"reduce_motion", value)
+
+
+## Choosing automatic quality again starts the measurement over.
+func set_quality(value: String) -> void:
+	if not QualityProfile.CHOICES.has(value):
+		push_warning("Settings: unknown quality '%s'" % value)
+		return
+	if value == QualityProfile.AUTO and quality != value:
+		auto_quality = ""
+		auto_quality_adapter = ""
+	_update(&"quality", value)
+
+
+func remember_auto_quality(level: String, adapter: String) -> void:
+	auto_quality = level
+	auto_quality_adapter = adapter
+	save_settings()
 
 
 ## True when animations that move things (bounces, slides, spins, screen

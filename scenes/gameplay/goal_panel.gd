@@ -26,18 +26,25 @@ func _ready() -> void:
 	_era = Label.new()
 	_era.theme_type_variation = "DimLabel"
 	_era.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_era.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_era)
 	_goal = Label.new()
 	_goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_goal.custom_minimum_size = Vector2(360, 0)
 	col.add_child(_goal)
 	_progress = ProgressBar.new()
 	_progress.show_percentage = false
 	_progress.custom_minimum_size = Vector2(0, 8)
 	_progress.max_value = 1.0
 	col.add_child(_progress)
+	get_viewport().size_changed.connect(_fit_width)
+	_fit_width()
 	refresh()
+
+
+## Leaves room for the resource list and the menu button on narrow screens.
+func _fit_width() -> void:
+	_goal.custom_minimum_size.x = clampf(get_viewport_rect().size.x * 0.28, 220.0, 360.0)
 
 
 ## The first key node of the current era that is not yet researched.
