@@ -20,6 +20,45 @@ const EFFECT_SCHEMAS: Dictionary = {
 	"unlock_era": {"era": "era"},
 	"offline_cap_bonus": {"seconds": "number"},
 	"offline_efficiency_bonus": {"amount": "number"},
+	"click_production_share": {"resource": "resource", "share": "number"},
+	"world_flag": {"flag": "world_flag"},
+	"milestone": {"id": "id"},
+	"discover": {"entry": "entry"},
+	"unlock_biome": {"biome": "biome"},
+	"convert": {"from": "resource", "to": "resource", "share": "number", "ratio": "number"},
+	"cost_multiplier": {"era": "era", "factor": "number"},
+	"starting_resource": {"resource": "resource", "amount": "number"},
+	"prestige_gain": {"prestige": "prestige", "factor": "number"},
+}
+
+## Effects that only make sense on meta nodes, and those only on research nodes.
+const META_ONLY_EFFECTS: PackedStringArray = ["starting_resource", "prestige_gain", "cost_multiplier"]
+const RESEARCH_ONLY_EFFECTS: PackedStringArray = ["unlock_era", "world_flag", "milestone", "discover", "unlock_biome"]
+
+## Encyclopedia categories (GDD §11.1).
+const ENTRY_CATEGORIES: PackedStringArray = [
+	"elements", "planetary", "microorganisms", "plants", "animals", "sapient", "technology",
+]
+
+## World states the planet view knows how to show (GDD §7.3).
+const WORLD_FLAGS: PackedStringArray = [
+	"atoms", "molecules", "dust_cloud", "accretion", "planet_formed", "crust",
+	"atmosphere", "oceans", "lightning", "life_signs", "microbial_mats", "oxygen_sky",
+	"vegetation", "fauna", "settlements", "cities", "orbital",
+]
+
+## Tutorial condition type -> required parameters and their kinds.
+const CONDITION_SCHEMAS: Dictionary = {
+	"always": {},
+	"resource_at_least": {"resource": "resource", "amount": "number"},
+	"research_level": {"node": "node", "level": "number"},
+	"can_afford": {"node": "node"},
+	"world_flag": {"flag": "world_flag"},
+	"view_opened": {"view": "id"},
+	"world_rotated": {},
+	"milestone": {"id": "id"},
+	"territories_at_least": {"count": "number"},
+	"prestige_unlocked": {"prestige": "prestige"},
 }
 
 const ERA_FIELDS: PackedStringArray = ["id", "order", "name_key", "desc_key"]
@@ -28,39 +67,124 @@ const NODE_FIELDS: PackedStringArray = [
 	"id", "era_id", "category", "costs", "prerequisites", "effects", "unlocks",
 	"display_order", "name_key", "desc_key",
 ]
+const META_FIELDS: PackedStringArray = [
+	"id", "prestige", "costs", "prerequisites", "effects", "unlocks", "display_order",
+	"name_key", "desc_key",
+]
+const ENTRY_FIELDS: PackedStringArray = ["id", "category", "era_id", "name_key", "desc_key"]
+const BIOME_FIELDS: PackedStringArray = ["id", "name_key", "desc_key", "color", "bonus"]
+const PRESTIGE_FIELDS: PackedStringArray = [
+	"id", "currency", "unlock_milestone", "gain", "reset_eras", "name_key", "desc_key",
+]
+const LOCALIZED_GROUPS: PackedStringArray = [
+	"eras", "resources", "research_nodes", "meta_nodes", "encyclopedia", "biomes", "prestige",
+]
 
 
-## [param content] holds arrays under "eras", "resources" and "research_nodes".
+static var _ID_REGEX: RegEx = RegEx.create_from_string("^[a-z][a-z0-9_]*$")
+
+
+class Refs:
+	var eras: Dictionary = {}
+	var resources: Dictionary = {}
+	var nodes: Dictionary = {}
+	var entries: Dictionary = {}
+	var biomes: Dictionary = {}
+	var prestige: Dictionary = {}
+
+
+## [param content] holds the group arrays produced by ContentLoader.load_all().
 static func validate(content: Dictionary) -> PackedStringArray:
 	var errors := PackedStringArray()
-	var eras: Array = content.get("eras", [])
 	var resources: Array = content.get("resources", [])
 	var nodes: Array = content.get("research_nodes", [])
+	var metas: Array = content.get("meta_nodes", [])
 
-	var era_ids := _collect_ids(eras, "era", ERA_FIELDS, errors)
-	var resource_ids := _collect_ids(resources, "resource", RESOURCE_FIELDS, errors)
-	var node_ids := _collect_ids(nodes, "research node", NODE_FIELDS, errors)
+	var refs := Refs.new()
+	refs.eras = _collect_ids(content.get("eras", []), "era", ERA_FIELDS, errors)
+	refs.resources = _collect_ids(resources, "resource", RESOURCE_FIELDS, errors)
+	refs.nodes = _collect_ids(nodes, "research node", NODE_FIELDS, errors)
+	refs.entries = _collect_ids(content.get("encyclopedia", []), "encyclopedia entry", ENTRY_FIELDS, errors)
+	refs.biomes = _collect_ids(content.get("biomes", []), "biome", BIOME_FIELDS, errors)
+	refs.prestige = _collect_ids(content.get("prestige", []), "prestige", PRESTIGE_FIELDS, errors)
+	var meta_ids := _collect_ids(metas, "meta node", META_FIELDS, errors)
 
 	for res: Variant in resources:
 		if typeof(res) != TYPE_DICTIONARY:
 			continue
 		var r: Dictionary = res
-		if r.has("era_id") and not era_ids.has(r["era_id"]):
+		if r.has("era_id") and not refs.eras.has(r["era_id"]):
 			errors.append("resource '%s': unknown era '%s'" % [r.get("id"), r["era_id"]])
 
+	var milestones := {}
+	var discovered := {}
 	for node_v: Variant in nodes:
 		if typeof(node_v) != TYPE_DICTIONARY:
 			continue
-		_validate_node(node_v, era_ids, resource_ids, node_ids, errors)
+		_validate_node(node_v, refs, refs.nodes, false, errors)
+		for effect_v: Variant in (node_v as Dictionary).get("effects", []):
+			if typeof(effect_v) == TYPE_DICTIONARY:
+				var effect: Dictionary = effect_v
+				if str(effect.get("type", "")) == "milestone":
+					milestones[str(effect.get("id", ""))] = true
+				elif str(effect.get("type", "")) == "discover":
+					discovered[str(effect.get("entry", ""))] = true
+	for meta_v: Variant in metas:
+		if typeof(meta_v) != TYPE_DICTIONARY:
+			continue
+		var meta: Dictionary = meta_v
+		_validate_node(meta, refs, meta_ids, true, errors)
+		if meta.has("prestige") and not refs.prestige.has(meta["prestige"]):
+			errors.append("meta node '%s': unknown prestige '%s'" % [meta.get("id"), meta["prestige"]])
 
 	_check_cycles(nodes, errors)
+	_check_cycles(metas, errors)
+	_check_unlocks_match_prerequisites(nodes, errors)
+	_check_unlocks_match_prerequisites(metas, errors)
+	_check_exclusive_groups(nodes, errors)
+
+	var clickable := 0
+	var spreading := 0
+	for res: Variant in resources:
+		if typeof(res) == TYPE_DICTIONARY:
+			var r: Dictionary = res
+			if bool(r.get("clickable", false)):
+				clickable += 1
+			if bool(r.get("spreads_territory", false)):
+				spreading += 1
+	if not resources.is_empty() and clickable != 1:
+		errors.append("exactly one resource must be clickable (found %d)" % clickable)
+
+	_validate_entries(content.get("encyclopedia", []), refs, discovered, errors)
+	_validate_biomes(content, refs, spreading, errors)
+	_validate_prestige(content.get("prestige", []), refs, resources, milestones, errors)
+
+	var step_ids := {}
+	for step_v: Variant in content.get("tutorial_steps", []):
+		if typeof(step_v) != TYPE_DICTIONARY:
+			errors.append("tutorial step is not an object")
+			continue
+		var step: Dictionary = step_v
+		var sid := str(step.get("id", ""))
+		if sid.is_empty() or not _is_valid_id(sid):
+			errors.append("tutorial step '%s': invalid id" % sid)
+		if step_ids.has(sid):
+			errors.append("duplicate tutorial step '%s'" % sid)
+		step_ids[sid] = true
+		if not step.has("text_key"):
+			errors.append("tutorial step '%s': missing text_key" % sid)
+		for field: String in ["show_when", "complete_when"]:
+			if not step.has(field):
+				errors.append("tutorial step '%s': missing %s" % [sid, field])
+				continue
+			_validate_condition(step[field], "tutorial step '%s' %s" % [sid, field], refs, errors)
 	return errors
 
 
 ## Every name_key/desc_key referenced by content must exist in [param table].
 static func validate_localization(content: Dictionary, table: Dictionary, locale: String) -> PackedStringArray:
 	var errors := PackedStringArray()
-	for group: String in ["eras", "resources", "research_nodes"]:
+	for group: String in LOCALIZED_GROUPS:
 		for item_v: Variant in content.get(group, []):
 			if typeof(item_v) != TYPE_DICTIONARY:
 				continue
@@ -69,6 +193,11 @@ static func validate_localization(content: Dictionary, table: Dictionary, locale
 				var key := str(item.get(key_field, ""))
 				if not key.is_empty() and not table.has(key):
 					errors.append("[%s] missing localization key '%s' (%s '%s')" % [locale, key, group, item.get("id")])
+	for step_v: Variant in content.get("tutorial_steps", []):
+		if typeof(step_v) == TYPE_DICTIONARY:
+			var key := str((step_v as Dictionary).get("text_key", ""))
+			if not key.is_empty() and not table.has(key):
+				errors.append("[%s] missing localization key '%s' (tutorial)" % [locale, key])
 	return errors
 
 
@@ -93,60 +222,271 @@ static func _collect_ids(items: Array, kind: String, required: PackedStringArray
 	return ids
 
 
-static func _validate_node(node: Dictionary, era_ids: Dictionary, resource_ids: Dictionary,
-		node_ids: Dictionary, errors: PackedStringArray) -> void:
+static func _validate_node(node: Dictionary, refs: Refs, own_ids: Dictionary, is_meta: bool,
+		errors: PackedStringArray) -> void:
 	var id := str(node.get("id", "?"))
-	if node.has("era_id") and not era_ids.has(node["era_id"]):
-		errors.append("node '%s': unknown era '%s'" % [id, node["era_id"]])
-	if node.has("category") and not NODE_CATEGORIES.has(str(node["category"])):
-		errors.append("node '%s': unknown category '%s'" % [id, node["category"]])
+	var kind := "meta node" if is_meta else "node"
+	if not is_meta:
+		if node.has("era_id") and not refs.eras.has(node["era_id"]):
+			errors.append("node '%s': unknown era '%s'" % [id, node["era_id"]])
+		if node.has("category") and not NODE_CATEGORIES.has(str(node["category"])):
+			errors.append("node '%s': unknown category '%s'" % [id, node["category"]])
+		if node.has("exclusive_group") and not _is_valid_id(str(node["exclusive_group"])):
+			errors.append("node '%s': exclusive_group must be lower_snake_case" % id)
 	if node.has("display_order") and not _is_number(node["display_order"]):
-		errors.append("node '%s': display_order must be a number" % id)
+		errors.append("%s '%s': display_order must be a number" % [kind, id])
+	if node.has("max_level") and (not _is_number(node["max_level"]) or int(node["max_level"]) < 1):
+		errors.append("%s '%s': max_level must be >= 1" % [kind, id])
+	if node.has("cost_growth") and (not _is_number(node["cost_growth"]) or float(node["cost_growth"]) < 1.0):
+		errors.append("%s '%s': cost_growth must be >= 1" % [kind, id])
+	if node.has("position"):
+		var pos: Variant = node["position"]
+		if typeof(pos) != TYPE_ARRAY or (pos as Array).size() != 2 or not _is_number(pos[0]) or not _is_number(pos[1]):
+			errors.append("%s '%s': position must be [column, row]" % [kind, id])
 
 	for cost_v: Variant in _as_array(node, "costs", id, errors):
 		if typeof(cost_v) != TYPE_DICTIONARY:
-			errors.append("node '%s': cost entries must be objects" % id)
+			errors.append("%s '%s': cost entries must be objects" % [kind, id])
 			continue
 		var cost: Dictionary = cost_v
-		if not resource_ids.has(cost.get("resource", "")):
-			errors.append("node '%s': cost uses unknown resource '%s'" % [id, cost.get("resource")])
+		if not refs.resources.has(cost.get("resource", "")):
+			errors.append("%s '%s': cost uses unknown resource '%s'" % [kind, id, cost.get("resource")])
 		var amount := BigNumber.from_variant(cost.get("amount"))
 		if amount.is_zero() or amount.is_negative():
-			errors.append("node '%s': cost amount must be positive" % id)
+			errors.append("%s '%s': cost amount must be positive" % [kind, id])
 
-	for field: String in ["prerequisites", "unlocks"]:
+	for field: String in ["prerequisites", "prerequisites_any", "unlocks"]:
 		for ref: Variant in _as_array(node, field, id, errors):
-			if not node_ids.has(ref):
-				errors.append("node '%s': %s references unknown node '%s'" % [id, field, ref])
+			if not own_ids.has(ref):
+				errors.append("%s '%s': %s references unknown node '%s'" % [kind, id, field, ref])
 			elif str(ref) == id:
-				errors.append("node '%s': %s references itself" % [id, field])
+				errors.append("%s '%s': %s references itself" % [kind, id, field])
 
 	for effect_v: Variant in _as_array(node, "effects", id, errors):
 		if typeof(effect_v) != TYPE_DICTIONARY:
-			errors.append("node '%s': effects must be objects" % id)
+			errors.append("%s '%s': effects must be objects" % [kind, id])
 			continue
 		var effect: Dictionary = effect_v
 		var type := str(effect.get("type", ""))
 		if not EFFECT_SCHEMAS.has(type):
-			errors.append("node '%s': unknown effect type '%s'" % [id, type])
+			errors.append("%s '%s': unknown effect type '%s'" % [kind, id, type])
 			continue
+		if is_meta and RESEARCH_ONLY_EFFECTS.has(type):
+			errors.append("meta node '%s': effect '%s' is only allowed on research nodes" % [id, type])
+		elif not is_meta and META_ONLY_EFFECTS.has(type):
+			errors.append("node '%s': effect '%s' is only allowed on meta nodes" % [id, type])
 		var schema: Dictionary = EFFECT_SCHEMAS[type]
 		for param: String in schema:
-			var kind: String = schema[param]
 			if not effect.has(param):
-				errors.append("node '%s': effect '%s' missing '%s'" % [id, type, param])
+				errors.append("%s '%s': effect '%s' missing '%s'" % [kind, id, type, param])
 				continue
-			var value: Variant = effect[param]
-			match kind:
-				"number":
-					if not _is_number(value) and not (typeof(value) == TYPE_STRING and BigNumber.parse(value).log10() > -INF):
-						errors.append("node '%s': effect '%s'.%s must be numeric" % [id, type, param])
-				"resource":
-					if not resource_ids.has(value):
-						errors.append("node '%s': effect '%s' unknown resource '%s'" % [id, type, value])
-				"era":
-					if not era_ids.has(value):
-						errors.append("node '%s': effect '%s' unknown era '%s'" % [id, type, value])
+			var problem := _check_ref(str(schema[param]), effect[param], refs)
+			if not problem.is_empty():
+				errors.append("%s '%s': effect '%s'.%s %s" % [kind, id, type, param, problem])
+
+
+## Returns an empty string when [param value] is a valid reference of [param kind].
+static func _check_ref(kind: String, value: Variant, refs: Refs) -> String:
+	match kind:
+		"number":
+			if not _is_number(value) and not (typeof(value) == TYPE_STRING and BigNumber.parse(value).log10() > -INF):
+				return "must be numeric"
+		"resource":
+			if not refs.resources.has(value):
+				return "unknown resource '%s'" % value
+		"era":
+			if not refs.eras.has(value):
+				return "unknown era '%s'" % value
+		"node":
+			if not refs.nodes.has(value):
+				return "unknown node '%s'" % value
+		"entry":
+			if not refs.entries.has(value):
+				return "unknown encyclopedia entry '%s'" % value
+		"biome":
+			if not refs.biomes.has(value):
+				return "unknown biome '%s'" % value
+		"prestige":
+			if not refs.prestige.has(value):
+				return "unknown prestige '%s'" % value
+		"world_flag":
+			if not WORLD_FLAGS.has(str(value)):
+				return "unknown world flag '%s'" % value
+		"id":
+			if not _is_valid_id(str(value)):
+				return "must be lower_snake_case"
+	return ""
+
+
+static func _validate_entries(entries: Array, refs: Refs, discovered: Dictionary, errors: PackedStringArray) -> void:
+	for entry_v: Variant in entries:
+		if typeof(entry_v) != TYPE_DICTIONARY:
+			continue
+		var entry: Dictionary = entry_v
+		var id := str(entry.get("id", "?"))
+		if entry.has("category") and not ENTRY_CATEGORIES.has(str(entry["category"])):
+			errors.append("encyclopedia entry '%s': unknown category '%s'" % [id, entry["category"]])
+		if entry.has("era_id") and not refs.eras.has(entry["era_id"]):
+			errors.append("encyclopedia entry '%s': unknown era '%s'" % [id, entry["era_id"]])
+		if not discovered.has(id):
+			errors.append("encyclopedia entry '%s': no research node discovers it" % id)
+
+
+static func _validate_biomes(content: Dictionary, refs: Refs, spreading: int, errors: PackedStringArray) -> void:
+	for biome_v: Variant in content.get("biomes", []):
+		if typeof(biome_v) != TYPE_DICTIONARY:
+			continue
+		var biome: Dictionary = biome_v
+		var id := str(biome.get("id", "?"))
+		var color: Variant = biome.get("color", [])
+		if typeof(color) != TYPE_ARRAY or (color as Array).size() != 3:
+			errors.append("biome '%s': color must be [r, g, b]" % id)
+		var bonus: Variant = biome.get("bonus", {})
+		if typeof(bonus) != TYPE_DICTIONARY:
+			errors.append("biome '%s': bonus must be an object" % id)
+		else:
+			var b: Dictionary = bonus
+			if not refs.resources.has(b.get("resource", "")):
+				errors.append("biome '%s': bonus uses unknown resource '%s'" % [id, b.get("resource")])
+			if not _is_number(b.get("per_territory")) or float(b.get("per_territory", 0)) <= 0.0:
+				errors.append("biome '%s': bonus.per_territory must be positive" % id)
+	var thresholds: Array = content.get("territory_thresholds", [])
+	var previous := BigNumber.zero()
+	for t: Variant in thresholds:
+		var value := BigNumber.from_variant(t)
+		if not value.gt(previous):
+			errors.append("territory thresholds must be positive and increasing")
+			break
+		previous = value
+	if not (content.get("biomes", []) as Array).is_empty() and spreading != 1:
+		errors.append("exactly one resource must spread territories (found %d)" % spreading)
+
+
+static func _validate_prestige(items: Array, refs: Refs, resources: Array, milestones: Dictionary,
+		errors: PackedStringArray) -> void:
+	var persistent := {}
+	for res: Variant in resources:
+		if typeof(res) == TYPE_DICTIONARY and bool((res as Dictionary).get("persistent", false)):
+			persistent[str((res as Dictionary).get("id", ""))] = true
+	for item_v: Variant in items:
+		if typeof(item_v) != TYPE_DICTIONARY:
+			continue
+		var item: Dictionary = item_v
+		var id := str(item.get("id", "?"))
+		if item.has("currency") and not persistent.has(item["currency"]):
+			errors.append("prestige '%s': currency '%s' must be a persistent resource" % [id, item["currency"]])
+		if item.has("unlock_milestone") and not milestones.has(item["unlock_milestone"]):
+			errors.append("prestige '%s': no research node grants milestone '%s'" % [id, item["unlock_milestone"]])
+		var gain: Variant = item.get("gain", {})
+		if typeof(gain) != TYPE_DICTIONARY:
+			errors.append("prestige '%s': gain must be an object" % id)
+		else:
+			var g: Dictionary = gain
+			if not refs.resources.has(g.get("resource", "")):
+				errors.append("prestige '%s': gain uses unknown resource '%s'" % [id, g.get("resource")])
+			if BigNumber.from_variant(g.get("divisor", 0)).lte(BigNumber.zero()):
+				errors.append("prestige '%s': gain.divisor must be positive" % id)
+			var exponent := float(g.get("exponent", 0))
+			if not _is_number(g.get("exponent")) or exponent <= 0.0 or exponent > 1.0:
+				errors.append("prestige '%s': gain.exponent must be in (0, 1]" % id)
+		var bonus: Variant = item.get("milestone_bonus", {})
+		if typeof(bonus) != TYPE_DICTIONARY:
+			errors.append("prestige '%s': milestone_bonus must be an object" % id)
+		else:
+			for m: String in (bonus as Dictionary):
+				if not milestones.has(m):
+					errors.append("prestige '%s': milestone_bonus uses unknown milestone '%s'" % [id, m])
+				if not _is_number(bonus[m]) or float(bonus[m]) < 0.0:
+					errors.append("prestige '%s': milestone_bonus.%s must be a non-negative number" % [id, m])
+		var eras: Variant = item.get("reset_eras", [])
+		if typeof(eras) != TYPE_ARRAY or (eras as Array).is_empty():
+			errors.append("prestige '%s': reset_eras must be a non-empty array" % id)
+		else:
+			for e: Variant in eras:
+				if not refs.eras.has(e):
+					errors.append("prestige '%s': reset_eras has unknown era '%s'" % [id, e])
+
+
+## Nodes sharing an exclusive_group are mutually exclusive paths (GDD §6.5):
+## they must be in one era and nothing may require more than one of them.
+static func _check_exclusive_groups(nodes: Array, errors: PackedStringArray) -> void:
+	var group_of := {}
+	var era_of_group := {}
+	for node_v: Variant in nodes:
+		if typeof(node_v) != TYPE_DICTIONARY:
+			continue
+		var node: Dictionary = node_v
+		var group := str(node.get("exclusive_group", ""))
+		if group.is_empty():
+			continue
+		group_of[str(node.get("id", ""))] = group
+		var era := str(node.get("era_id", ""))
+		if era_of_group.has(group) and era_of_group[group] != era:
+			errors.append("exclusive group '%s' spans several eras" % group)
+		era_of_group[group] = era
+	for node_v: Variant in nodes:
+		if typeof(node_v) != TYPE_DICTIONARY:
+			continue
+		var node: Dictionary = node_v
+		var seen := {}
+		for p: Variant in node.get("prerequisites", []):
+			var group := str(group_of.get(str(p), ""))
+			if group.is_empty():
+				continue
+			if seen.has(group):
+				errors.append("node '%s' requires two paths of exclusive group '%s'" % [node.get("id"), group])
+			seen[group] = true
+
+
+static func _validate_condition(cond_v: Variant, where: String, refs: Refs, errors: PackedStringArray) -> void:
+	if typeof(cond_v) != TYPE_DICTIONARY:
+		errors.append("%s: condition must be an object" % where)
+		return
+	var cond: Dictionary = cond_v
+	var type := str(cond.get("type", ""))
+	if not CONDITION_SCHEMAS.has(type):
+		errors.append("%s: unknown condition '%s'" % [where, type])
+		return
+	var schema: Dictionary = CONDITION_SCHEMAS[type]
+	for param: String in schema:
+		if not cond.has(param):
+			errors.append("%s: missing '%s'" % [where, param])
+			continue
+		var kind := str(schema[param])
+		if kind == "number" and not _is_number(cond[param]):
+			errors.append("%s: '%s' must be a number" % [where, param])
+			continue
+		var problem := _check_ref(kind, cond[param], refs)
+		if not problem.is_empty():
+			errors.append("%s: %s" % [where, problem])
+
+
+## "unlocks" duplicates the reverse of "prerequisites" for readability of the
+## data files (GDD §16.4); both directions must agree.
+static func _check_unlocks_match_prerequisites(nodes: Array, errors: PackedStringArray) -> void:
+	var prereqs := {}
+	var unlocks := {}
+	for node_v: Variant in nodes:
+		if typeof(node_v) != TYPE_DICTIONARY:
+			continue
+		var node: Dictionary = node_v
+		var id := str(node.get("id", ""))
+		var p: Variant = node.get("prerequisites", [])
+		var u: Variant = node.get("unlocks", [])
+		var any: Variant = node.get("prerequisites_any", [])
+		var all: Array = (p as Array).duplicate() if typeof(p) == TYPE_ARRAY else []
+		if typeof(any) == TYPE_ARRAY:
+			all.append_array(any)
+		prereqs[id] = all
+		unlocks[id] = u if typeof(u) == TYPE_ARRAY else []
+	for id: String in prereqs:
+		for p: Variant in prereqs[id]:
+			if unlocks.has(p) and not (unlocks[p] as Array).has(id):
+				errors.append("node '%s' requires '%s' but '%s' does not list it in unlocks" % [id, p, p])
+	for id: String in unlocks:
+		for u: Variant in unlocks[id]:
+			if prereqs.has(u) and not (prereqs[u] as Array).has(id):
+				errors.append("node '%s' unlocks '%s' but '%s' does not require it" % [id, u, u])
 
 
 static func _check_cycles(nodes: Array, errors: PackedStringArray) -> void:
@@ -155,7 +495,11 @@ static func _check_cycles(nodes: Array, errors: PackedStringArray) -> void:
 		if typeof(node_v) == TYPE_DICTIONARY:
 			var node: Dictionary = node_v
 			var prereqs: Variant = node.get("prerequisites", [])
-			graph[str(node.get("id", ""))] = prereqs if typeof(prereqs) == TYPE_ARRAY else []
+			var deps: Array = (prereqs as Array).duplicate() if typeof(prereqs) == TYPE_ARRAY else []
+			var any: Variant = node.get("prerequisites_any", [])
+			if typeof(any) == TYPE_ARRAY:
+				deps.append_array(any)
+			graph[str(node.get("id", ""))] = deps
 	# 0 = unvisited, 1 = on stack, 2 = done
 	var state := {}
 	for start: String in graph:
@@ -193,8 +537,7 @@ static func _as_array(node: Dictionary, field: String, id: String, errors: Packe
 
 
 static func _is_valid_id(id: String) -> bool:
-	var regex := RegEx.create_from_string("^[a-z][a-z0-9_]*$")
-	return regex.search(id) != null
+	return _ID_REGEX.search(id) != null
 
 
 static func _is_number(v: Variant) -> bool:

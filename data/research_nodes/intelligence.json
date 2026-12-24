@@ -1,0 +1,414 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "curiosity",
+			"era_id": "intelligence",
+			"category": "biology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 500000
+				},
+				{
+					"resource": "fauna",
+					"amount": 40000
+				}
+			],
+			"prerequisites": [
+				"complex_brains"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "knowledge"
+				},
+				{
+					"type": "add_production",
+					"resource": "knowledge",
+					"amount": 5
+				}
+			],
+			"unlocks": [
+				"social_primates",
+				"ocean_minds",
+				"hive_minds"
+			],
+			"display_order": 0,
+			"name_key": "node.curiosity.name",
+			"desc_key": "node.curiosity.desc"
+		},
+		{
+			"id": "social_primates",
+			"era_id": "intelligence",
+			"category": "biology",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "fauna",
+					"amount": 50000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 100
+				}
+			],
+			"prerequisites": [
+				"curiosity"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 2
+				},
+				{
+					"type": "multiply_click",
+					"resource": "interaction_energy",
+					"factor": 10
+				},
+				{
+					"type": "discover",
+					"entry": "primates"
+				}
+			],
+			"unlocks": [
+				"language"
+			],
+			"display_order": 1,
+			"name_key": "node.social_primates.name",
+			"desc_key": "node.social_primates.desc",
+			"exclusive_group": "mind_path"
+		},
+		{
+			"id": "ocean_minds",
+			"era_id": "intelligence",
+			"category": "biology",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 3000000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 100
+				}
+			],
+			"prerequisites": [
+				"curiosity"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 1.6
+				},
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 3
+				},
+				{
+					"type": "discover",
+					"entry": "cephalopods"
+				}
+			],
+			"unlocks": [
+				"language"
+			],
+			"display_order": 2,
+			"name_key": "node.ocean_minds.name",
+			"desc_key": "node.ocean_minds.desc",
+			"exclusive_group": "mind_path"
+		},
+		{
+			"id": "hive_minds",
+			"era_id": "intelligence",
+			"category": "biology",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 200000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 100
+				}
+			],
+			"prerequisites": [
+				"curiosity"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 1.6
+				},
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 1.5
+				},
+				{
+					"type": "discover",
+					"entry": "hive_minds"
+				}
+			],
+			"unlocks": [
+				"language"
+			],
+			"display_order": 3,
+			"name_key": "node.hive_minds.name",
+			"desc_key": "node.hive_minds.desc",
+			"exclusive_group": "mind_path"
+		},
+		{
+			"id": "language",
+			"era_id": "intelligence",
+			"category": "biology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "knowledge",
+					"amount": 400
+				}
+			],
+			"prerequisites": [],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"tool_use",
+				"shared_memory",
+				"cooperation"
+			],
+			"display_order": 4,
+			"name_key": "node.language.name",
+			"desc_key": "node.language.desc",
+			"prerequisites_any": [
+				"social_primates",
+				"ocean_minds",
+				"hive_minds"
+			]
+		},
+		{
+			"id": "tool_use",
+			"era_id": "intelligence",
+			"category": "upgrade",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "minerals",
+					"amount": 50000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 300
+				}
+			],
+			"prerequisites": [
+				"language"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "knowledge",
+					"amount": 3
+				}
+			],
+			"unlocks": [
+				"observation"
+			],
+			"display_order": 5,
+			"name_key": "node.tool_use.name",
+			"desc_key": "node.tool_use.desc",
+			"max_level": 20,
+			"cost_growth": 1.35
+		},
+		{
+			"id": "shared_memory",
+			"era_id": "intelligence",
+			"category": "upgrade",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "fauna",
+					"amount": 100000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 2000
+				}
+			],
+			"prerequisites": [
+				"language"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"culture"
+			],
+			"display_order": 6,
+			"name_key": "node.shared_memory.name",
+			"desc_key": "node.shared_memory.desc"
+		},
+		{
+			"id": "cooperation",
+			"era_id": "intelligence",
+			"category": "synergy",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 500000
+				},
+				{
+					"resource": "fauna",
+					"amount": 200000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 3000
+				}
+			],
+			"prerequisites": [
+				"language"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"culture"
+			],
+			"display_order": 7,
+			"name_key": "node.cooperation.name",
+			"desc_key": "node.cooperation.desc"
+		},
+		{
+			"id": "observation",
+			"era_id": "intelligence",
+			"category": "upgrade",
+			"position": [
+				4,
+				0
+			],
+			"costs": [
+				{
+					"resource": "knowledge",
+					"amount": 5000
+				}
+			],
+			"prerequisites": [
+				"tool_use"
+			],
+			"effects": [
+				{
+					"type": "offline_cap_bonus",
+					"seconds": 7200
+				},
+				{
+					"type": "offline_efficiency_bonus",
+					"amount": 0.05
+				}
+			],
+			"unlocks": [],
+			"display_order": 8,
+			"name_key": "node.observation.name",
+			"desc_key": "node.observation.desc"
+		},
+		{
+			"id": "culture",
+			"era_id": "intelligence",
+			"category": "key",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "fauna",
+					"amount": 400000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 10000
+				}
+			],
+			"prerequisites": [
+				"shared_memory",
+				"cooperation"
+			],
+			"effects": [
+				{
+					"type": "unlock_era",
+					"era": "civilization"
+				},
+				{
+					"type": "milestone",
+					"id": "sapience"
+				}
+			],
+			"unlocks": [
+				"agriculture"
+			],
+			"display_order": 9,
+			"name_key": "node.culture.name",
+			"desc_key": "node.culture.desc"
+		}
+	]
+}

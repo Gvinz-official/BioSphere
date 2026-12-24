@@ -6,12 +6,50 @@ extends RefCounted
 ## static step function that converts the previous version, register it in
 ## [method create_migrator], and add a fixture-based test in tests/unit.
 
-const CURRENT_SCHEMA_VERSION: int = 1
+const CURRENT_SCHEMA_VERSION: int = 3
 
 
 static func create_migrator() -> SaveMigrator:
-	var steps := {
-		# Example for the future:
-		# 1: SaveMigrations._v1_to_v2,
+	return SaveMigrator.new(CURRENT_SCHEMA_VERSION, {
+		1: SaveMigrations.v1_to_v2,
+		2: SaveMigrations.v2_to_v3,
+	})
+
+
+## Stage 0 -> Stage 1: research becomes levelled; unlocks and the current era
+## are derived from research instead of being stored.
+static func v1_to_v2(payload: Dictionary) -> Dictionary:
+	var game_v: Variant = payload.get("game", {})
+	var game: Dictionary = game_v if typeof(game_v) == TYPE_DICTIONARY else {}
+	var levels := {}
+	var completed: Variant = game.get("completed_research", [])
+	if typeof(completed) == TYPE_ARRAY:
+		for id: Variant in completed:
+			levels[str(id)] = 1
+	var migrated := {
+		"resources": game.get("resources", {}),
+		"research_levels": levels,
+		"tutorial_done": [],
+		"milestone_times": {},
+		"total_clicks": 0,
+		"play_time_sec": float(game.get("total_play_time_sec", 0.0)),
 	}
-	return SaveMigrator.new(CURRENT_SCHEMA_VERSION, steps)
+	payload["game"] = migrated
+	return payload
+
+
+## Stage 1 -> Stage 2: adds prestige/meta state, territories, the encyclopedia
+## and per-run totals. "produced" starts from the amounts held, so a reset
+## right after the update is not worth zero.
+static func v2_to_v3(payload: Dictionary) -> Dictionary:
+	var game_v: Variant = payload.get("game", {})
+	var game: Dictionary = game_v if typeof(game_v) == TYPE_DICTIONARY else {}
+	var resources: Variant = game.get("resources", {})
+	game["produced"] = (resources as Dictionary).duplicate() if typeof(resources) == TYPE_DICTIONARY else {}
+	game["meta_levels"] = {}
+	game["territories"] = []
+	game["discovered"] = []
+	game["prestige_counts"] = {}
+	game["run_time_sec"] = float(game.get("play_time_sec", 0.0))
+	payload["game"] = game
+	return payload

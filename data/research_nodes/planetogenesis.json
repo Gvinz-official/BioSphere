@@ -1,0 +1,448 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "gravitational_attraction",
+			"era_id": "planetogenesis",
+			"category": "technology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "atoms",
+					"amount": 300
+				},
+				{
+					"resource": "molecules",
+					"amount": 50
+				}
+			],
+			"prerequisites": [
+				"cosmic_dust"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "planetary_mass"
+				},
+				{
+					"type": "add_production",
+					"resource": "planetary_mass",
+					"amount": 3
+				},
+				{
+					"type": "world_flag",
+					"flag": "accretion"
+				}
+			],
+			"unlocks": [
+				"planetesimals",
+				"protoplanet"
+			],
+			"display_order": 0,
+			"name_key": "node.gravitational_attraction.name",
+			"desc_key": "node.gravitational_attraction.desc"
+		},
+		{
+			"id": "planetesimals",
+			"era_id": "planetogenesis",
+			"category": "upgrade",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 500
+				},
+				{
+					"resource": "planetary_mass",
+					"amount": 30
+				}
+			],
+			"prerequisites": [
+				"gravitational_attraction"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "planetary_mass",
+					"amount": 3
+				}
+			],
+			"unlocks": [],
+			"display_order": 1,
+			"name_key": "node.planetesimals.name",
+			"desc_key": "node.planetesimals.desc",
+			"max_level": 15,
+			"cost_growth": 1.4
+		},
+		{
+			"id": "protoplanet",
+			"era_id": "planetogenesis",
+			"category": "material",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "atoms",
+					"amount": 600
+				},
+				{
+					"resource": "planetary_mass",
+					"amount": 120
+				}
+			],
+			"prerequisites": [
+				"gravitational_attraction"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "planetary_mass",
+					"factor": 2
+				},
+				{
+					"type": "world_flag",
+					"flag": "planet_formed"
+				},
+				{
+					"type": "discover",
+					"entry": "protoplanet"
+				}
+			],
+			"unlocks": [
+				"tidal_heating",
+				"core_differentiation"
+			],
+			"display_order": 2,
+			"name_key": "node.protoplanet.name",
+			"desc_key": "node.protoplanet.desc"
+		},
+		{
+			"id": "tidal_heating",
+			"era_id": "planetogenesis",
+			"category": "synergy",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 5000
+				},
+				{
+					"resource": "planetary_mass",
+					"amount": 500
+				}
+			],
+			"prerequisites": [
+				"protoplanet"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "interaction_energy",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "atoms",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "molecules",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [],
+			"display_order": 3,
+			"name_key": "node.tidal_heating.name",
+			"desc_key": "node.tidal_heating.desc"
+		},
+		{
+			"id": "core_differentiation",
+			"era_id": "planetogenesis",
+			"category": "material",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 1500
+				},
+				{
+					"resource": "planetary_mass",
+					"amount": 300
+				}
+			],
+			"prerequisites": [
+				"protoplanet"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "minerals"
+				},
+				{
+					"type": "add_production",
+					"resource": "minerals",
+					"amount": 1.5
+				}
+			],
+			"unlocks": [
+				"mineral_crystallization",
+				"crust_cooling",
+				"radiogenic_heat"
+			],
+			"display_order": 4,
+			"name_key": "node.core_differentiation.name",
+			"desc_key": "node.core_differentiation.desc"
+		},
+		{
+			"id": "mineral_crystallization",
+			"era_id": "planetogenesis",
+			"category": "upgrade",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "planetary_mass",
+					"amount": 60
+				},
+				{
+					"resource": "minerals",
+					"amount": 30
+				}
+			],
+			"prerequisites": [
+				"core_differentiation"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "minerals",
+					"amount": 1.5
+				}
+			],
+			"unlocks": [],
+			"display_order": 5,
+			"name_key": "node.mineral_crystallization.name",
+			"desc_key": "node.mineral_crystallization.desc",
+			"max_level": 15,
+			"cost_growth": 1.4
+		},
+		{
+			"id": "crust_cooling",
+			"era_id": "planetogenesis",
+			"category": "material",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "planetary_mass",
+					"amount": 400
+				},
+				{
+					"resource": "minerals",
+					"amount": 120
+				}
+			],
+			"prerequisites": [
+				"core_differentiation"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "minerals",
+					"factor": 2
+				},
+				{
+					"type": "world_flag",
+					"flag": "crust"
+				},
+				{
+					"type": "discover",
+					"entry": "basalt"
+				}
+			],
+			"unlocks": [
+				"volcanic_outgassing"
+			],
+			"display_order": 6,
+			"name_key": "node.crust_cooling.name",
+			"desc_key": "node.crust_cooling.desc"
+		},
+		{
+			"id": "radiogenic_heat",
+			"era_id": "planetogenesis",
+			"category": "upgrade",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "planetary_mass",
+					"amount": 300
+				},
+				{
+					"resource": "minerals",
+					"amount": 60
+				}
+			],
+			"prerequisites": [
+				"core_differentiation"
+			],
+			"effects": [
+				{
+					"type": "offline_cap_bonus",
+					"seconds": 3600
+				},
+				{
+					"type": "offline_efficiency_bonus",
+					"amount": 0.15
+				}
+			],
+			"unlocks": [],
+			"display_order": 7,
+			"name_key": "node.radiogenic_heat.name",
+			"desc_key": "node.radiogenic_heat.desc"
+		},
+		{
+			"id": "volcanic_outgassing",
+			"era_id": "planetogenesis",
+			"category": "material",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "planetary_mass",
+					"amount": 800
+				},
+				{
+					"resource": "minerals",
+					"amount": 300
+				}
+			],
+			"prerequisites": [
+				"crust_cooling"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "water"
+				},
+				{
+					"type": "add_production",
+					"resource": "water",
+					"amount": 1.5
+				},
+				{
+					"type": "world_flag",
+					"flag": "atmosphere"
+				}
+			],
+			"unlocks": [
+				"comet_delivery"
+			],
+			"display_order": 8,
+			"name_key": "node.volcanic_outgassing.name",
+			"desc_key": "node.volcanic_outgassing.desc"
+		},
+		{
+			"id": "comet_delivery",
+			"era_id": "planetogenesis",
+			"category": "upgrade",
+			"position": [
+				5,
+				0
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 800
+				},
+				{
+					"resource": "minerals",
+					"amount": 60
+				}
+			],
+			"prerequisites": [
+				"volcanic_outgassing"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "water",
+					"amount": 1.5
+				}
+			],
+			"unlocks": [
+				"primordial_oceans"
+			],
+			"display_order": 9,
+			"name_key": "node.comet_delivery.name",
+			"desc_key": "node.comet_delivery.desc",
+			"max_level": 12,
+			"cost_growth": 1.45
+		},
+		{
+			"id": "primordial_oceans",
+			"era_id": "planetogenesis",
+			"category": "key",
+			"position": [
+				6,
+				1
+			],
+			"costs": [
+				{
+					"resource": "minerals",
+					"amount": 600
+				},
+				{
+					"resource": "water",
+					"amount": 100
+				}
+			],
+			"prerequisites": [
+				"comet_delivery"
+			],
+			"effects": [
+				{
+					"type": "unlock_era",
+					"era": "abiogenesis"
+				},
+				{
+					"type": "world_flag",
+					"flag": "oceans"
+				},
+				{
+					"type": "discover",
+					"entry": "primordial_ocean"
+				}
+			],
+			"unlocks": [
+				"atmospheric_lightning"
+			],
+			"display_order": 10,
+			"name_key": "node.primordial_oceans.name",
+			"desc_key": "node.primordial_oceans.desc"
+		}
+	]
+}

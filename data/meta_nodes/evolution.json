@@ -1,0 +1,362 @@
+{
+	"schema_version": 1,
+	"meta_nodes": [
+		{
+			"id": "adaptive_memory",
+			"prestige": "evolution",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "evolution_points",
+					"amount": 1
+				}
+			],
+			"prerequisites": [],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "genetic_diversity",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"primordial_soup",
+				"inherited_traits",
+				"diversity_echo"
+			],
+			"display_order": 0,
+			"name_key": "meta.adaptive_memory.name",
+			"desc_key": "meta.adaptive_memory.desc",
+			"max_level": 10,
+			"cost_growth": 2.2
+		},
+		{
+			"id": "primordial_soup",
+			"prestige": "evolution",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "evolution_points",
+					"amount": 3
+				}
+			],
+			"prerequisites": [
+				"adaptive_memory"
+			],
+			"effects": [
+				{
+					"type": "starting_resource",
+					"resource": "organic_compounds",
+					"amount": 2000
+				},
+				{
+					"type": "starting_resource",
+					"resource": "biomass",
+					"amount": 200
+				}
+			],
+			"unlocks": [
+				"green_legacy"
+			],
+			"display_order": 1,
+			"name_key": "meta.primordial_soup.name",
+			"desc_key": "meta.primordial_soup.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "inherited_traits",
+			"prestige": "evolution",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "evolution_points",
+					"amount": 5
+				}
+			],
+			"prerequisites": [
+				"adaptive_memory"
+			],
+			"effects": [
+				{
+					"type": "cost_multiplier",
+					"era": "abiogenesis",
+					"factor": 0.85
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "early_ecosystems",
+					"factor": 0.85
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "land_colonization",
+					"factor": 0.85
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "complex_life",
+					"factor": 0.85
+				}
+			],
+			"unlocks": [
+				"wild_legacy"
+			],
+			"display_order": 2,
+			"name_key": "meta.inherited_traits.name",
+			"desc_key": "meta.inherited_traits.desc",
+			"max_level": 3,
+			"cost_growth": 3
+		},
+		{
+			"id": "diversity_echo",
+			"prestige": "evolution",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "evolution_points",
+					"amount": 4
+				}
+			],
+			"prerequisites": [
+				"adaptive_memory"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "genetic_diversity",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"deep_time"
+			],
+			"display_order": 3,
+			"name_key": "meta.diversity_echo.name",
+			"desc_key": "meta.diversity_echo.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "green_legacy",
+			"prestige": "evolution",
+			"position": [
+				2,
+				0
+			],
+			"costs": [
+				{
+					"resource": "evolution_points",
+					"amount": 8
+				}
+			],
+			"prerequisites": [
+				"primordial_soup"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"collective_memory"
+			],
+			"display_order": 4,
+			"name_key": "meta.green_legacy.name",
+			"desc_key": "meta.green_legacy.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "wild_legacy",
+			"prestige": "evolution",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "evolution_points",
+					"amount": 8
+				}
+			],
+			"prerequisites": [
+				"inherited_traits"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"civil_heritage"
+			],
+			"display_order": 5,
+			"name_key": "meta.wild_legacy.name",
+			"desc_key": "meta.wild_legacy.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "deep_time",
+			"prestige": "evolution",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "evolution_points",
+					"amount": 6
+				}
+			],
+			"prerequisites": [
+				"diversity_echo"
+			],
+			"effects": [
+				{
+					"type": "offline_cap_bonus",
+					"seconds": 3600
+				},
+				{
+					"type": "offline_efficiency_bonus",
+					"amount": 0.05
+				}
+			],
+			"unlocks": [
+				"evolutionary_momentum"
+			],
+			"display_order": 6,
+			"name_key": "meta.deep_time.name",
+			"desc_key": "meta.deep_time.desc",
+			"max_level": 5,
+			"cost_growth": 2
+		},
+		{
+			"id": "collective_memory",
+			"prestige": "evolution",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "evolution_points",
+					"amount": 15
+				}
+			],
+			"prerequisites": [
+				"green_legacy"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [],
+			"display_order": 7,
+			"name_key": "meta.collective_memory.name",
+			"desc_key": "meta.collective_memory.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "civil_heritage",
+			"prestige": "evolution",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "evolution_points",
+					"amount": 20
+				}
+			],
+			"prerequisites": [
+				"wild_legacy"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "industry",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "technology",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [],
+			"display_order": 8,
+			"name_key": "meta.civil_heritage.name",
+			"desc_key": "meta.civil_heritage.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "evolutionary_momentum",
+			"prestige": "evolution",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "evolution_points",
+					"amount": 25
+				}
+			],
+			"prerequisites": [
+				"deep_time"
+			],
+			"effects": [
+				{
+					"type": "prestige_gain",
+					"prestige": "evolution",
+					"factor": 1.2
+				}
+			],
+			"unlocks": [],
+			"display_order": 9,
+			"name_key": "meta.evolutionary_momentum.name",
+			"desc_key": "meta.evolutionary_momentum.desc",
+			"max_level": 5,
+			"cost_growth": 3
+		}
+	]
+}

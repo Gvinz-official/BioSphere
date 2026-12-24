@@ -1,0 +1,470 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "agriculture",
+			"era_id": "civilization",
+			"category": "technology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 1000000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 20000
+				}
+			],
+			"prerequisites": [
+				"culture"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 2
+				},
+				{
+					"type": "add_production",
+					"resource": "knowledge",
+					"amount": 20
+				},
+				{
+					"type": "discover",
+					"entry": "agriculture"
+				}
+			],
+			"unlocks": [
+				"settlements"
+			],
+			"display_order": 0,
+			"name_key": "node.agriculture.name",
+			"desc_key": "node.agriculture.desc"
+		},
+		{
+			"id": "settlements",
+			"era_id": "civilization",
+			"category": "technology",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 2000000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 40000
+				}
+			],
+			"prerequisites": [
+				"agriculture"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "industry"
+				},
+				{
+					"type": "add_production",
+					"resource": "industry",
+					"amount": 10
+				},
+				{
+					"type": "world_flag",
+					"flag": "settlements"
+				},
+				{
+					"type": "discover",
+					"entry": "settlements"
+				}
+			],
+			"unlocks": [
+				"workshops",
+				"metallurgy",
+				"writing"
+			],
+			"display_order": 1,
+			"name_key": "node.settlements.name",
+			"desc_key": "node.settlements.desc"
+		},
+		{
+			"id": "workshops",
+			"era_id": "civilization",
+			"category": "upgrade",
+			"position": [
+				2,
+				0
+			],
+			"costs": [
+				{
+					"resource": "knowledge",
+					"amount": 10000
+				},
+				{
+					"resource": "industry",
+					"amount": 200
+				}
+			],
+			"prerequisites": [
+				"settlements"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "industry",
+					"amount": 6
+				}
+			],
+			"unlocks": [],
+			"display_order": 2,
+			"name_key": "node.workshops.name",
+			"desc_key": "node.workshops.desc",
+			"max_level": 20,
+			"cost_growth": 1.35
+		},
+		{
+			"id": "metallurgy",
+			"era_id": "civilization",
+			"category": "technology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "minerals",
+					"amount": 100000
+				},
+				{
+					"resource": "industry",
+					"amount": 1000
+				}
+			],
+			"prerequisites": [
+				"settlements"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "industry",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "minerals",
+					"factor": 20
+				},
+				{
+					"type": "discover",
+					"entry": "bronze"
+				}
+			],
+			"unlocks": [
+				"cities"
+			],
+			"display_order": 3,
+			"name_key": "node.metallurgy.name",
+			"desc_key": "node.metallurgy.desc"
+		},
+		{
+			"id": "writing",
+			"era_id": "civilization",
+			"category": "technology",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "knowledge",
+					"amount": 80000
+				},
+				{
+					"resource": "industry",
+					"amount": 1500
+				}
+			],
+			"prerequisites": [
+				"settlements"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 3
+				},
+				{
+					"type": "discover",
+					"entry": "writing"
+				}
+			],
+			"unlocks": [
+				"cities",
+				"science"
+			],
+			"display_order": 4,
+			"name_key": "node.writing.name",
+			"desc_key": "node.writing.desc"
+		},
+		{
+			"id": "cities",
+			"era_id": "civilization",
+			"category": "technology",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "knowledge",
+					"amount": 200000
+				},
+				{
+					"resource": "industry",
+					"amount": 5000
+				}
+			],
+			"prerequisites": [
+				"metallurgy",
+				"writing"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "industry",
+					"factor": 2
+				},
+				{
+					"type": "world_flag",
+					"flag": "cities"
+				},
+				{
+					"type": "discover",
+					"entry": "cities"
+				}
+			],
+			"unlocks": [
+				"factories",
+				"power_grid"
+			],
+			"display_order": 5,
+			"name_key": "node.cities.name",
+			"desc_key": "node.cities.desc"
+		},
+		{
+			"id": "science",
+			"era_id": "civilization",
+			"category": "technology",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "knowledge",
+					"amount": 300000
+				},
+				{
+					"resource": "industry",
+					"amount": 8000
+				}
+			],
+			"prerequisites": [
+				"writing"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "technology"
+				},
+				{
+					"type": "convert",
+					"from": "industry",
+					"to": "technology",
+					"share": 0.2,
+					"ratio": 5
+				},
+				{
+					"type": "discover",
+					"entry": "scientific_method"
+				}
+			],
+			"unlocks": [
+				"laboratories",
+				"power_grid"
+			],
+			"display_order": 6,
+			"name_key": "node.science.name",
+			"desc_key": "node.science.desc"
+		},
+		{
+			"id": "factories",
+			"era_id": "civilization",
+			"category": "technology",
+			"position": [
+				4,
+				0
+			],
+			"costs": [
+				{
+					"resource": "industry",
+					"amount": 20000
+				},
+				{
+					"resource": "technology",
+					"amount": 100
+				}
+			],
+			"prerequisites": [
+				"cities"
+			],
+			"effects": [
+				{
+					"type": "convert",
+					"from": "minerals",
+					"to": "industry",
+					"share": 0.5,
+					"ratio": 2
+				},
+				{
+					"type": "discover",
+					"entry": "factories"
+				}
+			],
+			"unlocks": [
+				"industrial_revolution"
+			],
+			"display_order": 7,
+			"name_key": "node.factories.name",
+			"desc_key": "node.factories.desc"
+		},
+		{
+			"id": "laboratories",
+			"era_id": "civilization",
+			"category": "upgrade",
+			"position": [
+				4,
+				2
+			],
+			"costs": [
+				{
+					"resource": "industry",
+					"amount": 10000
+				},
+				{
+					"resource": "technology",
+					"amount": 100
+				}
+			],
+			"prerequisites": [
+				"science"
+			],
+			"effects": [
+				{
+					"type": "convert",
+					"from": "industry",
+					"to": "technology",
+					"share": 0.03,
+					"ratio": 5
+				}
+			],
+			"unlocks": [],
+			"display_order": 8,
+			"name_key": "node.laboratories.name",
+			"desc_key": "node.laboratories.desc",
+			"max_level": 20,
+			"cost_growth": 1.4
+		},
+		{
+			"id": "power_grid",
+			"era_id": "civilization",
+			"category": "synergy",
+			"position": [
+				5,
+				1
+			],
+			"costs": [
+				{
+					"resource": "industry",
+					"amount": 50000
+				},
+				{
+					"resource": "technology",
+					"amount": 1000
+				}
+			],
+			"prerequisites": [
+				"cities",
+				"science"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "industry",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "technology",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"industrial_revolution"
+			],
+			"display_order": 9,
+			"name_key": "node.power_grid.name",
+			"desc_key": "node.power_grid.desc"
+		},
+		{
+			"id": "industrial_revolution",
+			"era_id": "civilization",
+			"category": "key",
+			"position": [
+				6,
+				1
+			],
+			"costs": [
+				{
+					"resource": "knowledge",
+					"amount": 400000
+				},
+				{
+					"resource": "industry",
+					"amount": 60000
+				},
+				{
+					"resource": "technology",
+					"amount": 5000
+				}
+			],
+			"prerequisites": [
+				"power_grid",
+				"factories"
+			],
+			"effects": [
+				{
+					"type": "unlock_era",
+					"era": "planetary_maturity"
+				},
+				{
+					"type": "milestone",
+					"id": "civilization"
+				}
+			],
+			"unlocks": [
+				"global_network"
+			],
+			"display_order": 10,
+			"name_key": "node.industrial_revolution.name",
+			"desc_key": "node.industrial_revolution.desc"
+		}
+	]
+}

@@ -1,0 +1,426 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "amniotic_egg",
+			"era_id": "complex_life",
+			"category": "biology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 50000
+				},
+				{
+					"resource": "flora",
+					"amount": 30000
+				}
+			],
+			"prerequisites": [
+				"terrestrial_ecosystems"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "fauna"
+				},
+				{
+					"type": "add_production",
+					"resource": "fauna",
+					"amount": 5
+				},
+				{
+					"type": "world_flag",
+					"flag": "fauna"
+				},
+				{
+					"type": "unlock_biome",
+					"biome": "desert"
+				},
+				{
+					"type": "discover",
+					"entry": "reptiles"
+				}
+			],
+			"unlocks": [
+				"herd_migration",
+				"flowering_plants",
+				"mammals"
+			],
+			"display_order": 0,
+			"name_key": "node.amniotic_egg.name",
+			"desc_key": "node.amniotic_egg.desc"
+		},
+		{
+			"id": "herd_migration",
+			"era_id": "complex_life",
+			"category": "upgrade",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 20000
+				},
+				{
+					"resource": "fauna",
+					"amount": 100
+				}
+			],
+			"prerequisites": [
+				"amniotic_egg"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "fauna",
+					"amount": 4
+				}
+			],
+			"unlocks": [
+				"birds"
+			],
+			"display_order": 1,
+			"name_key": "node.herd_migration.name",
+			"desc_key": "node.herd_migration.desc",
+			"max_level": 20,
+			"cost_growth": 1.35
+		},
+		{
+			"id": "flowering_plants",
+			"era_id": "complex_life",
+			"category": "biology",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "flora",
+					"amount": 60000
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 30000
+				}
+			],
+			"prerequisites": [
+				"amniotic_egg"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 3
+				},
+				{
+					"type": "discover",
+					"entry": "flowering_plants"
+				}
+			],
+			"unlocks": [
+				"coral_reefs"
+			],
+			"display_order": 2,
+			"name_key": "node.flowering_plants.name",
+			"desc_key": "node.flowering_plants.desc"
+		},
+		{
+			"id": "birds",
+			"era_id": "complex_life",
+			"category": "biology",
+			"position": [
+				2,
+				0
+			],
+			"costs": [
+				{
+					"resource": "genetic_diversity",
+					"amount": 50000
+				},
+				{
+					"resource": "fauna",
+					"amount": 1500
+				}
+			],
+			"prerequisites": [
+				"herd_migration"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "genetic_diversity",
+					"factor": 2
+				},
+				{
+					"type": "unlock_biome",
+					"biome": "highlands"
+				},
+				{
+					"type": "discover",
+					"entry": "birds"
+				}
+			],
+			"unlocks": [],
+			"display_order": 3,
+			"name_key": "node.birds.name",
+			"desc_key": "node.birds.desc"
+		},
+		{
+			"id": "mammals",
+			"era_id": "complex_life",
+			"category": "biology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 60000
+				},
+				{
+					"resource": "fauna",
+					"amount": 1000
+				}
+			],
+			"prerequisites": [
+				"amniotic_egg"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "mammals"
+				}
+			],
+			"unlocks": [
+				"nervous_systems",
+				"predator_prey"
+			],
+			"display_order": 4,
+			"name_key": "node.mammals.name",
+			"desc_key": "node.mammals.desc"
+		},
+		{
+			"id": "coral_reefs",
+			"era_id": "complex_life",
+			"category": "biology",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 100000
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 60000
+				}
+			],
+			"prerequisites": [
+				"flowering_plants"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "corals"
+				}
+			],
+			"unlocks": [
+				"predator_prey",
+				"migratory_instinct"
+			],
+			"display_order": 5,
+			"name_key": "node.coral_reefs.name",
+			"desc_key": "node.coral_reefs.desc"
+		},
+		{
+			"id": "nervous_systems",
+			"era_id": "complex_life",
+			"category": "upgrade",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "genetic_diversity",
+					"amount": 50000
+				},
+				{
+					"resource": "fauna",
+					"amount": 2000
+				}
+			],
+			"prerequisites": [
+				"mammals"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "fauna",
+					"amount": 5
+				}
+			],
+			"unlocks": [
+				"complex_brains"
+			],
+			"display_order": 6,
+			"name_key": "node.nervous_systems.name",
+			"desc_key": "node.nervous_systems.desc",
+			"max_level": 20,
+			"cost_growth": 1.38
+		},
+		{
+			"id": "predator_prey",
+			"era_id": "complex_life",
+			"category": "synergy",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 200000
+				},
+				{
+					"resource": "flora",
+					"amount": 100000
+				},
+				{
+					"resource": "fauna",
+					"amount": 5000
+				}
+			],
+			"prerequisites": [
+				"mammals",
+				"coral_reefs"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"complex_brains"
+			],
+			"display_order": 7,
+			"name_key": "node.predator_prey.name",
+			"desc_key": "node.predator_prey.desc"
+		},
+		{
+			"id": "migratory_instinct",
+			"era_id": "complex_life",
+			"category": "upgrade",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "genetic_diversity",
+					"amount": 100000
+				},
+				{
+					"resource": "fauna",
+					"amount": 8000
+				}
+			],
+			"prerequisites": [
+				"coral_reefs"
+			],
+			"effects": [
+				{
+					"type": "offline_cap_bonus",
+					"seconds": 7200
+				},
+				{
+					"type": "offline_efficiency_bonus",
+					"amount": 0.05
+				},
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [],
+			"display_order": 8,
+			"name_key": "node.migratory_instinct.name",
+			"desc_key": "node.migratory_instinct.desc"
+		},
+		{
+			"id": "complex_brains",
+			"era_id": "complex_life",
+			"category": "key",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "biomass",
+					"amount": 400000
+				},
+				{
+					"resource": "genetic_diversity",
+					"amount": 200000
+				},
+				{
+					"resource": "fauna",
+					"amount": 20000
+				}
+			],
+			"prerequisites": [
+				"predator_prey",
+				"nervous_systems"
+			],
+			"effects": [
+				{
+					"type": "unlock_era",
+					"era": "intelligence"
+				},
+				{
+					"type": "milestone",
+					"id": "complex_life"
+				}
+			],
+			"unlocks": [
+				"curiosity"
+			],
+			"display_order": 9,
+			"name_key": "node.complex_brains.name",
+			"desc_key": "node.complex_brains.desc"
+		}
+	]
+}

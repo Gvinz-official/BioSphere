@@ -4,21 +4,21 @@ extends TestCase
 func _valid() -> Dictionary:
 	return {
 		"eras": [{"id": "matter", "order": 0, "name_key": "e.n", "desc_key": "e.d"}],
-		"resources": [{"id": "energy", "era_id": "matter", "name_key": "r.n", "desc_key": "r.d", "display_order": 0}],
+		"resources": [{"id": "energy", "era_id": "matter", "name_key": "r.n", "desc_key": "r.d", "display_order": 0, "clickable": true}],
 		"research_nodes": [
-			_node("a", []),
+			_node("a", [], ["b"]),
 			_node("b", ["a"]),
 		],
 	}
 
 
-func _node(id: String, prereqs: Array) -> Dictionary:
+func _node(id: String, prereqs: Array, unlocks: Array = []) -> Dictionary:
 	return {
 		"id": id, "era_id": "matter", "category": "upgrade",
 		"costs": [{"resource": "energy", "amount": 10}],
 		"prerequisites": prereqs,
 		"effects": [{"type": "multiply_click", "resource": "energy", "factor": 2}],
-		"unlocks": [], "display_order": 0, "name_key": "n.n", "desc_key": "n.d",
+		"unlocks": unlocks, "display_order": 0, "name_key": "n.n", "desc_key": "n.d",
 	}
 
 
@@ -88,6 +88,36 @@ func test_prerequisite_cycle() -> void:
 	check(_has_error(ContentValidator.validate(c), "cycle"))
 
 
+func test_unlocks_must_mirror_prerequisites() -> void:
+	var c := _valid()
+	(c["research_nodes"][0] as Dictionary)["unlocks"] = []
+	check(_has_error(ContentValidator.validate(c), "does not list it in unlocks"))
+
+
+func test_stage1_fields_and_effects() -> void:
+	var c := _valid()
+	var node: Dictionary = c["research_nodes"][0]
+	node["max_level"] = 0
+	node["cost_growth"] = 0.5
+	node["position"] = [1]
+	node["effects"] = [{"type": "world_flag", "flag": "volcano_party"}, {"type": "milestone", "id": "Bad Id"}]
+	var errors := ContentValidator.validate(c)
+	for fragment: String in ["max_level", "cost_growth", "position", "unknown world flag", "lower_snake_case"]:
+		check(_has_error(errors, fragment), "expected error about " + fragment)
+
+
+func test_tutorial_conditions_validated() -> void:
+	var c := _valid()
+	c["tutorial_steps"] = [
+		{"id": "ok", "text_key": "t", "show_when": {"type": "always"}, "complete_when": {"type": "research_level", "node": "a", "level": 1}},
+		{"id": "bad", "text_key": "t", "show_when": {"type": "telepathy"}, "complete_when": {"type": "research_level", "node": "ghost", "level": 1}},
+	]
+	var errors := ContentValidator.validate(c)
+	check(_has_error(errors, "unknown condition 'telepathy'"))
+	check(_has_error(errors, "unknown node 'ghost'"))
+	check(not _has_error(errors, "tutorial step 'ok'"))
+
+
 func test_localization_check() -> void:
 	var errors := ContentValidator.validate_localization(_valid(), {"e.n": "x"}, "en")
 	check(_has_error(errors, "'e.d'"))
@@ -95,9 +125,55 @@ func test_localization_check() -> void:
 
 
 func test_shipped_content_is_valid_and_localized() -> void:
-	var content := ContentDB.load_all()
+	var content := ContentLoader.load_all()
 	var errors := ContentValidator.validate(content)
 	check(errors.is_empty(), "; ".join(errors))
 	for code in SettingsManager.SUPPORTED_LOCALES:
 		var loc_errors := ContentValidator.validate_localization(content, LocalizationManager.load_table(code), code)
 		check(loc_errors.is_empty(), "; ".join(loc_errors))
+
+
+func test_stage2_content_rules() -> void:
+	var c := _valid()
+	(c["resources"] as Array).append({"id": "gold", "era_id": "matter", "name_key": "r.n", "desc_key": "r.d",
+		"display_order": 1})
+	var a: Dictionary = c["research_nodes"][0]
+	a["effects"] = [
+		{"type": "discover", "entry": "ghost_entry"},
+		{"type": "unlock_biome", "biome": "ghost_biome"},
+		{"type": "convert", "from": "energy", "to": "gold", "share": 0.5},
+		{"type": "starting_resource", "resource": "energy", "amount": 1},
+	]
+	c["encyclopedia"] = [{"id": "orphan", "category": "dragons", "era_id": "matter", "name_key": "x", "desc_key": "x"}]
+	c["prestige"] = [{"id": "evo", "currency": "gold", "unlock_milestone": "never", "reset_eras": [],
+		"gain": {"resource": "energy", "divisor": 0, "exponent": 2}, "name_key": "x", "desc_key": "x"}]
+	c["meta_nodes"] = [{"id": "m", "prestige": "evo", "costs": [{"resource": "gold", "amount": 1}],
+		"prerequisites": [], "unlocks": [], "display_order": 0, "name_key": "x", "desc_key": "x",
+		"effects": [{"type": "world_flag", "flag": "oceans"}]}]
+	var errors := ContentValidator.validate(c)
+	for fragment: String in [
+		"unknown encyclopedia entry 'ghost_entry'", "unknown biome 'ghost_biome'", "effect 'convert' missing 'ratio'",
+		"'starting_resource' is only allowed on meta nodes", "unknown category 'dragons'",
+		"'orphan': no research node discovers it", "must be a persistent resource", "milestone 'never'",
+		"gain.divisor must be positive", "gain.exponent must be in (0, 1]", "reset_eras must be a non-empty array",
+		"'world_flag' is only allowed on research nodes",
+	]:
+		check(_has_error(errors, fragment), "expected error containing '%s' in: %s" % [fragment, "; ".join(errors)])
+
+
+func test_exclusive_groups_and_any_prerequisites() -> void:
+	var c := _valid()
+	var nodes: Array = c["research_nodes"]
+	nodes[0]["unlocks"] = ["b", "x", "y"]
+	nodes.append_array([_node("x", ["a"], ["both"]), _node("y", ["a"], ["both", "any"])])
+	nodes[2]["exclusive_group"] = "path"
+	nodes[3]["exclusive_group"] = "path"
+	nodes.append(_node("both", ["x", "y"]))
+	var any := _node("any", [])
+	any["prerequisites_any"] = ["y"]
+	nodes.append(any)
+	var errors := ContentValidator.validate(c)
+	check(_has_error(errors, "requires two paths of exclusive group 'path'"), "; ".join(errors))
+	check(not _has_error(errors, "'any'"), "prerequisites_any counts for unlocks: " + "; ".join(errors))
+	any["prerequisites_any"] = ["y", "x"]
+	check(_has_error(ContentValidator.validate(c), "does not list it in unlocks"), "x must list 'any' too")
