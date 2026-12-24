@@ -1,0 +1,348 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "atmospheric_lightning",
+			"era_id": "abiogenesis",
+			"category": "technology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "minerals",
+					"amount": 500
+				},
+				{
+					"resource": "water",
+					"amount": 100
+				}
+			],
+			"prerequisites": [
+				"primordial_oceans"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "organic_compounds"
+				},
+				{
+					"type": "add_production",
+					"resource": "organic_compounds",
+					"amount": 1
+				},
+				{
+					"type": "world_flag",
+					"flag": "lightning"
+				}
+			],
+			"unlocks": [
+				"hydrothermal_vents",
+				"amino_acids"
+			],
+			"display_order": 0,
+			"name_key": "node.atmospheric_lightning.name",
+			"desc_key": "node.atmospheric_lightning.desc"
+		},
+		{
+			"id": "hydrothermal_vents",
+			"era_id": "abiogenesis",
+			"category": "upgrade",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "minerals",
+					"amount": 150
+				},
+				{
+					"resource": "organic_compounds",
+					"amount": 20
+				}
+			],
+			"prerequisites": [
+				"atmospheric_lightning"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "organic_compounds",
+					"amount": 1.2
+				}
+			],
+			"unlocks": [],
+			"display_order": 1,
+			"name_key": "node.hydrothermal_vents.name",
+			"desc_key": "node.hydrothermal_vents.desc",
+			"max_level": 15,
+			"cost_growth": 1.4
+		},
+		{
+			"id": "amino_acids",
+			"era_id": "abiogenesis",
+			"category": "material",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "water",
+					"amount": 200
+				},
+				{
+					"resource": "organic_compounds",
+					"amount": 60
+				}
+			],
+			"prerequisites": [
+				"atmospheric_lightning"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "organic_compounds",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"clay_catalysis",
+				"nucleotides"
+			],
+			"display_order": 2,
+			"name_key": "node.amino_acids.name",
+			"desc_key": "node.amino_acids.desc"
+		},
+		{
+			"id": "clay_catalysis",
+			"era_id": "abiogenesis",
+			"category": "synergy",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "minerals",
+					"amount": 1500
+				},
+				{
+					"resource": "organic_compounds",
+					"amount": 150
+				}
+			],
+			"prerequisites": [
+				"amino_acids"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "organic_compounds",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "minerals",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "water",
+					"factor": 2
+				}
+			],
+			"unlocks": [],
+			"display_order": 3,
+			"name_key": "node.clay_catalysis.name",
+			"desc_key": "node.clay_catalysis.desc"
+		},
+		{
+			"id": "nucleotides",
+			"era_id": "abiogenesis",
+			"category": "material",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "water",
+					"amount": 300
+				},
+				{
+					"resource": "organic_compounds",
+					"amount": 150
+				}
+			],
+			"prerequisites": [
+				"amino_acids"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "organic_compounds",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"lipid_membranes",
+				"self_replication"
+			],
+			"display_order": 4,
+			"name_key": "node.nucleotides.name",
+			"desc_key": "node.nucleotides.desc"
+		},
+		{
+			"id": "lipid_membranes",
+			"era_id": "abiogenesis",
+			"category": "material",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "water",
+					"amount": 500
+				},
+				{
+					"resource": "organic_compounds",
+					"amount": 300
+				}
+			],
+			"prerequisites": [
+				"nucleotides"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "organic_compounds",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"protocells"
+			],
+			"display_order": 5,
+			"name_key": "node.lipid_membranes.name",
+			"desc_key": "node.lipid_membranes.desc"
+		},
+		{
+			"id": "self_replication",
+			"era_id": "abiogenesis",
+			"category": "material",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "organic_compounds",
+					"amount": 400
+				}
+			],
+			"prerequisites": [
+				"nucleotides"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "organic_compounds",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"protocells"
+			],
+			"display_order": 6,
+			"name_key": "node.self_replication.name",
+			"desc_key": "node.self_replication.desc"
+		},
+		{
+			"id": "protocells",
+			"era_id": "abiogenesis",
+			"category": "key",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "water",
+					"amount": 800
+				},
+				{
+					"resource": "organic_compounds",
+					"amount": 800
+				}
+			],
+			"prerequisites": [
+				"lipid_membranes",
+				"self_replication"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "biomass"
+				},
+				{
+					"type": "add_production",
+					"resource": "biomass",
+					"amount": 0.2
+				},
+				{
+					"type": "world_flag",
+					"flag": "life_signs"
+				},
+				{
+					"type": "milestone",
+					"id": "first_life"
+				}
+			],
+			"unlocks": [
+				"early_metabolism"
+			],
+			"display_order": 7,
+			"name_key": "node.protocells.name",
+			"desc_key": "node.protocells.desc"
+		},
+		{
+			"id": "early_metabolism",
+			"era_id": "abiogenesis",
+			"category": "upgrade",
+			"position": [
+				5,
+				1
+			],
+			"costs": [
+				{
+					"resource": "organic_compounds",
+					"amount": 500
+				},
+				{
+					"resource": "biomass",
+					"amount": 10
+				}
+			],
+			"prerequisites": [
+				"protocells"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "biomass",
+					"amount": 0.3
+				}
+			],
+			"unlocks": [],
+			"display_order": 8,
+			"name_key": "node.early_metabolism.name",
+			"desc_key": "node.early_metabolism.desc",
+			"max_level": 20,
+			"cost_growth": 1.35
+		}
+	]
+}

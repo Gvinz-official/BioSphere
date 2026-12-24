@@ -9,6 +9,7 @@
 			"display_order": 0,
 			"starting_amount": 0,
 			"base_click": 1,
+			"clickable": true,
 			"unlocked_at_start": true
 		},
 		{
@@ -17,8 +18,55 @@
 			"name_key": "resource.atoms.name",
 			"desc_key": "resource.atoms.desc",
 			"display_order": 1,
-			"starting_amount": 1,
-			"unlocked_at_start": false
+			"starting_amount": 0
+		},
+		{
+			"id": "molecules",
+			"era_id": "matter",
+			"name_key": "resource.molecules.name",
+			"desc_key": "resource.molecules.desc",
+			"display_order": 2,
+			"starting_amount": 0
+		},
+		{
+			"id": "planetary_mass",
+			"era_id": "planetogenesis",
+			"name_key": "resource.planetary_mass.name",
+			"desc_key": "resource.planetary_mass.desc",
+			"display_order": 3,
+			"starting_amount": 0
+		},
+		{
+			"id": "minerals",
+			"era_id": "planetogenesis",
+			"name_key": "resource.minerals.name",
+			"desc_key": "resource.minerals.desc",
+			"display_order": 4,
+			"starting_amount": 0
+		},
+		{
+			"id": "water",
+			"era_id": "planetogenesis",
+			"name_key": "resource.water.name",
+			"desc_key": "resource.water.desc",
+			"display_order": 5,
+			"starting_amount": 0
+		},
+		{
+			"id": "organic_compounds",
+			"era_id": "abiogenesis",
+			"name_key": "resource.organic_compounds.name",
+			"desc_key": "resource.organic_compounds.desc",
+			"display_order": 6,
+			"starting_amount": 0
+		},
+		{
+			"id": "biomass",
+			"era_id": "abiogenesis",
+			"name_key": "resource.biomass.name",
+			"desc_key": "resource.biomass.desc",
+			"display_order": 7,
+			"starting_amount": 0
 		}
 	]
 }

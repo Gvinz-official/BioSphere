@@ -1,9 +1,9 @@
 extends Node
 ## Save slots, autosave and offline-time bookkeeping (GDD §9.3, §17).
 ##
-## Payload layout (schema v1):
+## Payload layout:
 ##   meta: game_version, saved_at_unix, era_id, play_time_sec (for slot lists)
-##   game: GameState.to_dict()
+##   game: GameModel.to_dict() (schema v2)
 ##   time: TimeRecord.to_dict()
 
 signal saved(slot: int)
@@ -61,8 +61,8 @@ func save_slot(slot: int) -> Error:
 		"meta": {
 			"game_version": str(ProjectSettings.get_setting("application/config/version", "0.0.0")),
 			"saved_at_unix": now,
-			"era_id": GameState.current_era_id,
-			"play_time_sec": int(GameState.total_play_time_sec),
+			"era_id": GameState.current_era_id(),
+			"play_time_sec": int(GameState.model.play_time_sec),
 		},
 		"game": GameState.to_dict(),
 		"time": GameState.time_record.to_dict(),
@@ -89,9 +89,11 @@ func load_slot(slot: int) -> SaveStorage.LoadResult:
 	var record := TimeRecord.from_dict(time_v if typeof(time_v) == TYPE_DICTIONARY else {})
 	GameState.load_from_dict(slot, game if typeof(game) == TYPE_DICTIONARY else {}, record)
 
-	var offline := TimeManager.evaluate_offline(record, GameState.offline_cap_sec())
+	# The research-dependent cap is applied inside apply_offline; the validator
+	# uses the same cap so the reported credited time matches the payout.
+	var offline := TimeManager.evaluate_offline(record, GameState.model.modifiers.offline_cap_sec)
 	GameState.last_offline_result = offline
-	# Offline production is applied here in Stage 1 (OfflineProgressSystem).
+	GameState.last_offline_gains = GameState.model.apply_offline(offline.credited_sec)
 	GameState.time_record = TimeValidator.commit(record, TimeManager.now_unix(), offline)
 
 	# Persist the claim; this also rewrites a damaged main file from the backup.

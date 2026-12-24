@@ -1,30 +1,416 @@
 {
 	"schema_version": 1,
-	"_note": "Stage 0 placeholder nodes that exercise the data pipeline. Real Matter-era content is designed in Stage 1.",
 	"research_nodes": [
 		{
 			"id": "particle_resonance",
 			"era_id": "matter",
 			"category": "upgrade",
-			"costs": [{ "resource": "interaction_energy", "amount": 10 }],
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 10
+				}
+			],
 			"prerequisites": [],
-			"effects": [{ "type": "multiply_click", "resource": "interaction_energy", "factor": 2 }],
-			"unlocks": ["atomic_binding"],
+			"effects": [
+				{
+					"type": "multiply_click",
+					"resource": "interaction_energy",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"quantum_foam"
+			],
 			"display_order": 0,
 			"name_key": "node.particle_resonance.name",
 			"desc_key": "node.particle_resonance.desc"
 		},
 		{
+			"id": "quantum_foam",
+			"era_id": "matter",
+			"category": "technology",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 30
+				}
+			],
+			"prerequisites": [
+				"particle_resonance"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "interaction_energy",
+					"amount": 1.5
+				}
+			],
+			"unlocks": [
+				"vacuum_fluctuations",
+				"atomic_binding",
+				"entropy_reservoir"
+			],
+			"display_order": 1,
+			"name_key": "node.quantum_foam.name",
+			"desc_key": "node.quantum_foam.desc"
+		},
+		{
+			"id": "vacuum_fluctuations",
+			"era_id": "matter",
+			"category": "upgrade",
+			"position": [
+				2,
+				0
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 60
+				}
+			],
+			"prerequisites": [
+				"quantum_foam"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "interaction_energy",
+					"amount": 2
+				}
+			],
+			"unlocks": [],
+			"display_order": 2,
+			"name_key": "node.vacuum_fluctuations.name",
+			"desc_key": "node.vacuum_fluctuations.desc",
+			"max_level": 20,
+			"cost_growth": 1.32
+		},
+		{
 			"id": "atomic_binding",
 			"era_id": "matter",
-			"category": "key",
-			"costs": [{ "resource": "interaction_energy", "amount": 50 }],
-			"prerequisites": ["particle_resonance"],
-			"effects": [{ "type": "unlock_resource", "resource": "atoms" }],
-			"unlocks": [],
-			"display_order": 1,
+			"category": "material",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 120
+				}
+			],
+			"prerequisites": [
+				"quantum_foam"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "atoms"
+				},
+				{
+					"type": "add_production",
+					"resource": "atoms",
+					"amount": 0.5
+				},
+				{
+					"type": "world_flag",
+					"flag": "atoms"
+				}
+			],
+			"unlocks": [
+				"electron_shells",
+				"nucleosynthesis"
+			],
+			"display_order": 3,
 			"name_key": "node.atomic_binding.name",
 			"desc_key": "node.atomic_binding.desc"
+		},
+		{
+			"id": "entropy_reservoir",
+			"era_id": "matter",
+			"category": "upgrade",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 200
+				}
+			],
+			"prerequisites": [
+				"quantum_foam"
+			],
+			"effects": [
+				{
+					"type": "offline_cap_bonus",
+					"seconds": 3600
+				},
+				{
+					"type": "offline_efficiency_bonus",
+					"amount": 0.1
+				}
+			],
+			"unlocks": [
+				"stellar_winds"
+			],
+			"display_order": 4,
+			"name_key": "node.entropy_reservoir.name",
+			"desc_key": "node.entropy_reservoir.desc"
+		},
+		{
+			"id": "electron_shells",
+			"era_id": "matter",
+			"category": "upgrade",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 250
+				},
+				{
+					"resource": "atoms",
+					"amount": 15
+				}
+			],
+			"prerequisites": [
+				"atomic_binding"
+			],
+			"effects": [
+				{
+					"type": "multiply_click",
+					"resource": "interaction_energy",
+					"factor": 3
+				},
+				{
+					"type": "click_production_share",
+					"resource": "interaction_energy",
+					"share": 0.1
+				}
+			],
+			"unlocks": [],
+			"display_order": 5,
+			"name_key": "node.electron_shells.name",
+			"desc_key": "node.electron_shells.desc"
+		},
+		{
+			"id": "nucleosynthesis",
+			"era_id": "matter",
+			"category": "upgrade",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 200
+				},
+				{
+					"resource": "atoms",
+					"amount": 10
+				}
+			],
+			"prerequisites": [
+				"atomic_binding"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "atoms",
+					"amount": 0.6
+				}
+			],
+			"unlocks": [
+				"chemical_bonds"
+			],
+			"display_order": 6,
+			"name_key": "node.nucleosynthesis.name",
+			"desc_key": "node.nucleosynthesis.desc",
+			"max_level": 15,
+			"cost_growth": 1.38
+		},
+		{
+			"id": "chemical_bonds",
+			"era_id": "matter",
+			"category": "material",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 400
+				},
+				{
+					"resource": "atoms",
+					"amount": 40
+				}
+			],
+			"prerequisites": [
+				"nucleosynthesis"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "molecules"
+				},
+				{
+					"type": "add_production",
+					"resource": "molecules",
+					"amount": 0.8
+				},
+				{
+					"type": "world_flag",
+					"flag": "molecules"
+				}
+			],
+			"unlocks": [
+				"molecular_clouds",
+				"stellar_winds"
+			],
+			"display_order": 7,
+			"name_key": "node.chemical_bonds.name",
+			"desc_key": "node.chemical_bonds.desc"
+		},
+		{
+			"id": "molecular_clouds",
+			"era_id": "matter",
+			"category": "upgrade",
+			"position": [
+				5,
+				0
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 300
+				},
+				{
+					"resource": "atoms",
+					"amount": 30
+				}
+			],
+			"prerequisites": [
+				"chemical_bonds"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "molecules",
+					"amount": 0.8
+				}
+			],
+			"unlocks": [
+				"cosmic_dust"
+			],
+			"display_order": 8,
+			"name_key": "node.molecular_clouds.name",
+			"desc_key": "node.molecular_clouds.desc",
+			"max_level": 15,
+			"cost_growth": 1.4
+		},
+		{
+			"id": "stellar_winds",
+			"era_id": "matter",
+			"category": "synergy",
+			"position": [
+				5,
+				2
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 800
+				},
+				{
+					"resource": "atoms",
+					"amount": 60
+				},
+				{
+					"resource": "molecules",
+					"amount": 10
+				}
+			],
+			"prerequisites": [
+				"chemical_bonds",
+				"entropy_reservoir"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "interaction_energy",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "atoms",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"cosmic_dust"
+			],
+			"display_order": 9,
+			"name_key": "node.stellar_winds.name",
+			"desc_key": "node.stellar_winds.desc"
+		},
+		{
+			"id": "cosmic_dust",
+			"era_id": "matter",
+			"category": "key",
+			"position": [
+				6,
+				1
+			],
+			"costs": [
+				{
+					"resource": "interaction_energy",
+					"amount": 1500
+				},
+				{
+					"resource": "atoms",
+					"amount": 120
+				},
+				{
+					"resource": "molecules",
+					"amount": 30
+				}
+			],
+			"prerequisites": [
+				"molecular_clouds",
+				"stellar_winds"
+			],
+			"effects": [
+				{
+					"type": "unlock_era",
+					"era": "planetogenesis"
+				},
+				{
+					"type": "world_flag",
+					"flag": "dust_cloud"
+				}
+			],
+			"unlocks": [
+				"gravitational_attraction"
+			],
+			"display_order": 10,
+			"name_key": "node.cosmic_dust.name",
+			"desc_key": "node.cosmic_dust.desc"
 		}
 	]
 }

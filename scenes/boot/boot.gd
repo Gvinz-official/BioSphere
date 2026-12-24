@@ -3,6 +3,7 @@ extends Node
 
 
 func _ready() -> void:
+	InputActions.ensure()
 	await get_tree().process_frame
 	if not ContentDB.is_valid():
 		var label := Label.new()

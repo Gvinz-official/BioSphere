@@ -20,6 +20,26 @@ const EFFECT_SCHEMAS: Dictionary = {
 	"unlock_era": {"era": "era"},
 	"offline_cap_bonus": {"seconds": "number"},
 	"offline_efficiency_bonus": {"amount": "number"},
+	"click_production_share": {"resource": "resource", "share": "number"},
+	"world_flag": {"flag": "world_flag"},
+	"milestone": {"id": "id"},
+}
+
+## World states the planet view knows how to show (GDD §7.3).
+const WORLD_FLAGS: PackedStringArray = [
+	"atoms", "molecules", "dust_cloud", "accretion", "planet_formed", "crust",
+	"atmosphere", "oceans", "lightning", "life_signs",
+]
+
+## Tutorial condition type -> required parameters and their kinds.
+const CONDITION_SCHEMAS: Dictionary = {
+	"always": {},
+	"resource_at_least": {"resource": "resource", "amount": "number"},
+	"research_level": {"node": "node", "level": "number"},
+	"can_afford": {"node": "node"},
+	"world_flag": {"flag": "world_flag"},
+	"view_opened": {"view": "id"},
+	"world_rotated": {},
 }
 
 const ERA_FIELDS: PackedStringArray = ["id", "order", "name_key", "desc_key"]
@@ -54,6 +74,34 @@ static func validate(content: Dictionary) -> PackedStringArray:
 		_validate_node(node_v, era_ids, resource_ids, node_ids, errors)
 
 	_check_cycles(nodes, errors)
+	_check_unlocks_match_prerequisites(nodes, errors)
+
+	var clickable := 0
+	for res: Variant in resources:
+		if typeof(res) == TYPE_DICTIONARY and bool((res as Dictionary).get("clickable", false)):
+			clickable += 1
+	if not resources.is_empty() and clickable != 1:
+		errors.append("exactly one resource must be clickable (found %d)" % clickable)
+
+	var step_ids := {}
+	for step_v: Variant in content.get("tutorial_steps", []):
+		if typeof(step_v) != TYPE_DICTIONARY:
+			errors.append("tutorial step is not an object")
+			continue
+		var step: Dictionary = step_v
+		var sid := str(step.get("id", ""))
+		if sid.is_empty() or not _is_valid_id(sid):
+			errors.append("tutorial step '%s': invalid id" % sid)
+		if step_ids.has(sid):
+			errors.append("duplicate tutorial step '%s'" % sid)
+		step_ids[sid] = true
+		if not step.has("text_key"):
+			errors.append("tutorial step '%s': missing text_key" % sid)
+		for field: String in ["show_when", "complete_when"]:
+			if not step.has(field):
+				errors.append("tutorial step '%s': missing %s" % [sid, field])
+				continue
+			_validate_condition(step[field], "tutorial step '%s' %s" % [sid, field], resource_ids, node_ids, errors)
 	return errors
 
 
@@ -69,6 +117,11 @@ static func validate_localization(content: Dictionary, table: Dictionary, locale
 				var key := str(item.get(key_field, ""))
 				if not key.is_empty() and not table.has(key):
 					errors.append("[%s] missing localization key '%s' (%s '%s')" % [locale, key, group, item.get("id")])
+	for step_v: Variant in content.get("tutorial_steps", []):
+		if typeof(step_v) == TYPE_DICTIONARY:
+			var key := str((step_v as Dictionary).get("text_key", ""))
+			if not key.is_empty() and not table.has(key):
+				errors.append("[%s] missing localization key '%s' (tutorial)" % [locale, key])
 	return errors
 
 
@@ -102,6 +155,14 @@ static func _validate_node(node: Dictionary, era_ids: Dictionary, resource_ids: 
 		errors.append("node '%s': unknown category '%s'" % [id, node["category"]])
 	if node.has("display_order") and not _is_number(node["display_order"]):
 		errors.append("node '%s': display_order must be a number" % id)
+	if node.has("max_level") and (not _is_number(node["max_level"]) or int(node["max_level"]) < 1):
+		errors.append("node '%s': max_level must be >= 1" % id)
+	if node.has("cost_growth") and (not _is_number(node["cost_growth"]) or float(node["cost_growth"]) < 1.0):
+		errors.append("node '%s': cost_growth must be >= 1" % id)
+	if node.has("position"):
+		var pos: Variant = node["position"]
+		if typeof(pos) != TYPE_ARRAY or (pos as Array).size() != 2 or not _is_number(pos[0]) or not _is_number(pos[1]):
+			errors.append("node '%s': position must be [column, row]" % id)
 
 	for cost_v: Variant in _as_array(node, "costs", id, errors):
 		if typeof(cost_v) != TYPE_DICTIONARY:
@@ -147,6 +208,67 @@ static func _validate_node(node: Dictionary, era_ids: Dictionary, resource_ids: 
 				"era":
 					if not era_ids.has(value):
 						errors.append("node '%s': effect '%s' unknown era '%s'" % [id, type, value])
+				"world_flag":
+					if not WORLD_FLAGS.has(str(value)):
+						errors.append("node '%s': unknown world flag '%s'" % [id, value])
+				"id":
+					if not _is_valid_id(str(value)):
+						errors.append("node '%s': effect '%s'.%s must be lower_snake_case" % [id, type, param])
+
+
+static func _validate_condition(cond_v: Variant, where: String, resource_ids: Dictionary,
+		node_ids: Dictionary, errors: PackedStringArray) -> void:
+	if typeof(cond_v) != TYPE_DICTIONARY:
+		errors.append("%s: condition must be an object" % where)
+		return
+	var cond: Dictionary = cond_v
+	var type := str(cond.get("type", ""))
+	if not CONDITION_SCHEMAS.has(type):
+		errors.append("%s: unknown condition '%s'" % [where, type])
+		return
+	var schema: Dictionary = CONDITION_SCHEMAS[type]
+	for param: String in schema:
+		if not cond.has(param):
+			errors.append("%s: missing '%s'" % [where, param])
+			continue
+		var value: Variant = cond[param]
+		match str(schema[param]):
+			"resource":
+				if not resource_ids.has(value):
+					errors.append("%s: unknown resource '%s'" % [where, value])
+			"node":
+				if not node_ids.has(value):
+					errors.append("%s: unknown node '%s'" % [where, value])
+			"number":
+				if not _is_number(value):
+					errors.append("%s: '%s' must be a number" % [where, param])
+			"world_flag":
+				if not WORLD_FLAGS.has(str(value)):
+					errors.append("%s: unknown world flag '%s'" % [where, value])
+
+
+## "unlocks" duplicates the reverse of "prerequisites" for readability of the
+## data files (GDD §16.4); both directions must agree.
+static func _check_unlocks_match_prerequisites(nodes: Array, errors: PackedStringArray) -> void:
+	var prereqs := {}
+	var unlocks := {}
+	for node_v: Variant in nodes:
+		if typeof(node_v) != TYPE_DICTIONARY:
+			continue
+		var node: Dictionary = node_v
+		var id := str(node.get("id", ""))
+		var p: Variant = node.get("prerequisites", [])
+		var u: Variant = node.get("unlocks", [])
+		prereqs[id] = p if typeof(p) == TYPE_ARRAY else []
+		unlocks[id] = u if typeof(u) == TYPE_ARRAY else []
+	for id: String in prereqs:
+		for p: Variant in prereqs[id]:
+			if unlocks.has(p) and not (unlocks[p] as Array).has(id):
+				errors.append("node '%s' requires '%s' but '%s' does not list it in unlocks" % [id, p, p])
+	for id: String in unlocks:
+		for u: Variant in unlocks[id]:
+			if prereqs.has(u) and not (prereqs[u] as Array).has(id):
+				errors.append("node '%s' unlocks '%s' but '%s' does not require it" % [id, u, u])
 
 
 static func _check_cycles(nodes: Array, errors: PackedStringArray) -> void:

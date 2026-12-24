@@ -11,8 +11,11 @@ Design source of truth: `docs/GDD.md` (Russian). Items marked УТВЕРЖДЕН
 
 ## Architecture rules
 - Pure logic lives in `scripts/` as `RefCounted` classes and is unit-tested. Autoloads are thin wrappers that hold state and signals.
+- All game rules live in `GameModel` (`scripts/economy/`). Derived state (rates, unlocked resources/eras, world flags) is rebuilt from research levels by `Modifiers`; never store it in saves. `GameState.model` is one persistent instance, reset in place.
+- UI must not connect lambdas to long-lived objects (autoloads, `GameState.model`): connect methods, which Godot disconnects automatically when the node is freed.
+- Pacing: after changing numbers in `data/`, run `tools/simulate.gd` and keep `tests/unit/balance_test.gd` green (GDD §4.3: first signs of life in ~15 min).
 - UI (`scenes/`) only displays state and calls systems; no business logic.
-- Content is data (`data/**/*.json`) referenced by stable lower_snake_case IDs. Effects are typed records validated by `ContentValidator.EFFECT_SCHEMAS`, never code. New content must pass validation and have keys in **every** localization table.
+- Content is data (`data/**/*.json`) referenced by stable lower_snake_case IDs. Effects are typed records validated by `ContentValidator.EFFECT_SCHEMAS`, never code. New content must pass validation and have keys in **every** localization table. A node's `unlocks` must mirror the other nodes' `prerequisites`; world flags must be in `ContentValidator.WORLD_FLAGS` and handled by `WorldView`.
 - All visible text goes through localization keys (`data/localization/{en,ru}.json`, identical key sets — a test enforces this). Use a key as a Control's `text` or `tr(key).format({...})`.
 - Economy values are `BigNumber` (immutable). Formatting is only in `NumberFormatter`/`LocalizationManager.format_number`.
 - Saves: change the schema only together with `SaveMigrations.CURRENT_SCHEMA_VERSION` + a migration step + a test. Save files store IDs and state, not definitions.
@@ -22,5 +25,6 @@ Design source of truth: `docs/GDD.md` (Russian). Items marked УТВЕРЖДЕН
 ## Commands
 ```bash
 GODOT=/path/to/godot tools/run_tests.sh       # headless tests, exit 1 on failure
+godot --headless --path . --script res://tools/simulate.gd   # pacing report
 godot --headless --path . --export-release "Linux" build/linux/biosphere.x86_64
 ```

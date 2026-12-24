@@ -4,21 +4,21 @@ extends TestCase
 func _valid() -> Dictionary:
 	return {
 		"eras": [{"id": "matter", "order": 0, "name_key": "e.n", "desc_key": "e.d"}],
-		"resources": [{"id": "energy", "era_id": "matter", "name_key": "r.n", "desc_key": "r.d", "display_order": 0}],
+		"resources": [{"id": "energy", "era_id": "matter", "name_key": "r.n", "desc_key": "r.d", "display_order": 0, "clickable": true}],
 		"research_nodes": [
-			_node("a", []),
+			_node("a", [], ["b"]),
 			_node("b", ["a"]),
 		],
 	}
 
 
-func _node(id: String, prereqs: Array) -> Dictionary:
+func _node(id: String, prereqs: Array, unlocks: Array = []) -> Dictionary:
 	return {
 		"id": id, "era_id": "matter", "category": "upgrade",
 		"costs": [{"resource": "energy", "amount": 10}],
 		"prerequisites": prereqs,
 		"effects": [{"type": "multiply_click", "resource": "energy", "factor": 2}],
-		"unlocks": [], "display_order": 0, "name_key": "n.n", "desc_key": "n.d",
+		"unlocks": unlocks, "display_order": 0, "name_key": "n.n", "desc_key": "n.d",
 	}
 
 
@@ -88,6 +88,36 @@ func test_prerequisite_cycle() -> void:
 	check(_has_error(ContentValidator.validate(c), "cycle"))
 
 
+func test_unlocks_must_mirror_prerequisites() -> void:
+	var c := _valid()
+	(c["research_nodes"][0] as Dictionary)["unlocks"] = []
+	check(_has_error(ContentValidator.validate(c), "does not list it in unlocks"))
+
+
+func test_stage1_fields_and_effects() -> void:
+	var c := _valid()
+	var node: Dictionary = c["research_nodes"][0]
+	node["max_level"] = 0
+	node["cost_growth"] = 0.5
+	node["position"] = [1]
+	node["effects"] = [{"type": "world_flag", "flag": "volcano_party"}, {"type": "milestone", "id": "Bad Id"}]
+	var errors := ContentValidator.validate(c)
+	for fragment: String in ["max_level", "cost_growth", "position", "unknown world flag", "lower_snake_case"]:
+		check(_has_error(errors, fragment), "expected error about " + fragment)
+
+
+func test_tutorial_conditions_validated() -> void:
+	var c := _valid()
+	c["tutorial_steps"] = [
+		{"id": "ok", "text_key": "t", "show_when": {"type": "always"}, "complete_when": {"type": "research_level", "node": "a", "level": 1}},
+		{"id": "bad", "text_key": "t", "show_when": {"type": "telepathy"}, "complete_when": {"type": "research_level", "node": "ghost", "level": 1}},
+	]
+	var errors := ContentValidator.validate(c)
+	check(_has_error(errors, "unknown condition 'telepathy'"))
+	check(_has_error(errors, "unknown node 'ghost'"))
+	check(not _has_error(errors, "tutorial step 'ok'"))
+
+
 func test_localization_check() -> void:
 	var errors := ContentValidator.validate_localization(_valid(), {"e.n": "x"}, "en")
 	check(_has_error(errors, "'e.d'"))
@@ -95,7 +125,7 @@ func test_localization_check() -> void:
 
 
 func test_shipped_content_is_valid_and_localized() -> void:
-	var content := ContentDB.load_all()
+	var content := ContentLoader.load_all()
 	var errors := ContentValidator.validate(content)
 	check(errors.is_empty(), "; ".join(errors))
 	for code in SettingsManager.SUPPORTED_LOCALES:

@@ -47,7 +47,11 @@ func _ready() -> void:
 		quit.pressed.connect(func() -> void: get_tree().quit())
 		col.add_child(quit)
 
-	LocalizationManager.locale_changed.connect(func(_code: String) -> void: _refresh_slots())
+	LocalizationManager.locale_changed.connect(_on_locale_changed)
+	_refresh_slots()
+
+
+func _on_locale_changed(_code: String) -> void:
 	_refresh_slots()
 
 
@@ -82,7 +86,7 @@ func _build_slot_row(info: SaveManager.SlotInfo) -> Control:
 
 	match info.status:
 		SaveStorage.LoadStatus.OK, SaveStorage.LoadStatus.RESTORED_FROM_BACKUP:
-			var era := ContentDB.get_era(info.era_id)
+			var era := ContentDB.content.era(info.era_id)
 			detail.text = tr(&"menu.slot_info").format({
 				"era": tr(str(era.get("name_key", info.era_id))),
 				"time": LocalizationManager.format_duration(info.play_time_sec),

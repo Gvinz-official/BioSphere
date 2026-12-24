@@ -7,6 +7,20 @@
 			"name_key": "era.matter.name",
 			"desc_key": "era.matter.desc",
 			"palette": "matter"
+		},
+		{
+			"id": "planetogenesis",
+			"order": 1,
+			"name_key": "era.planetogenesis.name",
+			"desc_key": "era.planetogenesis.desc",
+			"palette": "planetogenesis"
+		},
+		{
+			"id": "abiogenesis",
+			"order": 2,
+			"name_key": "era.abiogenesis.name",
+			"desc_key": "era.abiogenesis.desc",
+			"palette": "abiogenesis"
 		}
 	]
 }

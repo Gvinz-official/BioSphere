@@ -40,3 +40,28 @@ func test_game_registry_is_consistent() -> void:
 	check_eq(m.current_version, SaveMigrations.CURRENT_SCHEMA_VERSION)
 	for v in range(1, m.current_version):
 		check(m.migrate({}, v).ok, "migration path from schema %d" % v)
+
+
+func test_v1_to_v2_converts_stage0_saves() -> void:
+	var v1 := {
+		"meta": {"era_id": "matter"},
+		"game": {
+			"current_era_id": "matter",
+			"total_play_time_sec": 125.5,
+			"resources": {"interaction_energy": [4.0, 1]},
+			"unlocked_resources": ["interaction_energy"],
+			"completed_research": ["particle_resonance"],
+		},
+		"time": {"last_save_unix": 5},
+	}
+	var r := SaveMigrations.create_migrator().migrate(v1, 1)
+	check(r.ok, r.error)
+	var game: Dictionary = r.payload["game"]
+	check_eq(game["research_levels"], {"particle_resonance": 1})
+	check_approx(float(game["play_time_sec"]), 125.5)
+	check(not game.has("completed_research"))
+	check_eq(r.payload["time"], {"last_save_unix": 5}, "other sections untouched")
+	var model := GameModel.new(ContentDB.content)
+	model.load_dict(game)
+	check_eq(model.level("particle_resonance"), 1)
+	check_big(model.amount("interaction_energy"), BigNumber.from_float(40.0))

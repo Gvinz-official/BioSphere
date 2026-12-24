@@ -19,7 +19,7 @@ func _ready() -> void:
 			if not file_name.ends_with("_test.gd"):
 				continue
 			var script: GDScript = load(dir_path.path_join(file_name))
-			if script == null:
+			if script == null or not script.can_instantiate():
 				print("FAIL  %s: could not load" % file_name)
 				failed += 1
 				continue
