@@ -1,0 +1,143 @@
+extends Node
+## Save slots, autosave and offline-time bookkeeping (GDD §9.3, §17).
+##
+## Payload layout (schema v1):
+##   meta: game_version, saved_at_unix, era_id, play_time_sec (for slot lists)
+##   game: GameState.to_dict()
+##   time: TimeRecord.to_dict()
+
+signal saved(slot: int)
+signal save_failed(slot: int, error: Error)
+signal loaded(slot: int, result: SaveStorage.LoadResult)
+
+const SAVE_DIR: String = "user://saves"
+const SLOT_COUNT: int = 3
+
+
+class SlotInfo:
+	var slot: int = 0
+	var status: SaveStorage.LoadStatus = SaveStorage.LoadStatus.NOT_FOUND
+	var era_id: String = ""
+	var play_time_sec: int = 0
+	var saved_at_unix: int = 0
+
+	func has_save() -> bool:
+		return status == SaveStorage.LoadStatus.OK or status == SaveStorage.LoadStatus.RESTORED_FROM_BACKUP
+
+
+## Replaceable in tests to keep real player saves untouched.
+var storage: SaveStorage = SaveStorage.new(SAVE_DIR, SaveMigrations.create_migrator())
+
+var _autosave_timer: Timer
+
+
+func _ready() -> void:
+	_autosave_timer = Timer.new()
+	_autosave_timer.one_shot = false
+	_autosave_timer.wait_time = SettingsManager.autosave_interval_sec
+	_autosave_timer.timeout.connect(_on_autosave)
+	add_child(_autosave_timer)
+	_autosave_timer.start()
+	SettingsManager.setting_changed.connect(_on_setting_changed)
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST:
+			if GameState.is_active():
+				save_current()
+
+
+func save_current() -> Error:
+	if not GameState.is_active():
+		return ERR_UNCONFIGURED
+	return save_slot(GameState.active_slot)
+
+
+func save_slot(slot: int) -> Error:
+	var now := TimeManager.now_unix()
+	GameState.time_record = TimeValidator.commit(GameState.time_record, now)
+	var payload := {
+		"meta": {
+			"game_version": str(ProjectSettings.get_setting("application/config/version", "0.0.0")),
+			"saved_at_unix": now,
+			"era_id": GameState.current_era_id,
+			"play_time_sec": int(GameState.total_play_time_sec),
+		},
+		"game": GameState.to_dict(),
+		"time": GameState.time_record.to_dict(),
+	}
+	var err := storage.write_slot(slot, payload)
+	if err == OK:
+		saved.emit(slot)
+	else:
+		push_error("Save: slot %d failed (%s)" % [slot, error_string(err)])
+		save_failed.emit(slot, err)
+	return err
+
+
+## Loads a slot into GameState, evaluates offline time and immediately
+## persists the claimed interval so it can never be credited twice.
+func load_slot(slot: int) -> SaveStorage.LoadResult:
+	var result := storage.read_slot(slot)
+	if not result.is_success():
+		loaded.emit(slot, result)
+		return result
+
+	var game: Variant = result.payload.get("game", {})
+	var time_v: Variant = result.payload.get("time", {})
+	var record := TimeRecord.from_dict(time_v if typeof(time_v) == TYPE_DICTIONARY else {})
+	GameState.load_from_dict(slot, game if typeof(game) == TYPE_DICTIONARY else {}, record)
+
+	var offline := TimeManager.evaluate_offline(record, GameState.offline_cap_sec())
+	GameState.last_offline_result = offline
+	# Offline production is applied here in Stage 1 (OfflineProgressSystem).
+	GameState.time_record = TimeValidator.commit(record, TimeManager.now_unix(), offline)
+
+	# Persist the claim; this also rewrites a damaged main file from the backup.
+	save_slot(slot)
+	loaded.emit(slot, result)
+	return result
+
+
+func start_new_game(slot: int) -> Error:
+	storage.delete_slot(slot)
+	GameState.new_game(slot)
+	return save_slot(slot)
+
+
+func delete_slot(slot: int) -> void:
+	if GameState.active_slot == slot:
+		GameState.close_game()
+	storage.delete_slot(slot)
+
+
+func slot_info(slot: int) -> SlotInfo:
+	var info := SlotInfo.new()
+	info.slot = slot
+	var result := storage.read_slot(slot)
+	info.status = result.status
+	if result.is_success():
+		var meta_v: Variant = result.payload.get("meta", {})
+		var meta: Dictionary = meta_v if typeof(meta_v) == TYPE_DICTIONARY else {}
+		info.era_id = str(meta.get("era_id", ""))
+		info.play_time_sec = int(meta.get("play_time_sec", 0))
+		info.saved_at_unix = int(meta.get("saved_at_unix", 0))
+	return info
+
+
+func list_slots() -> Array[SlotInfo]:
+	var out: Array[SlotInfo] = []
+	for i in SLOT_COUNT:
+		out.append(slot_info(i))
+	return out
+
+
+func _on_autosave() -> void:
+	if GameState.is_active():
+		save_current()
+
+
+func _on_setting_changed(key: StringName, value: Variant) -> void:
+	if key == &"autosave_interval_sec":
+		_autosave_timer.wait_time = float(value)

@@ -1,0 +1,12 @@
+{
+	"schema_version": 1,
+	"eras": [
+		{
+			"id": "matter",
+			"order": 0,
+			"name_key": "era.matter.name",
+			"desc_key": "era.matter.desc",
+			"palette": "matter"
+		}
+	]
+}

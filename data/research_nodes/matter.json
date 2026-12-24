@@ -1,0 +1,30 @@
+{
+	"schema_version": 1,
+	"_note": "Stage 0 placeholder nodes that exercise the data pipeline. Real Matter-era content is designed in Stage 1.",
+	"research_nodes": [
+		{
+			"id": "particle_resonance",
+			"era_id": "matter",
+			"category": "upgrade",
+			"costs": [{ "resource": "interaction_energy", "amount": 10 }],
+			"prerequisites": [],
+			"effects": [{ "type": "multiply_click", "resource": "interaction_energy", "factor": 2 }],
+			"unlocks": ["atomic_binding"],
+			"display_order": 0,
+			"name_key": "node.particle_resonance.name",
+			"desc_key": "node.particle_resonance.desc"
+		},
+		{
+			"id": "atomic_binding",
+			"era_id": "matter",
+			"category": "key",
+			"costs": [{ "resource": "interaction_energy", "amount": 50 }],
+			"prerequisites": ["particle_resonance"],
+			"effects": [{ "type": "unlock_resource", "resource": "atoms" }],
+			"unlocks": [],
+			"display_order": 1,
+			"name_key": "node.atomic_binding.name",
+			"desc_key": "node.atomic_binding.desc"
+		}
+	]
+}

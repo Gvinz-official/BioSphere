@@ -1,0 +1,24 @@
+{
+	"schema_version": 1,
+	"resources": [
+		{
+			"id": "interaction_energy",
+			"era_id": "matter",
+			"name_key": "resource.interaction_energy.name",
+			"desc_key": "resource.interaction_energy.desc",
+			"display_order": 0,
+			"starting_amount": 0,
+			"base_click": 1,
+			"unlocked_at_start": true
+		},
+		{
+			"id": "atoms",
+			"era_id": "matter",
+			"name_key": "resource.atoms.name",
+			"desc_key": "resource.atoms.desc",
+			"display_order": 1,
+			"starting_amount": 1,
+			"unlocked_at_start": false
+		}
+	]
+}
