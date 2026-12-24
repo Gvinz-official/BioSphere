@@ -1,0 +1,430 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "vacuum_physics",
+			"era_id": "multiverse",
+			"category": "technology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "galaxies",
+					"amount": 250
+				},
+				{
+					"resource": "dark_matter",
+					"amount": 3000000.0
+				}
+			],
+			"prerequisites": [
+				"supercluster"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "vacuum_energy"
+				},
+				{
+					"type": "add_production",
+					"resource": "vacuum_energy",
+					"amount": 170
+				},
+				{
+					"type": "discover",
+					"entry": "quantum_foam"
+				}
+			],
+			"unlocks": [
+				"vacuum_taps",
+				"fine_tuning",
+				"pocket_universe"
+			],
+			"display_order": 0,
+			"name_key": "node.vacuum_physics.name",
+			"desc_key": "node.vacuum_physics.desc"
+		},
+		{
+			"id": "vacuum_taps",
+			"era_id": "multiverse",
+			"category": "upgrade",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "vacuum_energy",
+					"amount": 10000
+				}
+			],
+			"prerequisites": [
+				"vacuum_physics"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "vacuum_energy",
+					"amount": 90
+				}
+			],
+			"unlocks": [],
+			"display_order": 1,
+			"name_key": "node.vacuum_taps.name",
+			"desc_key": "node.vacuum_taps.desc",
+			"max_level": 20,
+			"cost_growth": 1.35
+		},
+		{
+			"id": "fine_tuning",
+			"era_id": "multiverse",
+			"category": "technology",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "vacuum_energy",
+					"amount": 40000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 300000000000.0
+				}
+			],
+			"prerequisites": [
+				"vacuum_physics"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "vacuum_energy",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 3
+				},
+				{
+					"type": "discover",
+					"entry": "fine_tuning"
+				}
+			],
+			"unlocks": [
+				"entropy_reversal"
+			],
+			"display_order": 2,
+			"name_key": "node.fine_tuning.name",
+			"desc_key": "node.fine_tuning.desc"
+		},
+		{
+			"id": "pocket_universe",
+			"era_id": "multiverse",
+			"category": "technology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "vacuum_energy",
+					"amount": 150000
+				},
+				{
+					"resource": "galaxies",
+					"amount": 800
+				}
+			],
+			"prerequisites": [
+				"vacuum_physics"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "universes"
+				},
+				{
+					"type": "add_production",
+					"resource": "universes",
+					"amount": 0.08
+				},
+				{
+					"type": "world_flag",
+					"flag": "pocket_universes"
+				},
+				{
+					"type": "discover",
+					"entry": "pocket_universe"
+				}
+			],
+			"unlocks": [
+				"universe_nurseries",
+				"bridges_between_worlds",
+				"entropy_reversal"
+			],
+			"display_order": 3,
+			"name_key": "node.pocket_universe.name",
+			"desc_key": "node.pocket_universe.desc"
+		},
+		{
+			"id": "universe_nurseries",
+			"era_id": "multiverse",
+			"category": "upgrade",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "universes",
+					"amount": 3
+				}
+			],
+			"prerequisites": [
+				"pocket_universe"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "universes",
+					"amount": 0.05
+				}
+			],
+			"unlocks": [
+				"multiverse_dawn"
+			],
+			"display_order": 4,
+			"name_key": "node.universe_nurseries.name",
+			"desc_key": "node.universe_nurseries.desc",
+			"max_level": 20,
+			"cost_growth": 1.4
+		},
+		{
+			"id": "bridges_between_worlds",
+			"era_id": "multiverse",
+			"category": "technology",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "universes",
+					"amount": 15
+				},
+				{
+					"resource": "dark_matter",
+					"amount": 15000000.0
+				}
+			],
+			"prerequisites": [
+				"pocket_universe"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "galaxies",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "dark_matter",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "universes",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "world_bridge"
+				}
+			],
+			"unlocks": [
+				"echo_of_the_atom"
+			],
+			"display_order": 5,
+			"name_key": "node.bridges_between_worlds.name",
+			"desc_key": "node.bridges_between_worlds.desc"
+		},
+		{
+			"id": "entropy_reversal",
+			"era_id": "multiverse",
+			"category": "technology",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "universes",
+					"amount": 25
+				},
+				{
+					"resource": "vacuum_energy",
+					"amount": 600000
+				}
+			],
+			"prerequisites": [
+				"pocket_universe",
+				"fine_tuning"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "vacuum_energy",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "stellar_energy",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "entropy_garden"
+				}
+			],
+			"unlocks": [
+				"echo_of_the_atom"
+			],
+			"display_order": 6,
+			"name_key": "node.entropy_reversal.name",
+			"desc_key": "node.entropy_reversal.desc"
+		},
+		{
+			"id": "echo_of_the_atom",
+			"era_id": "multiverse",
+			"category": "synergy",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "universes",
+					"amount": 50
+				},
+				{
+					"resource": "vacuum_energy",
+					"amount": 900000.0
+				}
+			],
+			"prerequisites": [
+				"bridges_between_worlds",
+				"entropy_reversal"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "universes",
+					"factor": 2
+				},
+				{
+					"type": "multiply_click",
+					"resource": "interaction_energy",
+					"factor": 100
+				},
+				{
+					"type": "discover",
+					"entry": "first_atom_again"
+				}
+			],
+			"unlocks": [
+				"multiverse_dawn"
+			],
+			"display_order": 7,
+			"name_key": "node.echo_of_the_atom.name",
+			"desc_key": "node.echo_of_the_atom.desc"
+		},
+		{
+			"id": "multiverse_dawn",
+			"era_id": "multiverse",
+			"category": "key",
+			"position": [
+				5,
+				1
+			],
+			"costs": [
+				{
+					"resource": "universes",
+					"amount": 150
+				},
+				{
+					"resource": "vacuum_energy",
+					"amount": 3000000.0
+				},
+				{
+					"resource": "galaxies",
+					"amount": 8000
+				}
+			],
+			"prerequisites": [
+				"echo_of_the_atom",
+				"universe_nurseries"
+			],
+			"effects": [
+				{
+					"type": "milestone",
+					"id": "multiverse"
+				},
+				{
+					"type": "discover",
+					"entry": "multiverse"
+				}
+			],
+			"unlocks": [
+				"endless_creation"
+			],
+			"display_order": 8,
+			"name_key": "node.multiverse_dawn.name",
+			"desc_key": "node.multiverse_dawn.desc"
+		},
+		{
+			"id": "endless_creation",
+			"era_id": "multiverse",
+			"category": "upgrade",
+			"position": [
+				6,
+				1
+			],
+			"costs": [
+				{
+					"resource": "universes",
+					"amount": 300
+				}
+			],
+			"prerequisites": [
+				"multiverse_dawn"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "universes",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "stellar_energy",
+					"factor": 1.15
+				},
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 1.25
+				}
+			],
+			"unlocks": [],
+			"display_order": 9,
+			"name_key": "node.endless_creation.name",
+			"desc_key": "node.endless_creation.desc",
+			"max_level": 100,
+			"cost_growth": 2.0
+		}
+	]
+}

@@ -44,6 +44,9 @@ var territories: Array[String] = [] ## biome id per opened territory
 var colonies: Array[Dictionary] = [] ## {spec: String, level: int, progress: float}
 var planet_id: String = ""
 var visited_planets: Array[String] = [] ## planets ever played (persistent)
+## Where each species was met (persistent): species id -> {planet id -> [seed,
+## depth]}, both 0 on authored planets. See [SpeciesVariants].
+var species_worlds: Dictionary = {}
 ## Procedural worlds (GDD §12.2–12.3): the current world's seed and the depth
 ## it was generated at (run state), the seed offered next and the world depth
 ## reached so far (both persistent; no reset clears them).
@@ -89,6 +92,7 @@ func reset() -> void:
 	next_world_seed = roll_world_seed()
 	world_depth = 0
 	achievements = {}
+	species_worlds = {}
 	produced = {}
 	discovered = []
 	prestige_counts = {}
@@ -537,6 +541,7 @@ func perform_prestige(prestige_id: String, next_planet: String = "", seed: int =
 	resources_changed.emit()
 	colonies_changed.emit()
 	prestige_performed.emit(prestige_id, gained)
+	_discover_species(true)
 	check_achievements()
 	return true
 
@@ -638,6 +643,7 @@ func to_dict() -> Dictionary:
 		},
 		"colonies": colonies.duplicate(true),
 		"discovered": discovered.duplicate(),
+		"species_worlds": species_worlds.duplicate(true),
 		"prestige_counts": prestige_counts.duplicate(),
 		"tutorial_done": tutorial_done.duplicate(),
 		"milestone_times": milestone_times.duplicate(),
@@ -670,6 +676,7 @@ func load_dict(data: Dictionary) -> void:
 				visited_planets.append(str(p))
 	if not visited_planets.has(planet_id):
 		visited_planets.append(planet_id)
+	_load_species_worlds(data.get("species_worlds", {}))
 	var world_v: Variant = data.get("world", {})
 	if typeof(world_v) == TYPE_DICTIONARY:
 		var world: Dictionary = world_v
@@ -890,6 +897,86 @@ func _emit_unlock_changes(before: Modifiers) -> void:
 		if not discovered.has(entry_id) and not content.entry(entry_id).is_empty():
 			discovered.append(entry_id)
 			entry_discovered.emit(entry_id)
+	_discover_species(true)
+
+
+## Species appear when their conditions hold (GDD §6.4: guided, never random).
+func _discover_species(emit: bool) -> void:
+	for id in content.species_ids():
+		var known := discovered.has(id)
+		if known and is_met_here(id):
+			continue
+		if not Species.appears(self, content.entry(id)):
+			continue
+		if not species_worlds.has(id):
+			species_worlds[id] = {}
+		species_worlds[id][planet_id] = _world_key()
+		if not known:
+			discovered.append(id)
+			if emit:
+				entry_discovered.emit(id)
+
+
+func _world_key() -> Array:
+	return [world_seed, world_seed_depth] if is_procedural(planet_id) else [0, 0]
+
+
+## Whether the species was met on the world being played.
+func is_met_here(species_id: String) -> bool:
+	return (species_worlds.get(species_id, {}) as Dictionary).get(planet_id, null) == _world_key()
+
+
+## Planets where the species was met, in planet order.
+func species_planets(species_id: String) -> Array[String]:
+	var worlds: Dictionary = species_worlds.get(species_id, {})
+	var out: Array[String] = []
+	for id in content.planet_ids():
+		if worlds.has(id):
+			out.append(id)
+	return out
+
+
+## Look of a species on a planet where it was met; empty is the typical form.
+func species_form(species_id: String, on_planet: String) -> Dictionary:
+	var worlds: Dictionary = species_worlds.get(species_id, {})
+	if not worlds.has(on_planet):
+		return {}
+	var world: Array = worlds[on_planet]
+	var def := PlanetGenerator.generate(content.planet(on_planet), int(world[0]), int(world[1]))
+	return SpeciesVariants.form(content, content.entry(species_id), def, int(world[0]))
+
+
+## Number of planetary forms met, the typical ones not counted.
+func forms_found() -> int:
+	var n := 0
+	for id: String in species_worlds:
+		for planet: String in species_worlds[id]:
+			if SpeciesVariants.has_form(content, content.entry(id), planet):
+				n += 1
+	return n
+
+
+func _load_species_worlds(src: Variant) -> void:
+	if typeof(src) != TYPE_DICTIONARY:
+		return
+	for id: String in (src as Dictionary):
+		if not Species.is_species(content.entry(id)) or typeof(src[id]) != TYPE_DICTIONARY:
+			continue
+		var worlds := {}
+		for planet: String in (src[id] as Dictionary):
+			var world: Variant = src[id][planet]
+			if not content.planet(planet).is_empty() and typeof(world) == TYPE_ARRAY and (world as Array).size() == 2:
+				worlds[planet] = [PlanetGenerator.clamp_seed(int(world[0])), maxi(int(world[1]), 0)]
+		if not worlds.is_empty():
+			species_worlds[id] = worlds
+
+
+func species_found(rare_only: bool = false) -> int:
+	var n := 0
+	for id in content.species_ids():
+		if discovered.has(id) and (not rare_only or Species.is_rare(content.entry(id))):
+			n += 1
+	return n
 
 
 ## Records discoveries implied by current research without signalling (load).
@@ -897,6 +984,7 @@ func _sync_discoveries() -> void:
 	for entry_id: String in modifiers.discoveries:
 		if not discovered.has(entry_id) and not content.entry(entry_id).is_empty():
 			discovered.append(entry_id)
+	_discover_species(false)
 
 
 static func _serialize_amounts(src: Dictionary) -> Dictionary:

@@ -124,8 +124,42 @@ func load_slot(slot: int) -> SaveStorage.LoadResult:
 	return result
 
 
+## Copies kept before the developer panel changes a save, in their own folder.
+func _dev_storage() -> SaveStorage:
+	return SaveStorage.new(storage.base_dir.path_join("dev"), SaveMigrations.create_migrator())
+
+
+func has_dev_copy() -> bool:
+	return GameState.is_active() and _dev_storage().slot_exists(GameState.active_slot)
+
+
+## Keeps the running game as it is now, unless a copy already exists: the copy
+## is always the state before the first developer change. True when one exists.
+func keep_dev_copy() -> bool:
+	if not GameState.is_active():
+		return false
+	return has_dev_copy() or _dev_storage().write_slot(GameState.active_slot, {"game": GameState.to_dict()}) == OK
+
+
+## Brings the copy back into the slot. Time played or spent away since then
+## is not credited.
+func restore_dev_copy() -> bool:
+	if not GameState.is_active():
+		return false
+	var slot := GameState.active_slot
+	var result := _dev_storage().read_slot(slot)
+	if not result.is_success():
+		return false
+	GameState.load_from_dict(slot, result.payload.get("game", {}), GameState.time_record)
+	if save_slot(slot) != OK:
+		return false
+	_dev_storage().delete_slot(slot)
+	return true
+
+
 func start_new_game(slot: int) -> Error:
 	storage.delete_slot(slot)
+	_dev_storage().delete_slot(slot)
 	GameState.new_game(slot)
 	return save_slot(slot)
 
@@ -134,6 +168,7 @@ func delete_slot(slot: int) -> void:
 	if GameState.active_slot == slot:
 		GameState.close_game()
 	storage.delete_slot(slot)
+	_dev_storage().delete_slot(slot)
 
 
 func slot_info(slot: int) -> SlotInfo:

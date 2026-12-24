@@ -1,0 +1,6636 @@
+{
+	"schema_version": 1,
+	"encyclopedia": [
+		{
+			"id": "sulfur_bacteria",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.sulfur_bacteria.name",
+			"desc_key": "species.sulfur_bacteria.desc",
+			"requires": {
+				"nodes": [
+					"hydrothermal_vents",
+					"early_metabolism",
+					"cyanobacteria"
+				]
+			},
+			"art": {
+				"shape": "rod",
+				"colors": [
+					"#e8d048",
+					"#a88818"
+				]
+			}
+		},
+		{
+			"id": "methanogens",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.methanogens.name",
+			"desc_key": "species.methanogens.desc",
+			"requires": {
+				"nodes": [
+					"early_metabolism",
+					"cyanobacteria"
+				]
+			},
+			"art": {
+				"shape": "rod",
+				"colors": [
+					"#88a8b8",
+					"#486878"
+				]
+			}
+		},
+		{
+			"id": "purple_bacteria",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.purple_bacteria.name",
+			"desc_key": "species.purple_bacteria.desc",
+			"requires": {
+				"nodes": [
+					"photosynthesis"
+				]
+			},
+			"art": {
+				"shape": "rod",
+				"colors": [
+					"#b868c8",
+					"#703888"
+				]
+			}
+		},
+		{
+			"id": "halobacteria",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.halobacteria.name",
+			"desc_key": "species.halobacteria.desc",
+			"requires": {
+				"nodes": [
+					"photosynthesis",
+					"coastal_colonies"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "rod",
+				"colors": [
+					"#f090a8",
+					"#b04868"
+				]
+			}
+		},
+		{
+			"id": "magnetotactic",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.magnetotactic.name",
+			"desc_key": "species.magnetotactic.desc",
+			"requires": {
+				"nodes": [
+					"stromatolites",
+					"eukaryotes"
+				]
+			},
+			"art": {
+				"shape": "rod",
+				"colors": [
+					"#90a0c8",
+					"#303848"
+				]
+			}
+		},
+		{
+			"id": "amoeba",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.amoeba.name",
+			"desc_key": "species.amoeba.desc",
+			"requires": {
+				"nodes": [
+					"eukaryotes"
+				]
+			},
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#b8d8e0",
+					"#6898a8"
+				]
+			}
+		},
+		{
+			"id": "paramecium",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.paramecium.name",
+			"desc_key": "species.paramecium.desc",
+			"requires": {
+				"nodes": [
+					"eukaryotes",
+					"food_webs"
+				]
+			},
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#c0d8a0",
+					"#708848"
+				]
+			}
+		},
+		{
+			"id": "euglena",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.euglena.name",
+			"desc_key": "species.euglena.desc",
+			"requires": {
+				"nodes": [
+					"photosynthesis",
+					"endosymbiosis"
+				]
+			},
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#78c858",
+					"#c83828"
+				]
+			}
+		},
+		{
+			"id": "diatoms",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.diatoms.name",
+			"desc_key": "species.diatoms.desc",
+			"requires": {
+				"nodes": [
+					"plankton_blooms"
+				]
+			},
+			"art": {
+				"shape": "star_cell",
+				"colors": [
+					"#d8c068",
+					"#806828"
+				]
+			}
+		},
+		{
+			"id": "radiolarians",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.radiolarians.name",
+			"desc_key": "species.radiolarians.desc",
+			"requires": {
+				"nodes": [
+					"plankton_blooms",
+					"food_webs"
+				]
+			},
+			"art": {
+				"shape": "star_cell",
+				"colors": [
+					"#e8f0f8",
+					"#90a8d0"
+				]
+			}
+		},
+		{
+			"id": "foraminifera",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.foraminifera.name",
+			"desc_key": "species.foraminifera.desc",
+			"requires": {
+				"nodes": [
+					"plankton_blooms",
+					"coastal_colonies"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "shell",
+				"colors": [
+					"#f0e0c8",
+					"#b89870"
+				]
+			}
+		},
+		{
+			"id": "noctiluca",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.noctiluca.name",
+			"desc_key": "species.noctiluca.desc",
+			"requires": {
+				"nodes": [
+					"plankton_blooms",
+					"food_webs"
+				],
+				"biomes": {
+					"coastal_shallows": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#70d0ff",
+					"#2868c8"
+				]
+			}
+		},
+		{
+			"id": "volvox",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.volvox.name",
+			"desc_key": "species.volvox.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity"
+				]
+			},
+			"art": {
+				"shape": "colony",
+				"colors": [
+					"#68c060",
+					"#287838"
+				]
+			}
+		},
+		{
+			"id": "red_algae",
+			"category": "plants",
+			"era_id": "early_ecosystems",
+			"name_key": "species.red_algae.name",
+			"desc_key": "species.red_algae.desc",
+			"requires": {
+				"nodes": [
+					"photosynthesis",
+					"multicellularity"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "seaweed",
+				"colors": [
+					"#c84858",
+					"#802838"
+				]
+			}
+		},
+		{
+			"id": "sea_lettuce",
+			"category": "plants",
+			"era_id": "early_ecosystems",
+			"name_key": "species.sea_lettuce.name",
+			"desc_key": "species.sea_lettuce.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"coastal_colonies"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "seaweed",
+				"colors": [
+					"#88d858",
+					"#488828"
+				]
+			}
+		},
+		{
+			"id": "kelp",
+			"category": "plants",
+			"era_id": "early_ecosystems",
+			"name_key": "species.kelp.name",
+			"desc_key": "species.kelp.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"great_oxidation"
+				],
+				"biomes": {
+					"coastal_shallows": 2
+				}
+			},
+			"art": {
+				"shape": "seaweed",
+				"colors": [
+					"#a08838",
+					"#584818"
+				]
+			}
+		},
+		{
+			"id": "jellyfish",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.jellyfish.name",
+			"desc_key": "species.jellyfish.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity"
+				]
+			},
+			"art": {
+				"shape": "jelly",
+				"colors": [
+					"#c8b0f0",
+					"#8868c8"
+				]
+			}
+		},
+		{
+			"id": "comb_jelly",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.comb_jelly.name",
+			"desc_key": "species.comb_jelly.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"plankton_blooms"
+				]
+			},
+			"art": {
+				"shape": "jelly",
+				"colors": [
+					"#b0f0f0",
+					"#f088c0"
+				]
+			}
+		},
+		{
+			"id": "sea_anemone",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.sea_anemone.name",
+			"desc_key": "species.sea_anemone.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"coastal_colonies"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#f06888",
+					"#f8c878"
+				]
+			}
+		},
+		{
+			"id": "trilobite",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.trilobite.name",
+			"desc_key": "species.trilobite.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"food_webs"
+				]
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#a08868",
+					"#504030"
+				],
+				"features": [
+					"stripes"
+				]
+			}
+		},
+		{
+			"id": "nautilus",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.nautilus.name",
+			"desc_key": "species.nautilus.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"food_webs",
+					"great_oxidation"
+				]
+			},
+			"art": {
+				"shape": "shell",
+				"colors": [
+					"#f0d8c0",
+					"#b86038"
+				],
+				"features": [
+					"foot"
+				]
+			}
+		},
+		{
+			"id": "spirochete",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.spirochete.name",
+			"desc_key": "species.spirochete.desc",
+			"requires": {
+				"nodes": [
+					"cyanobacteria"
+				]
+			},
+			"art": {
+				"shape": "rod",
+				"colors": [
+					"#b8a6e8",
+					"#6c5aa8"
+				]
+			}
+		},
+		{
+			"id": "nitrogen_fixer",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.nitrogen_fixer.name",
+			"desc_key": "species.nitrogen_fixer.desc",
+			"requires": {
+				"nodes": [
+					"cyanobacteria",
+					"stromatolites"
+				]
+			},
+			"art": {
+				"shape": "rod",
+				"colors": [
+					"#8fd6c0",
+					"#3f8f7a"
+				]
+			}
+		},
+		{
+			"id": "iron_bacteria",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.iron_bacteria.name",
+			"desc_key": "species.iron_bacteria.desc",
+			"requires": {
+				"nodes": [
+					"cyanobacteria",
+					"great_oxidation"
+				]
+			},
+			"art": {
+				"shape": "rod",
+				"colors": [
+					"#d08a5a",
+					"#8a4a2a"
+				]
+			}
+		},
+		{
+			"id": "giardia",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.giardia.name",
+			"desc_key": "species.giardia.desc",
+			"requires": {
+				"nodes": [
+					"eukaryotes",
+					"food_webs"
+				]
+			},
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#e8c8a0",
+					"#a86a4a"
+				]
+			}
+		},
+		{
+			"id": "stentor",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.stentor.name",
+			"desc_key": "species.stentor.desc",
+			"requires": {
+				"nodes": [
+					"eukaryotes",
+					"plankton_blooms"
+				]
+			},
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#6ab8d8",
+					"#2a6a98"
+				]
+			}
+		},
+		{
+			"id": "vorticella",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.vorticella.name",
+			"desc_key": "species.vorticella.desc",
+			"requires": {
+				"nodes": [
+					"eukaryotes",
+					"coastal_colonies"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#c8e0f0",
+					"#6890b0"
+				]
+			}
+		},
+		{
+			"id": "coccolithophore",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.coccolithophore.name",
+			"desc_key": "species.coccolithophore.desc",
+			"requires": {
+				"nodes": [
+					"plankton_blooms"
+				]
+			},
+			"art": {
+				"shape": "star_cell",
+				"colors": [
+					"#f4f0e0",
+					"#b8c8b0"
+				]
+			}
+		},
+		{
+			"id": "dinoflagellate",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.dinoflagellate.name",
+			"desc_key": "species.dinoflagellate.desc",
+			"requires": {
+				"nodes": [
+					"plankton_blooms",
+					"endosymbiosis"
+				]
+			},
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#e07858",
+					"#983828"
+				]
+			}
+		},
+		{
+			"id": "choanoflagellate",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.choanoflagellate.name",
+			"desc_key": "species.choanoflagellate.desc",
+			"requires": {
+				"nodes": [
+					"sexual_reproduction",
+					"food_webs"
+				]
+			},
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#a8e0c8",
+					"#4a9078"
+				]
+			}
+		},
+		{
+			"id": "giant_diatom",
+			"category": "microorganisms",
+			"era_id": "early_ecosystems",
+			"name_key": "species.giant_diatom.name",
+			"desc_key": "species.giant_diatom.desc",
+			"requires": {
+				"nodes": [
+					"plankton_blooms",
+					"great_oxidation",
+					"multicellularity"
+				],
+				"biomes": {
+					"coastal_shallows": 3
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "star_cell",
+				"colors": [
+					"#f0d890",
+					"#a88838"
+				]
+			}
+		},
+		{
+			"id": "charophyte",
+			"category": "plants",
+			"era_id": "early_ecosystems",
+			"name_key": "species.charophyte.name",
+			"desc_key": "species.charophyte.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"endosymbiosis"
+				]
+			},
+			"art": {
+				"shape": "seaweed",
+				"colors": [
+					"#7ab868",
+					"#3a7838"
+				]
+			}
+		},
+		{
+			"id": "sargassum",
+			"category": "plants",
+			"era_id": "early_ecosystems",
+			"name_key": "species.sargassum.name",
+			"desc_key": "species.sargassum.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"plankton_blooms"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "seaweed",
+				"colors": [
+					"#c8a048",
+					"#785820"
+				]
+			}
+		},
+		{
+			"id": "glass_sponge",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.glass_sponge.name",
+			"desc_key": "species.glass_sponge.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"coastal_colonies"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "colony",
+				"colors": [
+					"#e0f0f4",
+					"#90b0c0"
+				]
+			}
+		},
+		{
+			"id": "hydra",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.hydra.name",
+			"desc_key": "species.hydra.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity"
+				]
+			},
+			"art": {
+				"shape": "jelly",
+				"colors": [
+					"#a8d890",
+					"#508848"
+				]
+			}
+		},
+		{
+			"id": "flatworm",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.flatworm.name",
+			"desc_key": "species.flatworm.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"food_webs"
+				]
+			},
+			"art": {
+				"shape": "worm",
+				"colors": [
+					"#a88870",
+					"#604838"
+				]
+			}
+		},
+		{
+			"id": "sea_star",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.sea_star.name",
+			"desc_key": "species.sea_star.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"coastal_colonies"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "starfish",
+				"colors": [
+					"#f08850",
+					"#a84820"
+				]
+			}
+		},
+		{
+			"id": "sea_urchin",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.sea_urchin.name",
+			"desc_key": "species.sea_urchin.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"coastal_colonies",
+					"food_webs"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "star_cell",
+				"colors": [
+					"#5a3a78",
+					"#a878d0"
+				]
+			}
+		},
+		{
+			"id": "sea_cucumber",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.sea_cucumber.name",
+			"desc_key": "species.sea_cucumber.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"food_webs"
+				]
+			},
+			"art": {
+				"shape": "worm",
+				"colors": [
+					"#a86848",
+					"#603020"
+				]
+			}
+		},
+		{
+			"id": "sea_lily",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.sea_lily.name",
+			"desc_key": "species.sea_lily.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"great_oxidation"
+				]
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#f0c878",
+					"#a06838"
+				]
+			}
+		},
+		{
+			"id": "horseshoe_crab",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.horseshoe_crab.name",
+			"desc_key": "species.horseshoe_crab.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"food_webs",
+					"great_oxidation"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "crab",
+				"colors": [
+					"#8a7050",
+					"#4a3820"
+				]
+			}
+		},
+		{
+			"id": "anomalocaris",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.anomalocaris.name",
+			"desc_key": "species.anomalocaris.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"food_webs",
+					"great_oxidation"
+				],
+				"biomes": {
+					"coastal_shallows": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#d87858",
+					"#783828"
+				],
+				"features": [
+					"spines"
+				]
+			}
+		},
+		{
+			"id": "ammonite",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.ammonite.name",
+			"desc_key": "species.ammonite.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"food_webs"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "shell",
+				"colors": [
+					"#d8b088",
+					"#8a5a38"
+				]
+			}
+		},
+		{
+			"id": "cuttlefish",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.cuttlefish.name",
+			"desc_key": "species.cuttlefish.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"food_webs",
+					"coastal_colonies"
+				],
+				"biomes": {
+					"coastal_shallows": 2
+				}
+			},
+			"art": {
+				"shape": "octopus",
+				"colors": [
+					"#c89878",
+					"#784838"
+				]
+			}
+		},
+		{
+			"id": "lamprey",
+			"category": "animals",
+			"era_id": "early_ecosystems",
+			"name_key": "species.lamprey.name",
+			"desc_key": "species.lamprey.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"food_webs",
+					"great_oxidation"
+				]
+			},
+			"art": {
+				"shape": "snake",
+				"colors": [
+					"#788878",
+					"#384838"
+				]
+			}
+		},
+		{
+			"id": "slime_mold",
+			"category": "microorganisms",
+			"era_id": "land_colonization",
+			"name_key": "species.slime_mold.name",
+			"desc_key": "species.slime_mold.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"soil_formation",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "colony",
+				"colors": [
+					"#f0d038",
+					"#b08818"
+				]
+			}
+		},
+		{
+			"id": "tardigrade",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.tardigrade.name",
+			"desc_key": "species.tardigrade.desc",
+			"requires": {
+				"nodes": [
+					"great_oxidation",
+					"multicellularity",
+					"land_plants"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "worm",
+				"colors": [
+					"#c0b0a0",
+					"#786858"
+				],
+				"features": [
+					"legs"
+				]
+			}
+		},
+		{
+			"id": "liverwort",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.liverwort.name",
+			"desc_key": "species.liverwort.desc",
+			"requires": {
+				"nodes": [
+					"land_plants"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "moss",
+				"colors": [
+					"#68a850",
+					"#386828"
+				]
+			}
+		},
+		{
+			"id": "sphagnum",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.sphagnum.name",
+			"desc_key": "species.sphagnum.desc",
+			"requires": {
+				"nodes": [
+					"land_plants",
+					"tidal_wetlands"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "moss",
+				"colors": [
+					"#a8b858",
+					"#a85848"
+				]
+			}
+		},
+		{
+			"id": "horsetail",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.horsetail.name",
+			"desc_key": "species.horsetail.desc",
+			"requires": {
+				"nodes": [
+					"vascular_plants"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "grass",
+				"colors": [
+					"#78a058",
+					"#485828"
+				]
+			}
+		},
+		{
+			"id": "clubmoss",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.clubmoss.name",
+			"desc_key": "species.clubmoss.desc",
+			"requires": {
+				"nodes": [
+					"vascular_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "moss",
+				"colors": [
+					"#589048",
+					"#c8b048"
+				]
+			}
+		},
+		{
+			"id": "tree_fern",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.tree_fern.name",
+			"desc_key": "species.tree_fern.desc",
+			"requires": {
+				"nodes": [
+					"vascular_plants",
+					"soil_formation"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "palm",
+				"colors": [
+					"#58a048",
+					"#604028"
+				]
+			}
+		},
+		{
+			"id": "cycad",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.cycad.name",
+			"desc_key": "species.cycad.desc",
+			"requires": {
+				"nodes": [
+					"seeds"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "palm",
+				"colors": [
+					"#487838",
+					"#705030"
+				]
+			}
+		},
+		{
+			"id": "ginkgo",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.ginkgo.name",
+			"desc_key": "species.ginkgo.desc",
+			"requires": {
+				"nodes": [
+					"seeds",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "tree",
+				"colors": [
+					"#e8c838",
+					"#806048"
+				]
+			}
+		},
+		{
+			"id": "pine",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.pine.name",
+			"desc_key": "species.pine.desc",
+			"requires": {
+				"nodes": [
+					"seeds"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "conifer",
+				"colors": [
+					"#387048",
+					"#785038"
+				]
+			}
+		},
+		{
+			"id": "sequoia",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.sequoia.name",
+			"desc_key": "species.sequoia.desc",
+			"requires": {
+				"nodes": [
+					"seeds",
+					"soil_formation"
+				],
+				"biomes": {
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "conifer",
+				"colors": [
+					"#386040",
+					"#a05030"
+				]
+			}
+		},
+		{
+			"id": "lichen",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.lichen.name",
+			"desc_key": "species.lichen.desc",
+			"requires": {
+				"nodes": [
+					"land_plants",
+					"soil_formation"
+				]
+			},
+			"art": {
+				"shape": "moss",
+				"colors": [
+					"#a8b890",
+					"#e0a838"
+				]
+			}
+		},
+		{
+			"id": "mycorrhiza",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.mycorrhiza.name",
+			"desc_key": "species.mycorrhiza.desc",
+			"requires": {
+				"nodes": [
+					"vascular_plants",
+					"soil_formation"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "colony",
+				"colors": [
+					"#f0e8d8",
+					"#a89878"
+				]
+			}
+		},
+		{
+			"id": "bracket_fungus",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.bracket_fungus.name",
+			"desc_key": "species.bracket_fungus.desc",
+			"requires": {
+				"nodes": [
+					"vascular_plants",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "mushroom",
+				"colors": [
+					"#b06838",
+					"#f0d0a0"
+				]
+			}
+		},
+		{
+			"id": "puffball",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.puffball.name",
+			"desc_key": "species.puffball.desc",
+			"requires": {
+				"nodes": [
+					"seeds",
+					"soil_formation"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "colony",
+				"colors": [
+					"#f0ece0",
+					"#b8a890"
+				]
+			}
+		},
+		{
+			"id": "glowing_mushroom",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.glowing_mushroom.name",
+			"desc_key": "species.glowing_mushroom.desc",
+			"requires": {
+				"nodes": [
+					"soil_formation",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 2,
+					"wetlands": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "mushroom",
+				"colors": [
+					"#70f0a0",
+					"#d0ffe0"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "velvet_worm",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.velvet_worm.name",
+			"desc_key": "species.velvet_worm.desc",
+			"requires": {
+				"nodes": [
+					"arthropods"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "worm",
+				"colors": [
+					"#6858a0",
+					"#382858"
+				],
+				"features": [
+					"legs"
+				]
+			}
+		},
+		{
+			"id": "millipede",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.millipede.name",
+			"desc_key": "species.millipede.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"soil_formation"
+				]
+			},
+			"art": {
+				"shape": "worm",
+				"colors": [
+					"#483028",
+					"#b87838"
+				],
+				"features": [
+					"legs"
+				]
+			}
+		},
+		{
+			"id": "scorpion",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.scorpion.name",
+			"desc_key": "species.scorpion.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"ozone_layer"
+				]
+			},
+			"art": {
+				"shape": "crab",
+				"colors": [
+					"#c89848",
+					"#704818"
+				]
+			}
+		},
+		{
+			"id": "orb_spider",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.orb_spider.name",
+			"desc_key": "species.orb_spider.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"vascular_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "spider",
+				"colors": [
+					"#e0b838",
+					"#403020"
+				]
+			}
+		},
+		{
+			"id": "dragonfly",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.dragonfly.name",
+			"desc_key": "species.dragonfly.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"tidal_wetlands"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "butterfly",
+				"colors": [
+					"#48b8d8",
+					"#286888"
+				],
+				"features": [
+					"narrow"
+				]
+			}
+		},
+		{
+			"id": "giant_dragonfly",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.giant_dragonfly.name",
+			"desc_key": "species.giant_dragonfly.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"great_oxidation",
+					"tidal_wetlands"
+				],
+				"biomes": {
+					"wetlands": 2,
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "butterfly",
+				"colors": [
+					"#c87848",
+					"#683818"
+				],
+				"features": [
+					"narrow"
+				]
+			}
+		},
+		{
+			"id": "ant",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.ant.name",
+			"desc_key": "species.ant.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"soil_formation",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#883820",
+					"#401008"
+				],
+				"features": [
+					"antennae"
+				]
+			}
+		},
+		{
+			"id": "termite",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.termite.name",
+			"desc_key": "species.termite.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#f0d8a8",
+					"#b08048"
+				],
+				"features": [
+					"antennae"
+				]
+			}
+		},
+		{
+			"id": "honeybee",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.honeybee.name",
+			"desc_key": "species.honeybee.desc",
+			"requires": {
+				"nodes": [
+					"pollination",
+					"arthropods"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#f0b030",
+					"#402810"
+				],
+				"features": [
+					"wings",
+					"stripes"
+				]
+			}
+		},
+		{
+			"id": "swallowtail",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.swallowtail.name",
+			"desc_key": "species.swallowtail.desc",
+			"requires": {
+				"nodes": [
+					"pollination"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "butterfly",
+				"colors": [
+					"#f8e070",
+					"#284878"
+				]
+			}
+		},
+		{
+			"id": "firefly",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.firefly.name",
+			"desc_key": "species.firefly.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"tidal_wetlands",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"wetlands": 1,
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#483828",
+					"#e8ff60"
+				],
+				"features": [
+					"wings"
+				]
+			}
+		},
+		{
+			"id": "lungfish",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.lungfish.name",
+			"desc_key": "species.lungfish.desc",
+			"requires": {
+				"nodes": [
+					"amphibians",
+					"tidal_wetlands"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#887858",
+					"#483820"
+				]
+			}
+		},
+		{
+			"id": "coelacanth",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.coelacanth.name",
+			"desc_key": "species.coelacanth.desc",
+			"requires": {
+				"nodes": [
+					"amphibians",
+					"food_webs"
+				],
+				"biomes": {
+					"coastal_shallows": 3
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#385890",
+					"#c0d0e8"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "tiktaalik",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.tiktaalik.name",
+			"desc_key": "species.tiktaalik.desc",
+			"requires": {
+				"nodes": [
+					"amphibians",
+					"tidal_wetlands"
+				],
+				"biomes": {
+					"coastal_shallows": 1,
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#788868",
+					"#485038"
+				]
+			}
+		},
+		{
+			"id": "salamander",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.salamander.name",
+			"desc_key": "species.salamander.desc",
+			"requires": {
+				"nodes": [
+					"amphibians"
+				],
+				"biomes": {
+					"wetlands": 1,
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#202020",
+					"#f8c820"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "tree_frog",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.tree_frog.name",
+			"desc_key": "species.tree_frog.desc",
+			"requires": {
+				"nodes": [
+					"amphibians",
+					"vascular_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "frog",
+				"colors": [
+					"#60c838",
+					"#e84828"
+				]
+			}
+		},
+		{
+			"id": "axolotl",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.axolotl.name",
+			"desc_key": "species.axolotl.desc",
+			"requires": {
+				"nodes": [
+					"amphibians",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"wetlands": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#f8c8d0",
+					"#e06888"
+				],
+				"features": [
+					"spines"
+				]
+			}
+		},
+		{
+			"id": "crucible_glassweed",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.crucible_glassweed.name",
+			"desc_key": "species.crucible_glassweed.desc",
+			"requires": {
+				"nodes": [
+					"vascular_plants",
+					"ozone_layer"
+				],
+				"biomes": {
+					"wetlands": 1
+				},
+				"planet": "crucible"
+			},
+			"rare": true,
+			"art": {
+				"shape": "grass",
+				"colors": [
+					"#f09050",
+					"#ffe0a0"
+				]
+			}
+		},
+		{
+			"id": "wanderer_seed",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.wanderer_seed.name",
+			"desc_key": "species.wanderer_seed.desc",
+			"requires": {
+				"nodes": [
+					"seeds",
+					"terrestrial_ecosystems"
+				],
+				"planet": "procedural"
+			},
+			"rare": true,
+			"art": {
+				"shape": "star_cell",
+				"colors": [
+					"#f0f0ff",
+					"#a0a0f0"
+				]
+			}
+		},
+		{
+			"id": "haircap_moss",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.haircap_moss.name",
+			"desc_key": "species.haircap_moss.desc",
+			"requires": {
+				"nodes": [
+					"land_plants",
+					"tidal_wetlands"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "moss",
+				"colors": [
+					"#6a9a48",
+					"#3a5a28"
+				]
+			}
+		},
+		{
+			"id": "placoderm",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.placoderm.name",
+			"desc_key": "species.placoderm.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"food_webs",
+					"amphibians"
+				]
+			},
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#788090",
+					"#384050"
+				],
+				"features": [
+					"spines"
+				]
+			}
+		},
+		{
+			"id": "bracken",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.bracken.name",
+			"desc_key": "species.bracken.desc",
+			"requires": {
+				"nodes": [
+					"vascular_plants",
+					"soil_formation"
+				]
+			},
+			"art": {
+				"shape": "fern",
+				"colors": [
+					"#78a848",
+					"#406828"
+				]
+			}
+		},
+		{
+			"id": "scale_tree",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.scale_tree.name",
+			"desc_key": "species.scale_tree.desc",
+			"requires": {
+				"nodes": [
+					"vascular_plants",
+					"tidal_wetlands"
+				],
+				"biomes": {
+					"wetlands": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "palm",
+				"colors": [
+					"#68883a",
+					"#6a5038"
+				]
+			}
+		},
+		{
+			"id": "juniper",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.juniper.name",
+			"desc_key": "species.juniper.desc",
+			"requires": {
+				"nodes": [
+					"seeds",
+					"soil_formation"
+				]
+			},
+			"art": {
+				"shape": "conifer",
+				"colors": [
+					"#4a7858",
+					"#38507a"
+				]
+			}
+		},
+		{
+			"id": "larch",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.larch.name",
+			"desc_key": "species.larch.desc",
+			"requires": {
+				"nodes": [
+					"seeds",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "conifer",
+				"colors": [
+					"#c8a840",
+					"#785828"
+				]
+			}
+		},
+		{
+			"id": "monkey_puzzle",
+			"category": "plants",
+			"era_id": "land_colonization",
+			"name_key": "species.monkey_puzzle.name",
+			"desc_key": "species.monkey_puzzle.desc",
+			"requires": {
+				"nodes": [
+					"seeds",
+					"vascular_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "conifer",
+				"colors": [
+					"#3a6848",
+					"#604830"
+				]
+			}
+		},
+		{
+			"id": "truffle",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.truffle.name",
+			"desc_key": "species.truffle.desc",
+			"requires": {
+				"nodes": [
+					"vascular_plants",
+					"soil_formation",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "colony",
+				"colors": [
+					"#6a5040",
+					"#382818"
+				]
+			}
+		},
+		{
+			"id": "fly_agaric",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.fly_agaric.name",
+			"desc_key": "species.fly_agaric.desc",
+			"requires": {
+				"nodes": [
+					"seeds",
+					"soil_formation"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "mushroom",
+				"colors": [
+					"#e04030",
+					"#f4ead8"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "morel",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.morel.name",
+			"desc_key": "species.morel.desc",
+			"requires": {
+				"nodes": [
+					"soil_formation",
+					"vascular_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "mushroom",
+				"colors": [
+					"#b89060",
+					"#e8dcc0"
+				]
+			}
+		},
+		{
+			"id": "stinkhorn",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.stinkhorn.name",
+			"desc_key": "species.stinkhorn.desc",
+			"requires": {
+				"nodes": [
+					"soil_formation",
+					"arthropods"
+				]
+			},
+			"art": {
+				"shape": "mushroom",
+				"colors": [
+					"#687848",
+					"#f0ead8"
+				]
+			}
+		},
+		{
+			"id": "cordyceps",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.cordyceps.name",
+			"desc_key": "species.cordyceps.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "mushroom",
+				"colors": [
+					"#e08838",
+					"#a85818"
+				]
+			}
+		},
+		{
+			"id": "honey_fungus",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.honey_fungus.name",
+			"desc_key": "species.honey_fungus.desc",
+			"requires": {
+				"nodes": [
+					"vascular_plants",
+					"soil_formation",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "mushroom",
+				"colors": [
+					"#c89848",
+					"#f0e0b8"
+				]
+			}
+		},
+		{
+			"id": "springtail",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.springtail.name",
+			"desc_key": "species.springtail.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"soil_formation"
+				]
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#8898b8",
+					"#485878"
+				]
+			}
+		},
+		{
+			"id": "silverfish",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.silverfish.name",
+			"desc_key": "species.silverfish.desc",
+			"requires": {
+				"nodes": [
+					"arthropods"
+				]
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#c0c8d0",
+					"#707880"
+				]
+			}
+		},
+		{
+			"id": "arthropleura",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.arthropleura.name",
+			"desc_key": "species.arthropleura.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"great_oxidation",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "worm",
+				"colors": [
+					"#8a5838",
+					"#d8a058"
+				],
+				"features": [
+					"legs"
+				]
+			}
+		},
+		{
+			"id": "centipede",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.centipede.name",
+			"desc_key": "species.centipede.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"soil_formation"
+				]
+			},
+			"art": {
+				"shape": "worm",
+				"colors": [
+					"#c85830",
+					"#702810"
+				],
+				"features": [
+					"legs"
+				]
+			}
+		},
+		{
+			"id": "jumping_spider",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.jumping_spider.name",
+			"desc_key": "species.jumping_spider.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"terrestrial_ecosystems"
+				]
+			},
+			"art": {
+				"shape": "spider",
+				"colors": [
+					"#485868",
+					"#88d0c8"
+				]
+			}
+		},
+		{
+			"id": "wolf_spider",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.wolf_spider.name",
+			"desc_key": "species.wolf_spider.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "spider",
+				"colors": [
+					"#887058",
+					"#483828"
+				]
+			}
+		},
+		{
+			"id": "grasshopper",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.grasshopper.name",
+			"desc_key": "species.grasshopper.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"seeds"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#88b848",
+					"#486820"
+				],
+				"features": [
+					"antennae"
+				]
+			}
+		},
+		{
+			"id": "praying_mantis",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.praying_mantis.name",
+			"desc_key": "species.praying_mantis.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"seeds",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#a0c858",
+					"#587828"
+				],
+				"features": [
+					"antennae"
+				]
+			}
+		},
+		{
+			"id": "dung_beetle",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.dung_beetle.name",
+			"desc_key": "species.dung_beetle.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"soil_formation",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#384058",
+					"#5878a0"
+				]
+			}
+		},
+		{
+			"id": "ladybird",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.ladybird.name",
+			"desc_key": "species.ladybird.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"pollination"
+				]
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#e04830",
+					"#281818"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "stag_beetle",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.stag_beetle.name",
+			"desc_key": "species.stag_beetle.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#603828",
+					"#281008"
+				],
+				"features": [
+					"horns"
+				]
+			}
+		},
+		{
+			"id": "water_strider",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.water_strider.name",
+			"desc_key": "species.water_strider.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"tidal_wetlands"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "spider",
+				"colors": [
+					"#586858",
+					"#283828"
+				]
+			}
+		},
+		{
+			"id": "cicada",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.cicada.name",
+			"desc_key": "species.cicada.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"seeds",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "butterfly",
+				"colors": [
+					"#e07838",
+					"#383838"
+				],
+				"features": [
+					"narrow"
+				]
+			}
+		},
+		{
+			"id": "monarch",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.monarch.name",
+			"desc_key": "species.monarch.desc",
+			"requires": {
+				"nodes": [
+					"pollination",
+					"seeds"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "butterfly",
+				"colors": [
+					"#f08828",
+					"#281810"
+				]
+			}
+		},
+		{
+			"id": "hawk_moth",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.hawk_moth.name",
+			"desc_key": "species.hawk_moth.desc",
+			"requires": {
+				"nodes": [
+					"pollination",
+					"vascular_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "butterfly",
+				"colors": [
+					"#a08878",
+					"#e08898"
+				]
+			}
+		},
+		{
+			"id": "bumblebee",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.bumblebee.name",
+			"desc_key": "species.bumblebee.desc",
+			"requires": {
+				"nodes": [
+					"pollination",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#f0c040",
+					"#382818"
+				],
+				"features": [
+					"wings"
+				]
+			}
+		},
+		{
+			"id": "mosquito",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.mosquito.name",
+			"desc_key": "species.mosquito.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"tidal_wetlands"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#787070",
+					"#403838"
+				],
+				"features": [
+					"wings"
+				]
+			}
+		},
+		{
+			"id": "snail",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.snail.name",
+			"desc_key": "species.snail.desc",
+			"requires": {
+				"nodes": [
+					"land_plants",
+					"soil_formation"
+				]
+			},
+			"art": {
+				"shape": "shell",
+				"colors": [
+					"#c89860",
+					"#907858"
+				],
+				"features": [
+					"foot"
+				]
+			}
+		},
+		{
+			"id": "earthworm",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.earthworm.name",
+			"desc_key": "species.earthworm.desc",
+			"requires": {
+				"nodes": [
+					"soil_formation"
+				]
+			},
+			"art": {
+				"shape": "worm",
+				"colors": [
+					"#d08878",
+					"#985048"
+				]
+			}
+		},
+		{
+			"id": "mudskipper",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.mudskipper.name",
+			"desc_key": "species.mudskipper.desc",
+			"requires": {
+				"nodes": [
+					"amphibians",
+					"tidal_wetlands"
+				],
+				"biomes": {
+					"coastal_shallows": 1,
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#a09068",
+					"#585038"
+				]
+			}
+		},
+		{
+			"id": "eel",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.eel.name",
+			"desc_key": "species.eel.desc",
+			"requires": {
+				"nodes": [
+					"amphibians",
+					"food_webs"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "snake",
+				"colors": [
+					"#586848",
+					"#283018"
+				]
+			}
+		},
+		{
+			"id": "poison_dart_frog",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.poison_dart_frog.name",
+			"desc_key": "species.poison_dart_frog.desc",
+			"requires": {
+				"nodes": [
+					"amphibians",
+					"arthropods"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "frog",
+				"colors": [
+					"#3078e0",
+					"#101828"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "toad",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.toad.name",
+			"desc_key": "species.toad.desc",
+			"requires": {
+				"nodes": [
+					"amphibians",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "frog",
+				"colors": [
+					"#988058",
+					"#584828"
+				]
+			}
+		},
+		{
+			"id": "glass_frog",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.glass_frog.name",
+			"desc_key": "species.glass_frog.desc",
+			"requires": {
+				"nodes": [
+					"amphibians",
+					"vascular_plants"
+				],
+				"biomes": {
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "frog",
+				"colors": [
+					"#b8f0a8",
+					"#e86878"
+				]
+			}
+		},
+		{
+			"id": "aurelia_mirror_beetle",
+			"category": "animals",
+			"era_id": "land_colonization",
+			"name_key": "species.aurelia_mirror_beetle.name",
+			"desc_key": "species.aurelia_mirror_beetle.desc",
+			"requires": {
+				"nodes": [
+					"arthropods",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"grassland": 1
+				},
+				"planet": "aurelia"
+			},
+			"rare": true,
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#f0e0a0",
+					"#c0a048"
+				]
+			}
+		},
+		{
+			"id": "nox_ghostcap",
+			"category": "fungi",
+			"era_id": "land_colonization",
+			"name_key": "species.nox_ghostcap.name",
+			"desc_key": "species.nox_ghostcap.desc",
+			"requires": {
+				"nodes": [
+					"soil_formation",
+					"terrestrial_ecosystems"
+				],
+				"biomes": {
+					"forest": 1
+				},
+				"planet": "nox"
+			},
+			"rare": true,
+			"art": {
+				"shape": "mushroom",
+				"colors": [
+					"#a0e8f0",
+					"#687898"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "gecko",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.gecko.name",
+			"desc_key": "species.gecko.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#a8d068",
+					"#e88848"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "desert_tortoise",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.desert_tortoise.name",
+			"desc_key": "species.desert_tortoise.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "turtle",
+				"colors": [
+					"#b89858",
+					"#705830"
+				]
+			}
+		},
+		{
+			"id": "sidewinder",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.sidewinder.name",
+			"desc_key": "species.sidewinder.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"predator_prey"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "snake",
+				"colors": [
+					"#e0c088",
+					"#a07040"
+				],
+				"features": [
+					"stripes"
+				]
+			}
+		},
+		{
+			"id": "crocodile",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.crocodile.name",
+			"desc_key": "species.crocodile.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"predator_prey"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#587048",
+					"#303820"
+				],
+				"features": [
+					"spines"
+				]
+			}
+		},
+		{
+			"id": "chameleon",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.chameleon.name",
+			"desc_key": "species.chameleon.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#58c868",
+					"#f0b838"
+				]
+			}
+		},
+		{
+			"id": "tuatara",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.tuatara.name",
+			"desc_key": "species.tuatara.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"herd_migration"
+				],
+				"biomes": {
+					"coastal_shallows": 2,
+					"highlands": 1
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#909070",
+					"#585840"
+				],
+				"features": [
+					"spines"
+				]
+			}
+		},
+		{
+			"id": "sauropod",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.sauropod.name",
+			"desc_key": "species.sauropod.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"herd_migration"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "dino",
+				"colors": [
+					"#789080",
+					"#485850"
+				]
+			}
+		},
+		{
+			"id": "raptor",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.raptor.name",
+			"desc_key": "species.raptor.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"predator_prey"
+				],
+				"biomes": {
+					"grassland": 1,
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "biped",
+				"colors": [
+					"#a87848",
+					"#504878"
+				]
+			}
+		},
+		{
+			"id": "pterosaur",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.pterosaur.name",
+			"desc_key": "species.pterosaur.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"predator_prey"
+				],
+				"biomes": {
+					"coastal_shallows": 3,
+					"highlands": 1
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "bat",
+				"colors": [
+					"#b89070",
+					"#e07040"
+				]
+			}
+		},
+		{
+			"id": "ichthyosaur",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.ichthyosaur.name",
+			"desc_key": "species.ichthyosaur.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#5878a0",
+					"#b0c8d8"
+				]
+			}
+		},
+		{
+			"id": "water_lily",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.water_lily.name",
+			"desc_key": "species.water_lily.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#f8f0f4",
+					"#f0d048"
+				]
+			}
+		},
+		{
+			"id": "orchid",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.orchid.name",
+			"desc_key": "species.orchid.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"pollination"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#d878d0",
+					"#f8f0a0"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "sunflower",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.sunflower.name",
+			"desc_key": "species.sunflower.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#f8c820",
+					"#683818"
+				]
+			}
+		},
+		{
+			"id": "oak",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.oak.name",
+			"desc_key": "species.oak.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "tree",
+				"colors": [
+					"#589040",
+					"#604028"
+				]
+			}
+		},
+		{
+			"id": "bamboo",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.bamboo.name",
+			"desc_key": "species.bamboo.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"herd_migration"
+				],
+				"biomes": {
+					"forest": 1,
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "grass",
+				"colors": [
+					"#88b848",
+					"#587828"
+				]
+			}
+		},
+		{
+			"id": "saguaro",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.saguaro.name",
+			"desc_key": "species.saguaro.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "cactus",
+				"colors": [
+					"#589058",
+					"#f8f0e0"
+				]
+			}
+		},
+		{
+			"id": "venus_flytrap",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.venus_flytrap.name",
+			"desc_key": "species.venus_flytrap.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"predator_prey"
+				],
+				"biomes": {
+					"wetlands": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#e85860",
+					"#78c050"
+				]
+			}
+		},
+		{
+			"id": "edelweiss",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.edelweiss.name",
+			"desc_key": "species.edelweiss.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#f8f8f0",
+					"#e8d068"
+				]
+			}
+		},
+		{
+			"id": "mangrove",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.mangrove.name",
+			"desc_key": "species.mangrove.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"tidal_wetlands"
+				],
+				"biomes": {
+					"coastal_shallows": 1,
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "tree",
+				"colors": [
+					"#488858",
+					"#685040"
+				]
+			}
+		},
+		{
+			"id": "seagrass",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.seagrass.name",
+			"desc_key": "species.seagrass.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "grass",
+				"colors": [
+					"#48a070",
+					"#287050"
+				]
+			}
+		},
+		{
+			"id": "rose_of_jericho",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.rose_of_jericho.name",
+			"desc_key": "species.rose_of_jericho.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"vascular_plants"
+				],
+				"biomes": {
+					"desert": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "colony",
+				"colors": [
+					"#a89058",
+					"#688048"
+				]
+			}
+		},
+		{
+			"id": "puffin",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.puffin.name",
+			"desc_key": "species.puffin.desc",
+			"requires": {
+				"nodes": [
+					"birds"
+				],
+				"biomes": {
+					"coastal_shallows": 1,
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#202830",
+					"#f08030"
+				]
+			}
+		},
+		{
+			"id": "hummingbird",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.hummingbird.name",
+			"desc_key": "species.hummingbird.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"flowering_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#28b878",
+					"#e03868"
+				]
+			}
+		},
+		{
+			"id": "eagle",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.eagle.name",
+			"desc_key": "species.eagle.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"predator_prey"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#684828",
+					"#f0f0e8"
+				]
+			}
+		},
+		{
+			"id": "owl",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.owl.name",
+			"desc_key": "species.owl.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"predator_prey"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#a08058",
+					"#e8d8b8"
+				],
+				"features": [
+					"ears"
+				]
+			}
+		},
+		{
+			"id": "penguin",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.penguin.name",
+			"desc_key": "species.penguin.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 2
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#202838",
+					"#f8f8f8"
+				]
+			}
+		},
+		{
+			"id": "arctic_tern",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.arctic_tern.name",
+			"desc_key": "species.arctic_tern.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#e8f0f8",
+					"#303840"
+				]
+			}
+		},
+		{
+			"id": "crane",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.crane.name",
+			"desc_key": "species.crane.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "tall_bird",
+				"colors": [
+					"#e0e4e8",
+					"#c83030"
+				]
+			}
+		},
+		{
+			"id": "ostrich",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.ostrich.name",
+			"desc_key": "species.ostrich.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"herd_migration"
+				],
+				"biomes": {
+					"grassland": 1,
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "tall_bird",
+				"colors": [
+					"#302828",
+					"#e8b0a0"
+				]
+			}
+		},
+		{
+			"id": "platypus",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.platypus.name",
+			"desc_key": "species.platypus.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"amniotic_egg"
+				],
+				"biomes": {
+					"wetlands": 2,
+					"coastal_shallows": 1
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#785038",
+					"#404850"
+				],
+				"features": [
+					"small"
+				]
+			}
+		},
+		{
+			"id": "kangaroo",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.kangaroo.name",
+			"desc_key": "species.kangaroo.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "biped",
+				"colors": [
+					"#b88058",
+					"#e8c8a0"
+				]
+			}
+		},
+		{
+			"id": "bat",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.bat.name",
+			"desc_key": "species.bat.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"nervous_systems"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "bat",
+				"colors": [
+					"#584848",
+					"#907068"
+				]
+			}
+		},
+		{
+			"id": "hedgehog",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.hedgehog.name",
+			"desc_key": "species.hedgehog.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#706050",
+					"#d8c0a0"
+				],
+				"features": [
+					"spines",
+					"small"
+				]
+			}
+		},
+		{
+			"id": "beaver",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.beaver.name",
+			"desc_key": "species.beaver.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#785030",
+					"#403028"
+				],
+				"features": [
+					"small"
+				]
+			}
+		},
+		{
+			"id": "otter",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.otter.name",
+			"desc_key": "species.otter.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#886048",
+					"#d8c0a0"
+				],
+				"features": [
+					"small"
+				]
+			}
+		},
+		{
+			"id": "camel",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.camel.name",
+			"desc_key": "species.camel.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#d0a060",
+					"#906838"
+				],
+				"features": [
+					"hump"
+				]
+			}
+		},
+		{
+			"id": "fennec",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.fennec.name",
+			"desc_key": "species.fennec.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#f0d8a8",
+					"#b88850"
+				],
+				"features": [
+					"long_ears",
+					"bushy",
+					"small"
+				]
+			}
+		},
+		{
+			"id": "ibex",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.ibex.name",
+			"desc_key": "species.ibex.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#a08868",
+					"#504030"
+				],
+				"features": [
+					"horns"
+				]
+			}
+		},
+		{
+			"id": "snow_leopard",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.snow_leopard.name",
+			"desc_key": "species.snow_leopard.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"predator_prey"
+				],
+				"biomes": {
+					"highlands": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#d8d8d8",
+					"#484848"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "wolf",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.wolf.name",
+			"desc_key": "species.wolf.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"predator_prey"
+				],
+				"biomes": {
+					"forest": 1,
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#808890",
+					"#404850"
+				],
+				"features": [
+					"ears",
+					"bushy"
+				]
+			}
+		},
+		{
+			"id": "bison",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.bison.name",
+			"desc_key": "species.bison.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"herd_migration"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#684028",
+					"#382018"
+				],
+				"features": [
+					"horns",
+					"heavy",
+					"mane"
+				]
+			}
+		},
+		{
+			"id": "cheetah",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.cheetah.name",
+			"desc_key": "species.cheetah.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"predator_prey"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#f0c060",
+					"#302010"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "giraffe",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.giraffe.name",
+			"desc_key": "species.giraffe.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"herd_migration"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#f0c878",
+					"#a05828"
+				],
+				"features": [
+					"long_neck",
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "mammoth",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.mammoth.name",
+			"desc_key": "species.mammoth.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"herd_migration",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"grassland": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#885838",
+					"#f0e8d8"
+				],
+				"features": [
+					"trunk",
+					"heavy",
+					"tusks"
+				]
+			}
+		},
+		{
+			"id": "sloth",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.sloth.name",
+			"desc_key": "species.sloth.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "ape",
+				"colors": [
+					"#a09070",
+					"#605038"
+				]
+			}
+		},
+		{
+			"id": "polar_bear",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.polar_bear.name",
+			"desc_key": "species.polar_bear.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#f4f4ec",
+					"#404048"
+				],
+				"features": [
+					"heavy",
+					"ears"
+				]
+			}
+		},
+		{
+			"id": "clownfish",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.clownfish.name",
+			"desc_key": "species.clownfish.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#f87828",
+					"#f8f8f8"
+				],
+				"features": [
+					"stripes"
+				]
+			}
+		},
+		{
+			"id": "seahorse",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.seahorse.name",
+			"desc_key": "species.seahorse.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "seahorse",
+				"colors": [
+					"#f0b848",
+					"#b87028"
+				]
+			}
+		},
+		{
+			"id": "manta_ray",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.manta_ray.name",
+			"desc_key": "species.manta_ray.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "ray",
+				"colors": [
+					"#384860",
+					"#d8e0e8"
+				]
+			}
+		},
+		{
+			"id": "great_white_shark",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.great_white_shark.name",
+			"desc_key": "species.great_white_shark.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs",
+					"predator_prey"
+				]
+			},
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#8898a8",
+					"#e8ecf0"
+				],
+				"features": [
+					"shark"
+				]
+			}
+		},
+		{
+			"id": "sea_turtle",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.sea_turtle.name",
+			"desc_key": "species.sea_turtle.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "turtle",
+				"colors": [
+					"#58987a",
+					"#785838"
+				]
+			}
+		},
+		{
+			"id": "blue_whale",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.blue_whale.name",
+			"desc_key": "species.blue_whale.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"plankton_blooms",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"coastal_shallows": 3
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "whale",
+				"colors": [
+					"#5088b0",
+					"#b0d0e0"
+				]
+			}
+		},
+		{
+			"id": "raven",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.raven.name",
+			"desc_key": "species.raven.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"complex_brains"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#202028",
+					"#4858a0"
+				]
+			}
+		},
+		{
+			"id": "elephant",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.elephant.name",
+			"desc_key": "species.elephant.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"complex_brains"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#909098",
+					"#f0ece0"
+				],
+				"features": [
+					"trunk",
+					"heavy",
+					"tusks"
+				]
+			}
+		},
+		{
+			"id": "dolphin",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.dolphin.name",
+			"desc_key": "species.dolphin.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"complex_brains"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#7898b8",
+					"#d8e4ec"
+				],
+				"features": [
+					"shark"
+				]
+			}
+		},
+		{
+			"id": "octopus",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.octopus.name",
+			"desc_key": "species.octopus.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs",
+					"complex_brains"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "octopus",
+				"colors": [
+					"#d86058",
+					"#f0a888"
+				]
+			}
+		},
+		{
+			"id": "parrot",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.parrot.name",
+			"desc_key": "species.parrot.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"complex_brains"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#e03830",
+					"#3078d8"
+				],
+				"features": [
+					"crest"
+				]
+			}
+		},
+		{
+			"id": "thalassa_lantern",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.thalassa_lantern.name",
+			"desc_key": "species.thalassa_lantern.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs",
+					"complex_brains"
+				],
+				"biomes": {
+					"coastal_shallows": 2
+				},
+				"planet": "thalassa"
+			},
+			"rare": true,
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#2868a0",
+					"#b0fff0"
+				],
+				"features": [
+					"lantern"
+				]
+			}
+		},
+		{
+			"id": "thalassa_reefback",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.thalassa_reefback.name",
+			"desc_key": "species.thalassa_reefback.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs",
+					"herd_migration"
+				],
+				"biomes": {
+					"coastal_shallows": 3
+				},
+				"planet": "thalassa"
+			},
+			"rare": true,
+			"art": {
+				"shape": "turtle",
+				"colors": [
+					"#3888a0",
+					"#f08878"
+				]
+			}
+		},
+		{
+			"id": "crucible_emberback",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.crucible_emberback.name",
+			"desc_key": "species.crucible_emberback.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"predator_prey"
+				],
+				"biomes": {
+					"desert": 2
+				},
+				"planet": "crucible"
+			},
+			"rare": true,
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#483030",
+					"#ff7030"
+				],
+				"features": [
+					"spines"
+				]
+			}
+		},
+		{
+			"id": "verdant_skybloom",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.verdant_skybloom.name",
+			"desc_key": "species.verdant_skybloom.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"pollination"
+				],
+				"biomes": {
+					"forest": 2
+				},
+				"planet": "verdant"
+			},
+			"rare": true,
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#a8f070",
+					"#ffe070"
+				]
+			}
+		},
+		{
+			"id": "verdant_mossdeer",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.verdant_mossdeer.name",
+			"desc_key": "species.verdant_mossdeer.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"herd_migration"
+				],
+				"biomes": {
+					"forest": 2
+				},
+				"planet": "verdant"
+			},
+			"rare": true,
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#589048",
+					"#a8d068"
+				],
+				"features": [
+					"antlers"
+				]
+			}
+		},
+		{
+			"id": "kryos_ice_moth",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.kryos_ice_moth.name",
+			"desc_key": "species.kryos_ice_moth.desc",
+			"requires": {
+				"nodes": [
+					"pollination",
+					"arthropods"
+				],
+				"biomes": {
+					"highlands": 1
+				},
+				"planet": "kryos"
+			},
+			"rare": true,
+			"art": {
+				"shape": "butterfly",
+				"colors": [
+					"#c8f0ff",
+					"#88b0f0"
+				]
+			}
+		},
+		{
+			"id": "kryos_frostmane",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.kryos_frostmane.name",
+			"desc_key": "species.kryos_frostmane.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"highlands": 2
+				},
+				"planet": "kryos"
+			},
+			"rare": true,
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#e0ecf8",
+					"#80a8d8"
+				],
+				"features": [
+					"mane",
+					"heavy"
+				]
+			}
+		},
+		{
+			"id": "ventus_kite",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.ventus_kite.name",
+			"desc_key": "species.ventus_kite.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"highlands": 2
+				},
+				"planet": "ventus"
+			},
+			"rare": true,
+			"art": {
+				"shape": "ray",
+				"colors": [
+					"#c0c8e0",
+					"#f0b868"
+				]
+			}
+		},
+		{
+			"id": "ventus_anchor_grass",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.ventus_anchor_grass.name",
+			"desc_key": "species.ventus_anchor_grass.desc",
+			"requires": {
+				"nodes": [
+					"seeds",
+					"flowering_plants"
+				],
+				"biomes": {
+					"grassland": 2
+				},
+				"planet": "ventus"
+			},
+			"rare": true,
+			"art": {
+				"shape": "grass",
+				"colors": [
+					"#b0c070",
+					"#787850"
+				]
+			}
+		},
+		{
+			"id": "aurelia_goldwing",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.aurelia_goldwing.name",
+			"desc_key": "species.aurelia_goldwing.desc",
+			"requires": {
+				"nodes": [
+					"pollination",
+					"birds"
+				],
+				"biomes": {
+					"grassland": 1
+				},
+				"planet": "aurelia"
+			},
+			"rare": true,
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#f8d048",
+					"#b08020"
+				],
+				"features": [
+					"crest"
+				]
+			}
+		},
+		{
+			"id": "nox_night_bloom",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.nox_night_bloom.name",
+			"desc_key": "species.nox_night_bloom.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"forest": 1
+				},
+				"planet": "nox"
+			},
+			"rare": true,
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#7858c8",
+					"#70f0e0"
+				]
+			}
+		},
+		{
+			"id": "nox_whisperer",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.nox_whisperer.name",
+			"desc_key": "species.nox_whisperer.desc",
+			"requires": {
+				"nodes": [
+					"nervous_systems",
+					"predator_prey"
+				],
+				"biomes": {
+					"forest": 2
+				},
+				"planet": "nox"
+			},
+			"rare": true,
+			"art": {
+				"shape": "bat",
+				"colors": [
+					"#483868",
+					"#a090e0"
+				]
+			}
+		},
+		{
+			"id": "giant_squid",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.giant_squid.name",
+			"desc_key": "species.giant_squid.desc",
+			"requires": {
+				"nodes": [
+					"multicellularity",
+					"food_webs",
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 3
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "octopus",
+				"colors": [
+					"#d85848",
+					"#801818"
+				]
+			}
+		},
+		{
+			"id": "welwitschia",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.welwitschia.name",
+			"desc_key": "species.welwitschia.desc",
+			"requires": {
+				"nodes": [
+					"seeds",
+					"amniotic_egg"
+				],
+				"biomes": {
+					"desert": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "fern",
+				"colors": [
+					"#90985a",
+					"#58502a"
+				]
+			}
+		},
+		{
+			"id": "komodo_dragon",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.komodo_dragon.name",
+			"desc_key": "species.komodo_dragon.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"predator_prey"
+				],
+				"biomes": {
+					"coastal_shallows": 3
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#787860",
+					"#404030"
+				]
+			}
+		},
+		{
+			"id": "flying_dragon",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.flying_dragon.name",
+			"desc_key": "species.flying_dragon.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#a87848",
+					"#e8a838"
+				],
+				"features": [
+					"spines"
+				]
+			}
+		},
+		{
+			"id": "python",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.python.name",
+			"desc_key": "species.python.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"predator_prey"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "snake",
+				"colors": [
+					"#a88848",
+					"#483818"
+				],
+				"features": [
+					"stripes"
+				]
+			}
+		},
+		{
+			"id": "cobra",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.cobra.name",
+			"desc_key": "species.cobra.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"predator_prey"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "snake",
+				"colors": [
+					"#685840",
+					"#d8c078"
+				]
+			}
+		},
+		{
+			"id": "thorny_devil",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.thorny_devil.name",
+			"desc_key": "species.thorny_devil.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#d8a058",
+					"#885028"
+				],
+				"features": [
+					"spines"
+				]
+			}
+		},
+		{
+			"id": "stegosaurus",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.stegosaurus.name",
+			"desc_key": "species.stegosaurus.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"herd_migration"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "dino",
+				"colors": [
+					"#788848",
+					"#c87838"
+				],
+				"features": [
+					"plates"
+				]
+			}
+		},
+		{
+			"id": "triceratops",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.triceratops.name",
+			"desc_key": "species.triceratops.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"herd_migration",
+					"predator_prey"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#887858",
+					"#504030"
+				],
+				"features": [
+					"horns",
+					"heavy"
+				]
+			}
+		},
+		{
+			"id": "tyrannosaurus",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.tyrannosaurus.name",
+			"desc_key": "species.tyrannosaurus.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"predator_prey",
+					"herd_migration"
+				],
+				"biomes": {
+					"grassland": 2,
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "biped",
+				"colors": [
+					"#705838",
+					"#a88048"
+				]
+			}
+		},
+		{
+			"id": "archaeopteryx",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.archaeopteryx.name",
+			"desc_key": "species.archaeopteryx.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"birds"
+				],
+				"biomes": {
+					"forest": 2,
+					"highlands": 1
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#384858",
+					"#a86838"
+				]
+			}
+		},
+		{
+			"id": "plesiosaur",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.plesiosaur.name",
+			"desc_key": "species.plesiosaur.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 2
+				}
+			},
+			"art": {
+				"shape": "dino",
+				"colors": [
+					"#587890",
+					"#a8c0c8"
+				]
+			}
+		},
+		{
+			"id": "magnolia",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.magnolia.name",
+			"desc_key": "species.magnolia.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#f8e0e8",
+					"#c87898"
+				]
+			}
+		},
+		{
+			"id": "rafflesia",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.rafflesia.name",
+			"desc_key": "species.rafflesia.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"pollination"
+				],
+				"biomes": {
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#b83828",
+					"#f0c8a8"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "baobab",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.baobab.name",
+			"desc_key": "species.baobab.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"herd_migration"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "tree",
+				"colors": [
+					"#88a058",
+					"#a08068"
+				],
+				"features": [
+					"thick"
+				]
+			}
+		},
+		{
+			"id": "acacia",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.acacia.name",
+			"desc_key": "species.acacia.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"predator_prey"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "tree",
+				"colors": [
+					"#90a848",
+					"#785838"
+				]
+			}
+		},
+		{
+			"id": "maple",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.maple.name",
+			"desc_key": "species.maple.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "tree",
+				"colors": [
+					"#e06838",
+					"#684030"
+				]
+			}
+		},
+		{
+			"id": "birch",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.birch.name",
+			"desc_key": "species.birch.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"migratory_instinct"
+				]
+			},
+			"art": {
+				"shape": "tree",
+				"colors": [
+					"#a0c868",
+					"#f0ece0"
+				]
+			}
+		},
+		{
+			"id": "sundew",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.sundew.name",
+			"desc_key": "species.sundew.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"predator_prey"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#d85868",
+					"#98c858"
+				],
+				"features": [
+					"spots"
+				]
+			}
+		},
+		{
+			"id": "lotus",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.lotus.name",
+			"desc_key": "species.lotus.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"pollination"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#f0a8c8",
+					"#f8e078"
+				]
+			}
+		},
+		{
+			"id": "tumbleweed",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.tumbleweed.name",
+			"desc_key": "species.tumbleweed.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "colony",
+				"colors": [
+					"#c0a068",
+					"#806838"
+				]
+			}
+		},
+		{
+			"id": "aloe",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.aloe.name",
+			"desc_key": "species.aloe.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "fern",
+				"colors": [
+					"#78a888",
+					"#d87848"
+				]
+			}
+		},
+		{
+			"id": "lavender",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.lavender.name",
+			"desc_key": "species.lavender.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"pollination"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "grass",
+				"colors": [
+					"#9878d8",
+					"#688858"
+				]
+			}
+		},
+		{
+			"id": "gentian",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.gentian.name",
+			"desc_key": "species.gentian.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#3858d8",
+					"#e8e8a0"
+				]
+			}
+		},
+		{
+			"id": "cushion_plant",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.cushion_plant.name",
+			"desc_key": "species.cushion_plant.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "moss",
+				"colors": [
+					"#78a068",
+					"#e8a8c8"
+				]
+			}
+		},
+		{
+			"id": "swift",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.swift.name",
+			"desc_key": "species.swift.desc",
+			"requires": {
+				"nodes": [
+					"birds"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#485058",
+					"#888078"
+				]
+			}
+		},
+		{
+			"id": "albatross",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.albatross.name",
+			"desc_key": "species.albatross.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"coastal_shallows": 2
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#f0f0f0",
+					"#484848"
+				]
+			}
+		},
+		{
+			"id": "flamingo",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.flamingo.name",
+			"desc_key": "species.flamingo.desc",
+			"requires": {
+				"nodes": [
+					"birds"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "tall_bird",
+				"colors": [
+					"#f898a8",
+					"#e05878"
+				]
+			}
+		},
+		{
+			"id": "peafowl",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.peafowl.name",
+			"desc_key": "species.peafowl.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"flowering_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#2868b8",
+					"#38a878"
+				],
+				"features": [
+					"crest"
+				]
+			}
+		},
+		{
+			"id": "woodpecker",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.woodpecker.name",
+			"desc_key": "species.woodpecker.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"vascular_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#303030",
+					"#e03830"
+				],
+				"features": [
+					"crest"
+				]
+			}
+		},
+		{
+			"id": "vulture",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.vulture.name",
+			"desc_key": "species.vulture.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"predator_prey"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#584838",
+					"#e0a890"
+				]
+			}
+		},
+		{
+			"id": "condor",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.condor.name",
+			"desc_key": "species.condor.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"predator_prey"
+				],
+				"biomes": {
+					"highlands": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#282828",
+					"#f0f0f0"
+				]
+			}
+		},
+		{
+			"id": "kiwi",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.kiwi.name",
+			"desc_key": "species.kiwi.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"nervous_systems"
+				],
+				"biomes": {
+					"forest": 2,
+					"highlands": 1
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#886848",
+					"#d8c0a0"
+				]
+			}
+		},
+		{
+			"id": "echidna",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.echidna.name",
+			"desc_key": "species.echidna.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"amniotic_egg"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#685038",
+					"#d8c090"
+				],
+				"features": [
+					"spines",
+					"small"
+				]
+			}
+		},
+		{
+			"id": "koala",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.koala.name",
+			"desc_key": "species.koala.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"flowering_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#a0a0a8",
+					"#404048"
+				],
+				"features": [
+					"ears",
+					"small"
+				]
+			}
+		},
+		{
+			"id": "squirrel",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.squirrel.name",
+			"desc_key": "species.squirrel.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#d07838",
+					"#f0d8b0"
+				],
+				"features": [
+					"bushy",
+					"small"
+				]
+			}
+		},
+		{
+			"id": "hare",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.hare.name",
+			"desc_key": "species.hare.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#b09070",
+					"#f0e8d8"
+				],
+				"features": [
+					"long_ears",
+					"small"
+				]
+			}
+		},
+		{
+			"id": "deer",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.deer.name",
+			"desc_key": "species.deer.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"herd_migration"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#a86838",
+					"#e8d0a8"
+				],
+				"features": [
+					"antlers"
+				]
+			}
+		},
+		{
+			"id": "moose",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.moose.name",
+			"desc_key": "species.moose.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#584030",
+					"#a08868"
+				],
+				"features": [
+					"antlers",
+					"heavy"
+				]
+			}
+		},
+		{
+			"id": "zebra",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.zebra.name",
+			"desc_key": "species.zebra.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"herd_migration"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#f0f0f0",
+					"#202020"
+				],
+				"features": [
+					"stripes"
+				]
+			}
+		},
+		{
+			"id": "lion",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.lion.name",
+			"desc_key": "species.lion.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"predator_prey"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#d8a850",
+					"#885020"
+				],
+				"features": [
+					"mane"
+				]
+			}
+		},
+		{
+			"id": "rhino",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.rhino.name",
+			"desc_key": "species.rhino.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"herd_migration"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#888890",
+					"#585860"
+				],
+				"features": [
+					"horns",
+					"heavy"
+				]
+			}
+		},
+		{
+			"id": "hippo",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.hippo.name",
+			"desc_key": "species.hippo.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#907078",
+					"#d8a0a0"
+				],
+				"features": [
+					"heavy"
+				]
+			}
+		},
+		{
+			"id": "tiger",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.tiger.name",
+			"desc_key": "species.tiger.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"predator_prey"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#f08830",
+					"#281810"
+				],
+				"features": [
+					"stripes"
+				]
+			}
+		},
+		{
+			"id": "bear",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.bear.name",
+			"desc_key": "species.bear.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"predator_prey"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#785030",
+					"#c0986a"
+				],
+				"features": [
+					"heavy",
+					"ears"
+				]
+			}
+		},
+		{
+			"id": "red_panda",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.red_panda.name",
+			"desc_key": "species.red_panda.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"flowering_plants"
+				],
+				"biomes": {
+					"forest": 2,
+					"highlands": 1
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#c85828",
+					"#f0e0d0"
+				],
+				"features": [
+					"bushy",
+					"ears",
+					"small"
+				]
+			}
+		},
+		{
+			"id": "meerkat",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.meerkat.name",
+			"desc_key": "species.meerkat.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#d0b088",
+					"#604838"
+				],
+				"features": [
+					"small"
+				]
+			}
+		},
+		{
+			"id": "jerboa",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.jerboa.name",
+			"desc_key": "species.jerboa.desc",
+			"requires": {
+				"nodes": [
+					"mammals"
+				],
+				"biomes": {
+					"desert": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#e0c090",
+					"#a07848"
+				],
+				"features": [
+					"long_ears",
+					"small"
+				]
+			}
+		},
+		{
+			"id": "naked_mole_rat",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.naked_mole_rat.name",
+			"desc_key": "species.naked_mole_rat.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"nervous_systems"
+				],
+				"biomes": {
+					"desert": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#e8b8a8",
+					"#c08078"
+				],
+				"features": [
+					"small"
+				]
+			}
+		},
+		{
+			"id": "yak",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.yak.name",
+			"desc_key": "species.yak.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"herd_migration"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#403028",
+					"#b0a090"
+				],
+				"features": [
+					"horns",
+					"heavy"
+				]
+			}
+		},
+		{
+			"id": "seal",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.seal.name",
+			"desc_key": "species.seal.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "whale",
+				"colors": [
+					"#8890a0",
+					"#d0d8e0"
+				]
+			}
+		},
+		{
+			"id": "walrus",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.walrus.name",
+			"desc_key": "species.walrus.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"coastal_shallows": 2
+				}
+			},
+			"art": {
+				"shape": "whale",
+				"colors": [
+					"#a07058",
+					"#f0e8d8"
+				],
+				"features": [
+					"tusks"
+				]
+			}
+		},
+		{
+			"id": "narwhal",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.narwhal.name",
+			"desc_key": "species.narwhal.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"migratory_instinct"
+				],
+				"biomes": {
+					"coastal_shallows": 3
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "whale",
+				"colors": [
+					"#90a0b0",
+					"#e0e8f0"
+				],
+				"features": [
+					"horn"
+				]
+			}
+		},
+		{
+			"id": "sperm_whale",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.sperm_whale.name",
+			"desc_key": "species.sperm_whale.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"nervous_systems"
+				],
+				"biomes": {
+					"coastal_shallows": 2
+				}
+			},
+			"art": {
+				"shape": "whale",
+				"colors": [
+					"#607080",
+					"#a0b0c0"
+				]
+			}
+		},
+		{
+			"id": "electric_eel",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.electric_eel.name",
+			"desc_key": "species.electric_eel.desc",
+			"requires": {
+				"nodes": [
+					"nervous_systems",
+					"predator_prey"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "snake",
+				"colors": [
+					"#486058",
+					"#f0d048"
+				]
+			}
+		},
+		{
+			"id": "archerfish",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.archerfish.name",
+			"desc_key": "species.archerfish.desc",
+			"requires": {
+				"nodes": [
+					"nervous_systems",
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 1,
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#d0d8c0",
+					"#384038"
+				],
+				"features": [
+					"stripes"
+				]
+			}
+		},
+		{
+			"id": "anglerfish",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.anglerfish.name",
+			"desc_key": "species.anglerfish.desc",
+			"requires": {
+				"nodes": [
+					"nervous_systems",
+					"predator_prey",
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 3
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#483848",
+					"#90f0e0"
+				],
+				"features": [
+					"lantern"
+				]
+			}
+		},
+		{
+			"id": "mantis_shrimp",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.mantis_shrimp.name",
+			"desc_key": "species.mantis_shrimp.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs",
+					"nervous_systems"
+				],
+				"biomes": {
+					"coastal_shallows": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "crab",
+				"colors": [
+					"#38b878",
+					"#f07848"
+				]
+			}
+		},
+		{
+			"id": "hermit_crab",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.hermit_crab.name",
+			"desc_key": "species.hermit_crab.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "crab",
+				"colors": [
+					"#e88858",
+					"#c0a888"
+				]
+			}
+		},
+		{
+			"id": "giant_clam",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.giant_clam.name",
+			"desc_key": "species.giant_clam.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 1
+				}
+			},
+			"art": {
+				"shape": "clam",
+				"colors": [
+					"#5890c8",
+					"#9858c8"
+				]
+			}
+		},
+		{
+			"id": "sea_dragon",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.sea_dragon.name",
+			"desc_key": "species.sea_dragon.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs"
+				],
+				"biomes": {
+					"coastal_shallows": 3
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "seahorse",
+				"colors": [
+					"#c8c048",
+					"#688838"
+				],
+				"features": [
+					"spines"
+				]
+			}
+		},
+		{
+			"id": "chimpanzee",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.chimpanzee.name",
+			"desc_key": "species.chimpanzee.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"complex_brains"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "ape",
+				"colors": [
+					"#383030",
+					"#c09878"
+				]
+			}
+		},
+		{
+			"id": "gorilla",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.gorilla.name",
+			"desc_key": "species.gorilla.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"complex_brains"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "ape",
+				"colors": [
+					"#282830",
+					"#707078"
+				]
+			}
+		},
+		{
+			"id": "orangutan",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.orangutan.name",
+			"desc_key": "species.orangutan.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"complex_brains",
+					"flowering_plants"
+				],
+				"biomes": {
+					"forest": 1
+				}
+			},
+			"art": {
+				"shape": "ape",
+				"colors": [
+					"#c86028",
+					"#785040"
+				]
+			}
+		},
+		{
+			"id": "toolmaker_crow",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.toolmaker_crow.name",
+			"desc_key": "species.toolmaker_crow.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"complex_brains",
+					"nervous_systems"
+				],
+				"biomes": {
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#181820",
+					"#5868a0"
+				]
+			}
+		},
+		{
+			"id": "thalassa_tidewalker",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.thalassa_tidewalker.name",
+			"desc_key": "species.thalassa_tidewalker.desc",
+			"requires": {
+				"nodes": [
+					"coral_reefs",
+					"amphibians"
+				],
+				"biomes": {
+					"coastal_shallows": 2,
+					"wetlands": 1
+				},
+				"planet": "thalassa"
+			},
+			"rare": true,
+			"art": {
+				"shape": "tall_bird",
+				"colors": [
+					"#58b8c8",
+					"#286888"
+				]
+			}
+		},
+		{
+			"id": "crucible_ashwing",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.crucible_ashwing.name",
+			"desc_key": "species.crucible_ashwing.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"amniotic_egg"
+				],
+				"biomes": {
+					"highlands": 1
+				},
+				"planet": "crucible"
+			},
+			"rare": true,
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#585058",
+					"#f06830"
+				]
+			}
+		},
+		{
+			"id": "verdant_vinecat",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.verdant_vinecat.name",
+			"desc_key": "species.verdant_vinecat.desc",
+			"requires": {
+				"nodes": [
+					"mammals",
+					"predator_prey"
+				],
+				"biomes": {
+					"forest": 2
+				},
+				"planet": "verdant"
+			},
+			"rare": true,
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#48884a",
+					"#a8d860"
+				],
+				"features": [
+					"ears",
+					"bushy"
+				]
+			}
+		},
+		{
+			"id": "kryos_snowlily",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.kryos_snowlily.name",
+			"desc_key": "species.kryos_snowlily.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants"
+				],
+				"biomes": {
+					"highlands": 1
+				},
+				"planet": "kryos"
+			},
+			"rare": true,
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#d8f0ff",
+					"#78a8e8"
+				]
+			}
+		},
+		{
+			"id": "ventus_sailback",
+			"category": "animals",
+			"era_id": "complex_life",
+			"name_key": "species.ventus_sailback.name",
+			"desc_key": "species.ventus_sailback.desc",
+			"requires": {
+				"nodes": [
+					"amniotic_egg",
+					"herd_migration"
+				],
+				"biomes": {
+					"grassland": 2
+				},
+				"planet": "ventus"
+			},
+			"rare": true,
+			"art": {
+				"shape": "dino",
+				"colors": [
+					"#a8b0c8",
+					"#e0c878"
+				],
+				"features": [
+					"plates"
+				]
+			}
+		},
+		{
+			"id": "aurelia_gilded_oak",
+			"category": "plants",
+			"era_id": "complex_life",
+			"name_key": "species.aurelia_gilded_oak.name",
+			"desc_key": "species.aurelia_gilded_oak.desc",
+			"requires": {
+				"nodes": [
+					"flowering_plants",
+					"vascular_plants"
+				],
+				"biomes": {
+					"forest": 2
+				},
+				"planet": "aurelia"
+			},
+			"rare": true,
+			"art": {
+				"shape": "tree",
+				"colors": [
+					"#e8c048",
+					"#a87828"
+				]
+			}
+		},
+		{
+			"id": "wheat",
+			"category": "plants",
+			"era_id": "civilization",
+			"name_key": "species.wheat.name",
+			"desc_key": "species.wheat.desc",
+			"requires": {
+				"nodes": [
+					"agriculture"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "grass",
+				"colors": [
+					"#e8c048",
+					"#a88030"
+				]
+			}
+		},
+		{
+			"id": "rice",
+			"category": "plants",
+			"era_id": "civilization",
+			"name_key": "species.rice.name",
+			"desc_key": "species.rice.desc",
+			"requires": {
+				"nodes": [
+					"agriculture"
+				],
+				"biomes": {
+					"wetlands": 1
+				}
+			},
+			"art": {
+				"shape": "grass",
+				"colors": [
+					"#a0c858",
+					"#e8d890"
+				]
+			}
+		},
+		{
+			"id": "grapevine",
+			"category": "plants",
+			"era_id": "civilization",
+			"name_key": "species.grapevine.name",
+			"desc_key": "species.grapevine.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"settlements"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "colony",
+				"colors": [
+					"#7848a8",
+					"#508838"
+				]
+			}
+		},
+		{
+			"id": "yeast",
+			"category": "fungi",
+			"era_id": "civilization",
+			"name_key": "species.yeast.name",
+			"desc_key": "species.yeast.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"settlements"
+				]
+			},
+			"art": {
+				"shape": "colony",
+				"colors": [
+					"#f0e0b8",
+					"#c0a068"
+				]
+			}
+		},
+		{
+			"id": "penicillium",
+			"category": "fungi",
+			"era_id": "civilization",
+			"name_key": "species.penicillium.name",
+			"desc_key": "species.penicillium.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"laboratories"
+				]
+			},
+			"rare": true,
+			"art": {
+				"shape": "mushroom",
+				"colors": [
+					"#68a8a0",
+					"#e0f0e8"
+				]
+			}
+		},
+		{
+			"id": "dog",
+			"category": "animals",
+			"era_id": "civilization",
+			"name_key": "species.dog.name",
+			"desc_key": "species.dog.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"settlements"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#c89058",
+					"#f0e0c8"
+				],
+				"features": [
+					"ears"
+				]
+			}
+		},
+		{
+			"id": "horse",
+			"category": "animals",
+			"era_id": "civilization",
+			"name_key": "species.horse.name",
+			"desc_key": "species.horse.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"settlements"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#885030",
+					"#281810"
+				],
+				"features": [
+					"mane"
+				]
+			}
+		},
+		{
+			"id": "silkworm",
+			"category": "animals",
+			"era_id": "civilization",
+			"name_key": "species.silkworm.name",
+			"desc_key": "species.silkworm.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"workshops"
+				],
+				"biomes": {
+					"forest": 2
+				}
+			},
+			"rare": true,
+			"art": {
+				"shape": "worm",
+				"colors": [
+					"#f4f0e4",
+					"#c0b8a0"
+				]
+			}
+		},
+		{
+			"id": "maize",
+			"category": "plants",
+			"era_id": "civilization",
+			"name_key": "species.maize.name",
+			"desc_key": "species.maize.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"settlements"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "grass",
+				"colors": [
+					"#f0c838",
+					"#689038"
+				]
+			}
+		},
+		{
+			"id": "potato",
+			"category": "plants",
+			"era_id": "civilization",
+			"name_key": "species.potato.name",
+			"desc_key": "species.potato.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"settlements"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#e8e0f0",
+					"#b08850"
+				]
+			}
+		},
+		{
+			"id": "olive",
+			"category": "plants",
+			"era_id": "civilization",
+			"name_key": "species.olive.name",
+			"desc_key": "species.olive.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"settlements"
+				]
+			},
+			"art": {
+				"shape": "tree",
+				"colors": [
+					"#90a078",
+					"#807060"
+				]
+			}
+		},
+		{
+			"id": "cotton",
+			"category": "plants",
+			"era_id": "civilization",
+			"name_key": "species.cotton.name",
+			"desc_key": "species.cotton.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"workshops"
+				],
+				"biomes": {
+					"grassland": 1
+				}
+			},
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#f8f8f4",
+					"#789858"
+				]
+			}
+		},
+		{
+			"id": "cat",
+			"category": "animals",
+			"era_id": "civilization",
+			"name_key": "species.cat.name",
+			"desc_key": "species.cat.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"settlements"
+				]
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#909098",
+					"#e8e0d8"
+				],
+				"features": [
+					"ears",
+					"small"
+				]
+			}
+		},
+		{
+			"id": "sheep",
+			"category": "animals",
+			"era_id": "civilization",
+			"name_key": "species.sheep.name",
+			"desc_key": "species.sheep.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"settlements"
+				],
+				"biomes": {
+					"highlands": 1
+				}
+			},
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#f0ece0",
+					"#484040"
+				],
+				"features": [
+					"woolly"
+				]
+			}
+		},
+		{
+			"id": "chicken",
+			"category": "animals",
+			"era_id": "civilization",
+			"name_key": "species.chicken.name",
+			"desc_key": "species.chicken.desc",
+			"requires": {
+				"nodes": [
+					"agriculture"
+				]
+			},
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#d87838",
+					"#e03020"
+				],
+				"features": [
+					"crest"
+				]
+			}
+		},
+		{
+			"id": "goldfish",
+			"category": "animals",
+			"era_id": "civilization",
+			"name_key": "species.goldfish.name",
+			"desc_key": "species.goldfish.desc",
+			"requires": {
+				"nodes": [
+					"agriculture",
+					"cities"
+				]
+			},
+			"art": {
+				"shape": "fish",
+				"colors": [
+					"#f89028",
+					"#f8d8a0"
+				]
+			}
+		},
+		{
+			"id": "cradle_firstborn",
+			"category": "plants",
+			"era_id": "planetary_maturity",
+			"name_key": "species.cradle_firstborn.name",
+			"desc_key": "species.cradle_firstborn.desc",
+			"requires": {
+				"nodes": [
+					"ecological_balance"
+				],
+				"biomes": {
+					"coastal_shallows": 1,
+					"wetlands": 1,
+					"forest": 1,
+					"grassland": 1,
+					"desert": 1,
+					"highlands": 1
+				},
+				"planet": "cradle"
+			},
+			"rare": true,
+			"art": {
+				"shape": "tree",
+				"colors": [
+					"#78e0a0",
+					"#a8d8f0"
+				]
+			}
+		},
+		{
+			"id": "cradle_dawnsinger",
+			"category": "animals",
+			"era_id": "planetary_maturity",
+			"name_key": "species.cradle_dawnsinger.name",
+			"desc_key": "species.cradle_dawnsinger.desc",
+			"requires": {
+				"nodes": [
+					"birds",
+					"ecological_balance"
+				],
+				"biomes": {
+					"forest": 1,
+					"grassland": 1,
+					"highlands": 1
+				},
+				"planet": "cradle"
+			},
+			"rare": true,
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#f0b858",
+					"#e06888"
+				],
+				"features": [
+					"crest"
+				]
+			}
+		}
+	]
+}

@@ -118,10 +118,10 @@ func test_gameplay_tap_research_and_era_flow() -> void:
 	await _frames(5)
 	check(m.has_flag("life_signs"), "life appeared")
 	for flag: String in ["vegetation", "fauna", "settlements", "cities", "orbital", "launches", "space_station",
-			"moon_base", "dyson_swarm", "galaxy", "ring_world", "stellar_engine"]:
+			"moon_base", "dyson_swarm", "galaxy", "ring_world", "stellar_engine", "galaxy_cluster", "pocket_universes"]:
 		check(m.has_flag(flag), "world shows " + flag)
-	check_eq(m.current_era(), "superstructures")
-	check(m.modifiers.milestones.has("superstructures"), "campaign complete")
+	check_eq(m.current_era(), "multiverse")
+	check(m.modifiers.milestones.has("multiverse"), "campaign complete")
 	check_eq(m.colony_count(), 6, "six colonies founded")
 	var ach_button: Button = game.find_child("AchievementsButton", true, false)
 	await _frames(2)
@@ -348,6 +348,32 @@ func test_keyboard_back_button_zoom_and_accessibility() -> void:
 	check_eq(view.zoom(), ResearchView.ZOOM_MAX, "zoom stops at the maximum")
 	view.zoom_by(0.01)
 	check_eq(view.zoom(), ResearchView.ZOOM_MIN, "zoom stops at the minimum")
+
+	# Era map and search (GDD §6.1).
+	m.levels["atomic_binding"] = 1
+	(view.find_child("MapButton", true, false) as Button).pressed.emit()
+	await _frames(2)
+	var map: EraMap = view.find_children("*", "EraMap", true, false)[0]
+	check(map.visible, "the map opens")
+	check(map.find_child("Card_matter", true, false) != null, "a card per era")
+	check((map.find_child("Card_multiverse", true, false) as Button).disabled, "eras ahead stay closed")
+	map.set_query("zzzz")
+	check(map.matches().is_empty(), "nothing matches nonsense")
+	for locale: String in ["ru", "en"]:
+		SettingsManager.set_locale(locale)
+		map.set_query(map.tr(StringName(m.content.name_key("node", "atomic_binding"))).to_upper())
+		check(map.matches().has("atomic_binding"), "search ignores case (%s)" % locale)
+	check(not map.matches().has("agriculture"), "search never reveals eras ahead")
+	(map.find_child("Card_atomic_binding", true, false) as Button).pressed.emit()
+	await _frames(3)
+	check(not map.visible, "picking a result returns to the tree")
+	check_eq(str(view.get("_selected")), "atomic_binding", "and selects it")
+	view.toggle_map()
+	await _frames(1)
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _frames(2)
+	check_eq(game.find_children("*", "ResearchView", true, false).size(), 1, "back leaves the map first")
+	check(not map.visible, "and shows the tree")
 	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _frames(2)
 	check(game.find_children("*", "ResearchView", true, false).is_empty(), "back closes the open screen")

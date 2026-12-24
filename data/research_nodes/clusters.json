@@ -1,0 +1,399 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "galactic_neighbours",
+			"era_id": "clusters",
+			"category": "technology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "star_systems",
+					"amount": 4000
+				},
+				{
+					"resource": "megastructures",
+					"amount": 350
+				}
+			],
+			"prerequisites": [
+				"age_of_superstructures"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "dark_matter"
+				},
+				{
+					"type": "add_production",
+					"resource": "dark_matter",
+					"amount": 130
+				},
+				{
+					"type": "discover",
+					"entry": "dark_halo"
+				}
+			],
+			"unlocks": [
+				"dark_matter_wells",
+				"gravity_lenses",
+				"galaxy_union"
+			],
+			"display_order": 0,
+			"name_key": "node.galactic_neighbours.name",
+			"desc_key": "node.galactic_neighbours.desc"
+		},
+		{
+			"id": "dark_matter_wells",
+			"era_id": "clusters",
+			"category": "upgrade",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "dark_matter",
+					"amount": 10000
+				}
+			],
+			"prerequisites": [
+				"galactic_neighbours"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "dark_matter",
+					"amount": 70
+				}
+			],
+			"unlocks": [],
+			"display_order": 1,
+			"name_key": "node.dark_matter_wells.name",
+			"desc_key": "node.dark_matter_wells.desc",
+			"max_level": 20,
+			"cost_growth": 1.35
+		},
+		{
+			"id": "gravity_lenses",
+			"era_id": "clusters",
+			"category": "technology",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "dark_matter",
+					"amount": 40000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 30000000000.0
+				}
+			],
+			"prerequisites": [
+				"galactic_neighbours"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "dark_matter",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "gravity_lens"
+				}
+			],
+			"unlocks": [
+				"black_hole_engines"
+			],
+			"display_order": 2,
+			"name_key": "node.gravity_lenses.name",
+			"desc_key": "node.gravity_lenses.desc"
+		},
+		{
+			"id": "galaxy_union",
+			"era_id": "clusters",
+			"category": "technology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "dark_matter",
+					"amount": 150000
+				},
+				{
+					"resource": "megastructures",
+					"amount": 1200
+				}
+			],
+			"prerequisites": [
+				"galactic_neighbours"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "galaxies"
+				},
+				{
+					"type": "add_production",
+					"resource": "galaxies",
+					"amount": 0.07
+				},
+				{
+					"type": "world_flag",
+					"flag": "galaxy_cluster"
+				},
+				{
+					"type": "discover",
+					"entry": "local_group"
+				}
+			],
+			"unlocks": [
+				"galaxy_shepherds",
+				"cosmic_web",
+				"black_hole_engines"
+			],
+			"display_order": 3,
+			"name_key": "node.galaxy_union.name",
+			"desc_key": "node.galaxy_union.desc"
+		},
+		{
+			"id": "galaxy_shepherds",
+			"era_id": "clusters",
+			"category": "upgrade",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "galaxies",
+					"amount": 3
+				}
+			],
+			"prerequisites": [
+				"galaxy_union"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "galaxies",
+					"amount": 0.05
+				}
+			],
+			"unlocks": [
+				"supercluster"
+			],
+			"display_order": 4,
+			"name_key": "node.galaxy_shepherds.name",
+			"desc_key": "node.galaxy_shepherds.desc",
+			"max_level": 20,
+			"cost_growth": 1.4
+		},
+		{
+			"id": "cosmic_web",
+			"era_id": "clusters",
+			"category": "technology",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "galaxies",
+					"amount": 15
+				},
+				{
+					"resource": "stellar_energy",
+					"amount": 2000000000.0
+				}
+			],
+			"prerequisites": [
+				"galaxy_union"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "star_systems",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "megastructures",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "galaxies",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "cosmic_web"
+				}
+			],
+			"unlocks": [
+				"great_attractor"
+			],
+			"display_order": 5,
+			"name_key": "node.cosmic_web.name",
+			"desc_key": "node.cosmic_web.desc"
+		},
+		{
+			"id": "black_hole_engines",
+			"era_id": "clusters",
+			"category": "technology",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "galaxies",
+					"amount": 25
+				},
+				{
+					"resource": "exotic_matter",
+					"amount": 50000000.0
+				}
+			],
+			"prerequisites": [
+				"galaxy_union",
+				"gravity_lenses"
+			],
+			"effects": [
+				{
+					"type": "convert",
+					"from": "exotic_matter",
+					"to": "dark_matter",
+					"share": 0.2,
+					"ratio": 20
+				},
+				{
+					"type": "multiply_production",
+					"resource": "dark_matter",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "stellar_energy",
+					"factor": 3
+				},
+				{
+					"type": "discover",
+					"entry": "quasar_engine"
+				}
+			],
+			"unlocks": [
+				"great_attractor"
+			],
+			"display_order": 6,
+			"name_key": "node.black_hole_engines.name",
+			"desc_key": "node.black_hole_engines.desc"
+		},
+		{
+			"id": "great_attractor",
+			"era_id": "clusters",
+			"category": "synergy",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "galaxies",
+					"amount": 60
+				},
+				{
+					"resource": "dark_matter",
+					"amount": 1200000.0
+				}
+			],
+			"prerequisites": [
+				"cosmic_web",
+				"black_hole_engines"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "galaxies",
+					"factor": 2
+				},
+				{
+					"type": "colony_max_level",
+					"amount": 5
+				},
+				{
+					"type": "discover",
+					"entry": "great_attractor"
+				}
+			],
+			"unlocks": [
+				"supercluster"
+			],
+			"display_order": 7,
+			"name_key": "node.great_attractor.name",
+			"desc_key": "node.great_attractor.desc"
+		},
+		{
+			"id": "supercluster",
+			"era_id": "clusters",
+			"category": "key",
+			"position": [
+				5,
+				1
+			],
+			"costs": [
+				{
+					"resource": "galaxies",
+					"amount": 160
+				},
+				{
+					"resource": "dark_matter",
+					"amount": 3000000.0
+				},
+				{
+					"resource": "star_systems",
+					"amount": 30000
+				}
+			],
+			"prerequisites": [
+				"great_attractor",
+				"galaxy_shepherds"
+			],
+			"effects": [
+				{
+					"type": "milestone",
+					"id": "clusters"
+				},
+				{
+					"type": "unlock_era",
+					"era": "multiverse"
+				},
+				{
+					"type": "discover",
+					"entry": "supercluster"
+				}
+			],
+			"unlocks": [
+				"vacuum_physics"
+			],
+			"display_order": 8,
+			"name_key": "node.supercluster.name",
+			"desc_key": "node.supercluster.desc"
+		}
+	]
+}

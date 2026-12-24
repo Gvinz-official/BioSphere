@@ -111,8 +111,34 @@ func _check_all(locale: String, size: Vector2i, text_scale: float, ui_scale: flo
 		await _frames(3)
 		check(game.get("_mode") != null, "%s: %s opens" % [context, mode])
 		_check_screen(game, "%s %s" % [context, mode])
+		if mode == "research":
+			game.get("_mode").call("toggle_map")
+			await _frames(3)
+			_check_screen(game, context + " era map")
+			(game.find_children("*", "EraMap", true, false)[0] as EraMap).set_filter(EraMap.Filter.OPEN)
+			await _frames(3)
+			_check_screen(game, context + " search")
+		elif mode == "encyclopedia":
+			var view: EncyclopediaView = game.get("_mode")
+			view.select_category("animals")
+			view.select_entry("mammoth")
+			await _frames(3)
+			_check_screen(game, context + " species")
+			# The longest case: a species met on every world.
+			var worlds := {}
+			for id in GameState.model.content.planet_ids():
+				worlds[id] = [0, 0]
+			GameState.model.discovered.append("wolf")
+			GameState.model.species_worlds["wolf"] = worlds
+			view.select_entry("wolf")
+			view.select_form("aurelia")
+			await _frames(3)
+			_check_screen(game, context + " species forms")
 		game.call("_close_mode")
 		await _frames(2)
+	game.call("toggle_dev_panel")
+	await _frames(3)
+	_check_screen(game, context + " developer panel")
 	game.queue_free()
 	await _frames(2)
 

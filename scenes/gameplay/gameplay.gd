@@ -7,7 +7,11 @@ extends Control
 
 const HUD_REFRESH_SEC: float = 0.1
 const TUTORIAL_REFRESH_SEC: float = 0.3
+## Names listed in one "new entries" toast; the rest are counted.
+const MAX_TOAST_ENTRIES: int = 3
 const HUD_MARGIN: float = 20.0
+## Holding the menu button opens the developer panel (developer mode only).
+const DEV_HOLD_SEC: float = 1.5
 ## Fast tapping raises the tap sound a little, up to this many steps.
 const TAP_COMBO_MAX: float = 12.0
 const TAP_COMBO_PITCH: float = 0.015
@@ -38,6 +42,7 @@ const MODE_KEYS: Dictionary = {
 var _mode: Control
 var _mode_name: String = ""
 var _encyclopedia_button: Button
+var _new_entries: Array[String] = []
 var _evolution_button: Button
 var _colonies_button: Button
 var _planets_button: Button
@@ -50,6 +55,9 @@ var _menu_layer: Control
 var _menu_scroll: ScrollContainer
 var _menu_screens_sep: HSeparator
 var _overlay: Control
+var _dev_panel: DevPanel
+var _menu_hold: float = 0.0
+var _menu_held: bool = false
 var _tutorial_events: Dictionary = {}
 var _hud_timer: float = 0.0
 var _tutorial_timer: float = 0.0
@@ -111,6 +119,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_tap_combo = maxf(_tap_combo - delta * 4.0, 0.0)
+	_track_menu_hold(delta)
 	_hud_timer -= delta
 	if _hud_dirty and _hud_timer <= 0.0:
 		_hud_timer = HUD_REFRESH_SEC
@@ -137,6 +146,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(InputActions.OPEN_HINTS) and not _has_overlay():
 		get_viewport().set_input_as_handled()
 		_open_hints()
+	elif event.is_action_pressed(InputActions.TOGGLE_DEV_PANEL) and SettingsManager.developer_mode:
+		get_viewport().set_input_as_handled()
+		toggle_dev_panel()
 	elif event.is_action_pressed(InputActions.TAP_WORLD) and _mode == null and not _has_overlay() \
 			and not is_menu_open():
 		get_viewport().set_input_as_handled()
@@ -152,6 +164,10 @@ func _notification(what: int) -> void:
 		return
 	if _has_overlay():
 		_overlay.queue_free()
+	elif is_instance_valid(_dev_panel):
+		close_dev_panel()
+	elif _mode is ResearchView and (_mode as ResearchView).is_map_open():
+		(_mode as ResearchView).toggle_map()
 	elif _mode != null:
 		_close_mode()
 	elif is_menu_open():
@@ -208,7 +224,8 @@ func _build_hud() -> void:
 	_menu_button.name = "MenuButton"
 	_menu_button.tooltip_text = "game.menu_tip"
 	_menu_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_menu_button.pressed.connect(toggle_menu)
+	_menu_button.button_down.connect(_on_menu_button_down)
+	_menu_button.pressed.connect(_on_menu_button)
 	top.add_child(_menu_button)
 
 	var spacer := Control.new()
@@ -367,6 +384,7 @@ func toggle_menu(from_keyboard: bool = false) -> void:
 		close_menu()
 	elif not _has_overlay():
 		_close_mode()
+		close_dev_panel()
 		_menu_layer.visible = true
 		_fit_menu()
 		_menu_layer.move_to_front()
@@ -533,23 +551,32 @@ func _on_territory_opened(_index: int, biome_id: String) -> void:
 	_refresh_tutorial()
 
 
+## Several entries often appear at once (a biome brings many species), so
+## everything discovered in one frame shares a single toast.
 func _on_entry_discovered(entry_id: String) -> void:
 	_mark_hud_dirty()
+	if _new_entries.is_empty():
+		_announce_entries.call_deferred()
+	_new_entries.append(entry_id)
+
+
+func _announce_entries() -> void:
 	AudioManager.play("entry")
-	Toast.show_message(self, "%s: %s" % [tr(&"game.encyclopedia"),
-		tr(StringName(model.content.name_key("entry", entry_id)))])
+	var shown := PackedStringArray()
+	for id: String in _new_entries.slice(0, MAX_TOAST_ENTRIES):
+		shown.append(tr(StringName(model.content.name_key("entry", id))))
+	var text := "%s: %s" % [tr(&"game.encyclopedia"), ", ".join(shown)]
+	if _new_entries.size() > MAX_TOAST_ENTRIES:
+		text += " " + tr(&"game.entries_more").format({"count": _new_entries.size() - MAX_TOAST_ENTRIES})
+	_new_entries.clear()
+	Toast.show_message(self, text)
 
 
 ## After a reset the world loses the layers of the reset eras; a planetary
 ## reset also swaps the planet itself.
 func _on_prestige_performed(prestige_id: String, gained: BigNumber) -> void:
-	_world.set_planet(model.current_planet_def().get("visual", {}))
-	_world.apply_flags(model.modifiers.world_flags, false)
-	_world.set_territories(_territory_colors(), false)
-	_world.set_colonies(_colony_colors(), false)
-	_apply_palette()
+	_refresh_everything()
 	AudioManager.play("prestige")
-	AudioManager.set_music_mood(_era_music())
 	ScreenFx.flash(self, Color(1, 1, 1), 0.4, 1.6)
 	var def := model.content.prestige(prestige_id)
 	_announce(tr(StringName(str(def.get("name_key", "")))), tr(StringName(str(def.get("done_key", "prestige.done")))).format({
@@ -699,6 +726,7 @@ func _open_mode(mode_name: String) -> void:
 			_mode = view
 		_:
 			return
+	close_dev_panel()
 	_mode_name = mode_name
 	add_child(_mode)
 	_mode.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -726,6 +754,72 @@ func _close_mode() -> void:
 	_top_row.visible = true
 	_per_click.visible = true
 	_research_button.visible = true
+
+
+# --- Developer panel ---------------------------------------------------------------------
+
+func _on_menu_button_down() -> void:
+	_menu_hold = 0.0
+	_menu_held = false
+
+
+func _on_menu_button() -> void:
+	if not _menu_held:
+		toggle_menu()
+
+
+## The way in on a phone, where there is no F12.
+func _track_menu_hold(delta: float) -> void:
+	if _menu_held or not SettingsManager.developer_mode or not _menu_button.button_pressed:
+		return
+	_menu_hold += delta
+	if _menu_hold >= DEV_HOLD_SEC:
+		_menu_held = true
+		toggle_dev_panel()
+
+
+func toggle_dev_panel() -> void:
+	if is_instance_valid(_dev_panel):
+		close_dev_panel()
+		return
+	if _has_overlay():
+		return
+	close_menu()
+	_close_mode()
+	_dev_panel = DevPanel.new(model)
+	_dev_panel.closed.connect(close_dev_panel)
+	_dev_panel.state_changed.connect(_refresh_everything)
+	_dev_panel.restored.connect(_on_dev_restored)
+	add_child(_dev_panel)
+	var i := SafeArea.insets(get_viewport())
+	_dev_panel.offset_top = i.y
+	_dev_panel.offset_right = -i.z
+	_dev_panel.offset_left = -i.z - DevPanel.WIDTH
+	_dev_panel.offset_bottom = -i.w
+
+
+func close_dev_panel() -> void:
+	if is_instance_valid(_dev_panel):
+		_dev_panel.queue_free()
+	_dev_panel = null
+
+
+## Redraws the world, palette and HUD for the current state of the model.
+func _refresh_everything() -> void:
+	_world.set_planet(model.current_planet_def().get("visual", {}))
+	_world.apply_flags(model.modifiers.world_flags, false)
+	_world.set_territories(_territory_colors(), false)
+	_world.set_colonies(_colony_colors(), false)
+	_apply_palette()
+	AudioManager.set_music_mood(_era_music())
+	_refresh_hud()
+	_refresh_tutorial()
+
+
+func _on_dev_restored() -> void:
+	close_dev_panel()
+	_refresh_everything()
+	Toast.show_message(self, tr(&"dev.restored"))
 
 
 # --- Overlays --------------------------------------------------------------------------

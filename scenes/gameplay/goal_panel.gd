@@ -3,7 +3,7 @@ extends PanelContainer
 ## Current era and the next key discovery to aim for (GDD §22.1: the player
 ## always has a clear next goal), with progress toward its cost.
 
-const FINAL_MILESTONE: String = "superstructures"
+const FINAL_MILESTONE: String = "multiverse"
 const PRESTIGE_ID: String = "evolution"
 const UNIVERSAL_ID: String = "universal"
 

@@ -207,6 +207,38 @@
 			"desc_key": "resource.megastructures.desc",
 			"display_order": 21,
 			"starting_amount": 0
+		},
+		{
+			"id": "dark_matter",
+			"era_id": "clusters",
+			"name_key": "resource.dark_matter.name",
+			"desc_key": "resource.dark_matter.desc",
+			"display_order": 22,
+			"starting_amount": 0
+		},
+		{
+			"id": "galaxies",
+			"era_id": "clusters",
+			"name_key": "resource.galaxies.name",
+			"desc_key": "resource.galaxies.desc",
+			"display_order": 23,
+			"starting_amount": 0
+		},
+		{
+			"id": "vacuum_energy",
+			"era_id": "multiverse",
+			"name_key": "resource.vacuum_energy.name",
+			"desc_key": "resource.vacuum_energy.desc",
+			"display_order": 24,
+			"starting_amount": 0
+		},
+		{
+			"id": "universes",
+			"era_id": "multiverse",
+			"name_key": "resource.universes.name",
+			"desc_key": "resource.universes.desc",
+			"display_order": 25,
+			"starting_amount": 0
 		}
 	]
 }

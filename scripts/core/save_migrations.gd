@@ -6,7 +6,7 @@ extends RefCounted
 ## static step function that converts the previous version, register it in
 ## [method create_migrator], and add a fixture-based test in tests/unit.
 
-const CURRENT_SCHEMA_VERSION: int = 6
+const CURRENT_SCHEMA_VERSION: int = 7
 
 
 static func create_migrator() -> SaveMigrator:
@@ -16,6 +16,7 @@ static func create_migrator() -> SaveMigrator:
 		3: SaveMigrations.v3_to_v4,
 		4: SaveMigrations.v4_to_v5,
 		5: SaveMigrations.v5_to_v6,
+		6: SaveMigrations.v6_to_v7,
 	})
 
 
@@ -89,5 +90,15 @@ static func v4_to_v5(payload: Dictionary) -> Dictionary:
 static func v5_to_v6(payload: Dictionary) -> Dictionary:
 	var game: Dictionary = payload.get("game", {})
 	game["world"] = {"seed": 0, "depth": 0, "generator_version": 1, "next_seed": 1, "world_depth": 0}
+	payload["game"] = game
+	return payload
+
+
+## v7 remembers on which planets each species was met. Older saves do not know
+## it: those species show the typical form, and the ones alive on the current
+## planet are filled in on load.
+static func v6_to_v7(payload: Dictionary) -> Dictionary:
+	var game: Dictionary = payload.get("game", {})
+	game["species_worlds"] = {}
 	payload["game"] = game
 	return payload

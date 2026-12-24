@@ -83,7 +83,50 @@
 			"tiers": [
 				10,
 				35,
-				70
+				70,
+				150,
+				300
+			]
+		},
+		{
+			"id": "naturalist",
+			"name_key": "achievement.naturalist.name",
+			"desc_key": "achievement.naturalist.desc",
+			"condition": {
+				"type": "species_count"
+			},
+			"tiers": [
+				25,
+				60,
+				120,
+				200
+			]
+		},
+		{
+			"id": "rare_finds",
+			"name_key": "achievement.rare_finds.name",
+			"desc_key": "achievement.rare_finds.desc",
+			"condition": {
+				"type": "rare_species_count"
+			},
+			"tiers": [
+				5,
+				15,
+				30,
+				60
+			]
+		},
+		{
+			"id": "many_forms",
+			"name_key": "achievement.many_forms.name",
+			"desc_key": "achievement.many_forms.desc",
+			"condition": {
+				"type": "form_count"
+			},
+			"tiers": [
+				50,
+				250,
+				700
 			]
 		},
 		{
@@ -268,6 +311,30 @@
 			"condition": {
 				"type": "milestone",
 				"id": "superstructures"
+			},
+			"tiers": [
+				1
+			]
+		},
+		{
+			"id": "cluster_keeper",
+			"name_key": "achievement.cluster_keeper.name",
+			"desc_key": "achievement.cluster_keeper.desc",
+			"condition": {
+				"type": "milestone",
+				"id": "clusters"
+			},
+			"tiers": [
+				1
+			]
+		},
+		{
+			"id": "world_maker",
+			"name_key": "achievement.world_maker.name",
+			"desc_key": "achievement.world_maker.desc",
+			"condition": {
+				"type": "milestone",
+				"id": "multiverse"
 			},
 			"tiers": [
 				1
