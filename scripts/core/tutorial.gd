@@ -48,4 +48,6 @@ static func evaluate(cond_v: Variant, model: GameModel, events: Dictionary) -> b
 			return model.territories.size() >= int(cond.get("count", 0))
 		"prestige_unlocked":
 			return model.is_prestige_unlocked(str(cond.get("prestige", "")))
+		"colonies_at_least":
+			return model.colony_count() >= int(cond.get("count", 0))
 	return false

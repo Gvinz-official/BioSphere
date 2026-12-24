@@ -1,0 +1,475 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "first_launch",
+			"era_id": "space_age",
+			"category": "technology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "knowledge",
+					"amount": 1000000.0
+				},
+				{
+					"resource": "technology",
+					"amount": 1000000.0
+				}
+			],
+			"prerequisites": [
+				"launch_readiness"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "orbital_industry"
+				},
+				{
+					"type": "add_production",
+					"resource": "orbital_industry",
+					"amount": 20
+				},
+				{
+					"type": "world_flag",
+					"flag": "launches"
+				},
+				{
+					"type": "discover",
+					"entry": "rocket"
+				},
+				{
+					"type": "discover",
+					"entry": "planet_cradle"
+				}
+			],
+			"unlocks": [
+				"reusable_rockets",
+				"space_station",
+				"space_telescopes"
+			],
+			"display_order": 0,
+			"name_key": "node.first_launch.name",
+			"desc_key": "node.first_launch.desc"
+		},
+		{
+			"id": "reusable_rockets",
+			"era_id": "space_age",
+			"category": "upgrade",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 400
+				}
+			],
+			"prerequisites": [
+				"first_launch"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "orbital_industry",
+					"amount": 15
+				}
+			],
+			"unlocks": [],
+			"display_order": 1,
+			"name_key": "node.reusable_rockets.name",
+			"desc_key": "node.reusable_rockets.desc",
+			"max_level": 20,
+			"cost_growth": 1.35
+		},
+		{
+			"id": "space_station",
+			"era_id": "space_age",
+			"category": "technology",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 4000
+				},
+				{
+					"resource": "technology",
+					"amount": 3000000.0
+				}
+			],
+			"prerequisites": [
+				"first_launch"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "orbital_industry",
+					"factor": 2
+				},
+				{
+					"type": "world_flag",
+					"flag": "space_station"
+				},
+				{
+					"type": "discover",
+					"entry": "space_station"
+				}
+			],
+			"unlocks": [
+				"orbital_assembly",
+				"lunar_base"
+			],
+			"display_order": 2,
+			"name_key": "node.space_station.name",
+			"desc_key": "node.space_station.desc"
+		},
+		{
+			"id": "space_telescopes",
+			"era_id": "space_age",
+			"category": "technology",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 3000
+				},
+				{
+					"resource": "knowledge",
+					"amount": 2000000.0
+				}
+			],
+			"prerequisites": [
+				"first_launch"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 3
+				},
+				{
+					"type": "discover",
+					"entry": "space_telescope"
+				}
+			],
+			"unlocks": [
+				"ion_drives"
+			],
+			"display_order": 3,
+			"name_key": "node.space_telescopes.name",
+			"desc_key": "node.space_telescopes.desc"
+		},
+		{
+			"id": "orbital_assembly",
+			"era_id": "space_age",
+			"category": "technology",
+			"position": [
+				2,
+				0
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 10000
+				},
+				{
+					"resource": "technology",
+					"amount": 5000000.0
+				}
+			],
+			"prerequisites": [
+				"space_station"
+			],
+			"effects": [
+				{
+					"type": "convert",
+					"from": "technology",
+					"to": "orbital_industry",
+					"share": 0.2,
+					"ratio": 20
+				}
+			],
+			"unlocks": [],
+			"display_order": 4,
+			"name_key": "node.orbital_assembly.name",
+			"desc_key": "node.orbital_assembly.desc"
+		},
+		{
+			"id": "lunar_base",
+			"era_id": "space_age",
+			"category": "technology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 20000
+				},
+				{
+					"resource": "industry",
+					"amount": 2000000.0
+				}
+			],
+			"prerequisites": [
+				"space_station"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "asteroid_ore"
+				},
+				{
+					"type": "add_production",
+					"resource": "asteroid_ore",
+					"amount": 10
+				},
+				{
+					"type": "world_flag",
+					"flag": "moon_base"
+				},
+				{
+					"type": "discover",
+					"entry": "lunar_base"
+				}
+			],
+			"unlocks": [
+				"orbital_foundries",
+				"asteroid_mining",
+				"ion_drives"
+			],
+			"display_order": 5,
+			"name_key": "node.lunar_base.name",
+			"desc_key": "node.lunar_base.desc"
+		},
+		{
+			"id": "orbital_foundries",
+			"era_id": "space_age",
+			"category": "upgrade",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "asteroid_ore",
+					"amount": 300
+				}
+			],
+			"prerequisites": [
+				"lunar_base"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "asteroid_ore",
+					"amount": 8
+				}
+			],
+			"unlocks": [],
+			"display_order": 6,
+			"name_key": "node.orbital_foundries.name",
+			"desc_key": "node.orbital_foundries.desc",
+			"max_level": 20,
+			"cost_growth": 1.38
+		},
+		{
+			"id": "asteroid_mining",
+			"era_id": "space_age",
+			"category": "technology",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "asteroid_ore",
+					"amount": 3000
+				},
+				{
+					"resource": "orbital_industry",
+					"amount": 50000
+				}
+			],
+			"prerequisites": [
+				"lunar_base"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "asteroid_ore",
+					"factor": 3
+				},
+				{
+					"type": "discover",
+					"entry": "asteroid_belt"
+				}
+			],
+			"unlocks": [
+				"mars_survey"
+			],
+			"display_order": 7,
+			"name_key": "node.asteroid_mining.name",
+			"desc_key": "node.asteroid_mining.desc"
+		},
+		{
+			"id": "ion_drives",
+			"era_id": "space_age",
+			"category": "technology",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 100000.0
+				},
+				{
+					"resource": "asteroid_ore",
+					"amount": 5000
+				}
+			],
+			"prerequisites": [
+				"lunar_base",
+				"space_telescopes"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "orbital_industry",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "asteroid_ore",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "ion_drive"
+				}
+			],
+			"unlocks": [
+				"mars_survey"
+			],
+			"display_order": 8,
+			"name_key": "node.ion_drives.name",
+			"desc_key": "node.ion_drives.desc"
+		},
+		{
+			"id": "mars_survey",
+			"era_id": "space_age",
+			"category": "synergy",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 300000.0
+				},
+				{
+					"resource": "asteroid_ore",
+					"amount": 20000.0
+				},
+				{
+					"resource": "knowledge",
+					"amount": 10000000.0
+				}
+			],
+			"prerequisites": [
+				"asteroid_mining",
+				"ion_drives"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "orbital_industry",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "asteroid_ore",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "red_planet"
+				}
+			],
+			"unlocks": [
+				"interplanetary_travel"
+			],
+			"display_order": 9,
+			"name_key": "node.mars_survey.name",
+			"desc_key": "node.mars_survey.desc"
+		},
+		{
+			"id": "interplanetary_travel",
+			"era_id": "space_age",
+			"category": "key",
+			"position": [
+				5,
+				1
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 1000000.0
+				},
+				{
+					"resource": "asteroid_ore",
+					"amount": 100000.0
+				},
+				{
+					"resource": "technology",
+					"amount": 50000000.0
+				}
+			],
+			"prerequisites": [
+				"mars_survey"
+			],
+			"effects": [
+				{
+					"type": "unlock_era",
+					"era": "colonization"
+				},
+				{
+					"type": "milestone",
+					"id": "interplanetary"
+				},
+				{
+					"type": "discover",
+					"entry": "interplanetary_ship"
+				},
+				{
+					"type": "discover",
+					"entry": "planet_thalassa"
+				}
+			],
+			"unlocks": [
+				"first_colony"
+			],
+			"display_order": 10,
+			"name_key": "node.interplanetary_travel.name",
+			"desc_key": "node.interplanetary_travel.desc"
+		}
+	]
+}

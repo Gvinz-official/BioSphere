@@ -2,9 +2,11 @@ class_name WorldView
 extends Node3D
 ## The 3D world (GDD §7.1, §7.3): from a lone atom through a dust cloud and
 ## accretion to a planet with crust, atmosphere, oceans, life, territories
-## painted in biome colours, animals, the lights of settlements and cities and
-## orbital satellites. Visual state is derived from world flags and the list
-## of opened territories only; this node holds no game logic. Input arrives from the gameplay screen via [method rotate_by],
+## painted in biome colours, animals, the lights of settlements and cities,
+## orbital satellites, launches, a station, the Moon and colony worlds. Each
+## authored planet has its own colours (GDD §7.4). Visual state is derived
+## from world flags, the planet's visual record, the opened territories and
+## the colonies only; this node holds no game logic. Input arrives from the gameplay screen via [method rotate_by],
 ## [method zoom_by] and [method hit_test].
 
 const PLANET_SEED: int = 20_261_224
@@ -50,6 +52,18 @@ var _lights: MultiMeshInstance3D
 var _orbit: Node3D
 var _flash: float = 0.0
 var _next_flash: float = 3.0
+var _ocean_color: Color = Color(0.1, 0.35, 0.65)
+var _land_color: Color = Color(0, 0, 0, 0)
+var _sky_color: Color = Color(0.3, 0.62, 1.0)
+var _sea_scale: float = 1.0
+var _rocket: MeshInstance3D
+var _rocket_dir: Vector3 = Vector3.UP
+var _rocket_t: float = 1.0
+var _next_launch: float = 2.0
+var _station: Node3D
+var _moon: Node3D
+var _colonies: Node3D
+var _colony_colors: Array[Color] = []
 
 
 func _ready() -> void:
@@ -105,16 +119,71 @@ func apply_flags(flags: Dictionary, animate: bool) -> void:
 	_show(_atmosphere, _has("atmosphere"), animate)
 	_show(_ocean, _has("oceans"), animate)
 	_show(_life, _has("life_signs"), animate)
-	_ocean_material.albedo_color = Color(0.1, 0.42, 0.5, 0.82) if _has("microbial_mats") else Color(0.1, 0.35, 0.65, 0.82)
-	_atmosphere_material.set_shader_parameter("tint", Color(0.3, 0.62, 1.0) if _has("oxygen_sky") else Color(0.55, 0.5, 0.75))
+	_apply_planet_colors()
 	_atmosphere_material.set_shader_parameter("intensity", 1.1 if _has("oxygen_sky") else 0.8)
 	_show(_birds, _has("fauna"), animate)
 	_lights.visible = _has("settlements")
 	_lights.multimesh.visible_instance_count = _lights.multimesh.instance_count if _has("cities") else 50
 	_show(_orbit, _has("orbital"), animate)
+	_rocket.visible = false
+	_show(_station, _has("space_station"), animate)
+	_show(_moon, _has("moon_base"), animate)
 
 	if animate and not added.is_empty():
 		play_discovery_shot()
+
+
+## Applies a planet's visual record (planets.json → visual): ocean, land and
+## sky colours and the sea level.
+func set_planet(visual: Dictionary) -> void:
+	_ocean_color = _color_of(visual.get("ocean_color"), Color(0.1, 0.35, 0.65))
+	_land_color = _color_of(visual.get("land_color"), Color(0, 0, 0, 0))
+	_sky_color = _color_of(visual.get("atmosphere_color"), Color(0.3, 0.62, 1.0))
+	_sea_scale = 1.0 + clampf(float(visual.get("sea_level", 0.0)), -1.0, 1.0) * 0.035
+	_ocean.scale = Vector3.ONE * _sea_scale
+	_planet_key = ""
+	if _planet.visible:
+		_rebuild_planet_mesh()
+	_apply_planet_colors()
+
+
+## Shows one small world per colony, coloured by its specialization.
+func set_colonies(colors: Array[Color], animate: bool) -> void:
+	if colors == _colony_colors:
+		return
+	var grew := colors.size() > _colony_colors.size()
+	_colony_colors = colors.duplicate()
+	for c in _colonies.get_children():
+		c.queue_free()
+	for i in colors.size():
+		var ring := Node3D.new()
+		ring.basis = Basis(Vector3.FORWARD, deg_to_rad(-25.0 + i * 17.0)) * Basis(Vector3.UP, i * 1.9)
+		ring.set_meta("speed", 0.05 + (i % 3) * 0.02)
+		_colonies.add_child(ring)
+		var world := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.09 + (i % 2) * 0.025
+		sphere.height = sphere.radius * 2.0
+		sphere.radial_segments = 12
+		sphere.rings = 6
+		world.mesh = sphere
+		world.material_override = _emissive(colors[i], 0.35)
+		world.position = Vector3(2.15 + (i % 3) * 0.22, 0, 0)
+		ring.add_child(world)
+	if animate and grew and _effects:
+		play_discovery_shot()
+
+
+func _apply_planet_colors() -> void:
+	var ocean := _ocean_color.lerp(Color(0.1, 0.5, 0.4), 0.35) if _has("microbial_mats") else _ocean_color
+	_ocean_material.albedo_color = Color(ocean, 0.82)
+	_atmosphere_material.set_shader_parameter("tint", _sky_color if _has("oxygen_sky") else Color(0.55, 0.5, 0.75))
+
+
+static func _color_of(v: Variant, fallback: Color) -> Color:
+	if typeof(v) == TYPE_ARRAY and (v as Array).size() == 3:
+		return Color(float(v[0]), float(v[1]), float(v[2]))
+	return fallback
 
 
 ## Paints opened territories (GDD §7.2): one colour per territory, in order.
@@ -139,10 +208,10 @@ func _rebuild_planet_mesh() -> void:
 		decor = PlanetMesh.Decor.new()
 		decor.vegetation = _has("vegetation")
 		decor.territory_colors = _territory_colors
-	var key := "%d|%s|%s" % [stage, decor != null and decor.vegetation, str(_territory_colors)]
+	var key := "%d|%s|%s|%s" % [stage, decor != null and decor.vegetation, str(_territory_colors), _land_color]
 	if key != _planet_key:
 		_planet_key = key
-		_planet.mesh = PlanetMesh.build_mesh(_shape, stage, decor)
+		_planet.mesh = PlanetMesh.build_mesh(_shape, stage, decor, _land_color)
 
 
 func rotate_by(screen_delta: Vector2) -> void:
@@ -483,6 +552,64 @@ func _build_life_layers() -> void:
 		sat.position = Vector3(1.45 + (i % 4) * 0.08, 0, 0)
 		ring.add_child(sat)
 
+	_rocket = MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.012
+	capsule.height = 0.07
+	_rocket.mesh = capsule
+	var rocket_mat := _emissive(Color(1.0, 0.85, 0.6), 2.5)
+	rocket_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_rocket.material_override = rocket_mat
+	_rocket.visible = false
+	_pivot.add_child(_rocket)
+
+	_station = Node3D.new()
+	_station.set_meta("speed", 0.22)
+	_station.basis = Basis(Vector3.FORWARD, deg_to_rad(28.0))
+	_pivot.add_child(_station)
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.045
+	torus.outer_radius = 0.07
+	torus.rings = 16
+	torus.ring_segments = 6
+	var station := MeshInstance3D.new()
+	station.mesh = torus
+	station.material_override = _emissive(Color(0.85, 0.9, 1.0), 0.9)
+	station.position = Vector3(1.32, 0, 0)
+	station.basis = Basis(Vector3.RIGHT, deg_to_rad(70.0))
+	_station.add_child(station)
+	_station.visible = false
+
+	_moon = Node3D.new()
+	_moon.set_meta("speed", 0.07)
+	_moon.basis = Basis(Vector3.FORWARD, deg_to_rad(-12.0))
+	_pivot.add_child(_moon)
+	var moon := MeshInstance3D.new()
+	var moon_mesh := SphereMesh.new()
+	moon_mesh.radius = 0.16
+	moon_mesh.height = 0.32
+	moon_mesh.radial_segments = 16
+	moon_mesh.rings = 8
+	moon.mesh = moon_mesh
+	var moon_mat := StandardMaterial3D.new()
+	moon_mat.albedo_color = Color(0.62, 0.6, 0.58)
+	moon_mat.roughness = 1.0
+	moon.material_override = moon_mat
+	moon.position = Vector3(1.9, 0.0, 0.0)
+	_moon.add_child(moon)
+	var base_light := MeshInstance3D.new()
+	var dot_mesh := SphereMesh.new()
+	dot_mesh.radius = 0.02
+	dot_mesh.height = 0.04
+	base_light.mesh = dot_mesh
+	base_light.material_override = _emissive(Color(1.0, 0.8, 0.45), 3.0)
+	base_light.position = Vector3(-0.16, 0.0, 0.0)
+	moon.add_child(base_light)
+	_moon.visible = false
+
+	_colonies = Node3D.new()
+	_pivot.add_child(_colonies)
+
 
 # --- Helpers -----------------------------------------------------------------------
 
@@ -542,6 +669,13 @@ func _animate(delta: float) -> void:
 	if _orbit.visible:
 		for ring: Node3D in _orbit.get_children():
 			ring.rotate_object_local(Vector3.UP, delta * float(ring.get_meta("speed")))
+	if _station.visible:
+		_station.rotate_object_local(Vector3.UP, delta * float(_station.get_meta("speed")))
+	if _moon.visible:
+		_moon.rotate_object_local(Vector3.UP, delta * float(_moon.get_meta("speed")))
+	for ring: Node3D in _colonies.get_children():
+		ring.rotate_object_local(Vector3.UP, delta * float(ring.get_meta("speed")))
+	_animate_launch(delta)
 	if _has("lightning") and _atmosphere.visible:
 		_next_flash -= delta
 		if _next_flash <= 0.0:
@@ -549,3 +683,26 @@ func _animate(delta: float) -> void:
 			_next_flash = randf_range(1.5, 5.0)
 		_flash = maxf(_flash - delta * 4.0, 0.0)
 		_atmosphere_material.set_shader_parameter("flash", _flash)
+
+
+## A rocket leaves the surface every few seconds once launches have begun.
+func _animate_launch(delta: float) -> void:
+	if not _has("launches"):
+		_rocket.visible = false
+		return
+	if _rocket_t >= 1.0:
+		_next_launch -= delta
+		_rocket.visible = false
+		if _next_launch > 0.0:
+			return
+		_next_launch = randf_range(3.0, 7.0)
+		_rocket_t = 0.0
+		var points := PlanetMesh.land_points(_shape, 12, randi() % 1000)
+		_rocket_dir = points[randi() % points.size()].normalized() if not points.is_empty() else Vector3.UP
+	_rocket_t = minf(_rocket_t + delta * 0.45, 1.0)
+	_rocket.visible = true
+	var r := 1.0 + _rocket_t * _rocket_t * 0.9
+	_rocket.position = _rocket_dir * r
+	_rocket.basis = Basis(Quaternion(Vector3.UP, _rocket_dir))
+	var mat := _rocket.material_override as StandardMaterial3D
+	mat.albedo_color.a = 1.0 - _rocket_t

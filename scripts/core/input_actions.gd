@@ -7,6 +7,8 @@ const TOGGLE_RESEARCH: StringName = &"toggle_research"
 const OPEN_HINTS: StringName = &"open_hints"
 const TOGGLE_ENCYCLOPEDIA: StringName = &"toggle_encyclopedia"
 const TOGGLE_EVOLUTION: StringName = &"toggle_evolution"
+const TOGGLE_COLONIES: StringName = &"toggle_colonies"
+const TOGGLE_PLANETS: StringName = &"toggle_planets"
 
 
 static func ensure() -> void:
@@ -14,6 +16,8 @@ static func ensure() -> void:
 	_add(OPEN_HINTS, [KEY_H])
 	_add(TOGGLE_ENCYCLOPEDIA, [KEY_E])
 	_add(TOGGLE_EVOLUTION, [KEY_P])
+	_add(TOGGLE_COLONIES, [KEY_C])
+	_add(TOGGLE_PLANETS, [KEY_L])
 
 
 static func _add(action: StringName, keys: Array[Key]) -> void:

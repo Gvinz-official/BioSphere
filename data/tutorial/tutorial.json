@@ -163,6 +163,30 @@
 				"node": "laboratories",
 				"level": 1
 			}
+		},
+		{
+			"id": "colonies",
+			"text_key": "tutorial.colonies",
+			"show_when": {
+				"type": "colonies_at_least",
+				"count": 1
+			},
+			"complete_when": {
+				"type": "view_opened",
+				"view": "colonies"
+			}
+		},
+		{
+			"id": "planetary",
+			"text_key": "tutorial.planetary",
+			"show_when": {
+				"type": "prestige_unlocked",
+				"prestige": "planetary"
+			},
+			"complete_when": {
+				"type": "view_opened",
+				"view": "planetary"
+			}
 		}
 	]
 }

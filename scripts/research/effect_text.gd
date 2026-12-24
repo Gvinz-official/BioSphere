@@ -47,11 +47,21 @@ static func describe(effect: Dictionary, content: Content, translator: Object, r
 				"prestige": translator.tr(StringName(content.name_key("prestige", str(effect.get("prestige", ""))))),
 				"factor": fmt(BigNumber.from_variant(effect.get("factor", 1))),
 			})
+		"colony_max_level":
+			text = template.format({"amount": int(effect.get("amount", 0))})
+		"colony_growth":
+			text = template.format({"factor": fmt(BigNumber.from_variant(effect.get("factor", 1)))})
+		"colony_output":
+			text = template.format({
+				"specialization": translator.tr(StringName(content.name_key("specialization", str(effect.get("specialization", ""))))),
+				"factor": fmt(BigNumber.from_variant(effect.get("factor", 1))),
+			})
 		_:
 			text = template
 	var scales := type in ["add_production", "multiply_production", "multiply_click",
 		"click_production_share", "offline_cap_bonus", "offline_efficiency_bonus", "convert",
-		"cost_multiplier", "starting_resource", "prestige_gain"]
+		"cost_multiplier", "starting_resource", "prestige_gain", "colony_max_level", "colony_growth",
+		"colony_output", "colony_slot"]
 	if repeatable and scales:
 		text += translator.tr(&"effect.per_level")
 	return text

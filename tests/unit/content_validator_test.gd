@@ -177,3 +177,23 @@ func test_exclusive_groups_and_any_prerequisites() -> void:
 	check(not _has_error(errors, "'any'"), "prerequisites_any counts for unlocks: " + "; ".join(errors))
 	any["prerequisites_any"] = ["y", "x"]
 	check(_has_error(ContentValidator.validate(c), "does not list it in unlocks"), "x must list 'any' too")
+
+
+func test_stage3_planets_colonies_and_prestige_tables() -> void:
+	var c := _valid()
+	c["colony_specializations"] = [
+		{"id": "mine", "name_key": "x", "desc_key": "x", "color": [1, 0, 0], "produces": [{"resource": "ghost", "amount": 1}]},
+		{"id": "idle", "name_key": "x", "desc_key": "x", "color": [1, 0, 0]},
+	]
+	c["planets"] = [
+		{"id": "home", "order": 0, "name_key": "x", "desc_key": "x", "unlock_milestone": "nowhere",
+			"effects": [{"type": "unlock_era", "era": "x"}], "visual": {"ocean_color": [0, 0, 1]}},
+	]
+	var errors := ContentValidator.validate(c)
+	check(_has_error(errors, "uses unknown resource 'ghost'"), str(errors))
+	check(_has_error(errors, "colony specialization 'idle' has no effect"), str(errors))
+	check(_has_error(errors, "planet 'home': no research node grants milestone 'nowhere'"), str(errors))
+	check(_has_error(errors, "is not allowed on planets"), str(errors))
+	check(_has_error(errors, "visual.land_color must be [r, g, b]"), str(errors))
+	check(_has_error(errors, "the starting planet must not need a milestone"), str(errors))
+

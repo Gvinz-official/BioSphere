@@ -85,3 +85,14 @@ func test_v2_to_v3_adds_planetary_loop_state() -> void:
 	check(model.is_era_unlocked("early_ecosystems"), "Stage 1 finishers continue into the new eras")
 	check(model.is_discovered("protocell"), "past discoveries fill the encyclopedia")
 	check_big(model.produced_total("biomass"), BigNumber.from_float(1500.0))
+
+
+func test_v3_to_v4_adds_planet_and_colonies() -> void:
+	var payload := {"schema_version": 3, "game": {"resources": {}, "research_levels": {"atomic_binding": 1}}}
+	var out := SaveMigrations.v3_to_v4(payload)
+	check_eq(out["game"]["planet_id"], "cradle")
+	check_eq(out["game"]["colonies"], [])
+	check_eq(out["game"]["research_levels"], {"atomic_binding": 1}, "other state untouched")
+	var result := SaveMigrations.create_migrator().migrate({"game": {"resources": {}}}, 3)
+	check(result.ok, "registered in the migrator")
+

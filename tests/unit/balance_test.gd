@@ -1,8 +1,11 @@
 extends TestCase
 ## Pacing guards for the shipped content (GDD §4.3: first signs of life within
-## about 15 minutes; Stage 2 proposal: a first planetary campaign of a few
-## hours and a faster run after each Evolution Reset). Brackets are wide on
+## about 15 minutes; Stage 2-3 proposal: a first campaign to the colonial
+## network of about five hours and a faster run after each reset). Brackets are wide on
 ## purpose: they catch regressions, the real targets are set by playtests.
+
+
+const FINAL: String = "colonies_established"
 
 
 func _run(clicks_per_sec: float, target: String, prestige_at: String = "") -> ProgressionSimulator.Report:
@@ -22,24 +25,27 @@ func test_active_player_reaches_life_in_about_fifteen_minutes() -> void:
 
 
 func test_idle_player_has_no_dead_end() -> void:
-	var report := _run(0.0, "planet_mature")
-	check(report.finished, "automation alone completes the planet")
+	var report := _run(0.0, FINAL)
+	check(report.finished, "automation alone completes the campaign")
 	check(report.time_of("milestone:first_life") / 60.0 <= 40.0, "idle path stays reasonable")
-	check(report.time_of("milestone:planet_mature") / 3600.0 <= 8.0,
-		"idle campaign at %.1f h" % (report.time_of("milestone:planet_mature") / 3600.0))
+	check(report.time_of("milestone:" + FINAL) / 3600.0 <= 9.0,
+		"idle campaign at %.1f h" % (report.time_of("milestone:" + FINAL) / 3600.0))
 
 
 func test_first_campaign_length_and_era_order() -> void:
-	var report := _run(3.0, "planet_mature")
-	check(report.finished, "completes the planet")
-	var hours := report.time_of("milestone:planet_mature") / 3600.0
-	check(hours >= 2.5 and hours <= 6.0, "campaign at %.1f h" % hours)
+	var report := _run(3.0, FINAL)
+	check(report.finished, "completes the campaign")
+	var hours := report.time_of("milestone:" + FINAL) / 3600.0
+	check(hours >= 3.5 and hours <= 7.0, "campaign at %.1f h" % hours)
+	var eras := ContentDB.content.era_ids()
 	var previous := 0.0
-	for era_id: String in ContentDB.content.era_ids().slice(1):
-		var t := report.time_of("era:" + era_id)
-		check(t > previous, "era %s in order" % era_id)
+	for i in range(1, eras.size() + 1):
+		# An era lasts from its unlock to the next one (the last: to the final milestone).
+		var label := eras[i - 1]
+		var t := report.time_of("era:" + eras[i]) if i < eras.size() else report.time_of("milestone:" + FINAL)
+		check(t > previous, "era %s in order" % label)
 		# No single era may take more than an hour for an active player.
-		check(t - previous <= 3600.0, "era %s took %.0f min" % [era_id, (t - previous) / 60.0])
+		check(t - previous <= 3600.0, "era %s took %.0f min" % [label, (t - previous) / 60.0])
 		previous = t
 
 
@@ -54,11 +60,28 @@ func test_evolution_reset_pays_off() -> void:
 	check(second < first * 0.85, "second run reaches sapience faster (%.0f vs %.0f min)" % [second / 60.0, first / 60.0])
 
 
+func test_planetary_reset_pays_off() -> void:
+	var sim := ProgressionSimulator.new()
+	sim.target_milestone = FINAL
+	sim.prestige_at = FINAL
+	sim.prestige_id = "planetary"
+	sim.next_planet = "crucible"
+	var report := sim.run(ContentDB.content, 14.0 * 3600.0)
+	check(report.finished, "a second planet completes the campaign")
+	check(not report.prestige_gains.is_empty() and report.prestige_gains[0] >= 8.0,
+		"a planetary reset grants enough points for several nodes: %s" % str(report.prestige_gains))
+	var first := report.run_time_of(1, "milestone:" + FINAL)
+	var second := report.run_time_of(2, "milestone:" + FINAL)
+	check(second < first, "the second planet is faster despite starting from the atom (%.0f vs %.0f min)" % [
+		second / 60.0, first / 60.0])
+	check(report.run_time_of(2, "milestone:first_life") / 60.0 <= 15.0, "life on the new planet comes quickly")
+
+
 func test_every_node_is_reachable() -> void:
 	var sim := ProgressionSimulator.new()
 	sim.target_milestone = "" # keep playing after the campaign to reach optional nodes
 	sim.clicks_per_sec = 3.0
-	var report := sim.run(ContentDB.content, 8.0 * 3600.0)
+	var report := sim.run(ContentDB.content, 7.5 * 3600.0)
 	var picked_path := 0
 	for id in ContentDB.content.node_ids():
 		if ContentDB.content.node(id).has("exclusive_group"):

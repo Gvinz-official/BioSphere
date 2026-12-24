@@ -294,6 +294,118 @@
 			"era_id": "planetary_maturity",
 			"name_key": "entry.launch_site.name",
 			"desc_key": "entry.launch_site.desc"
+		},
+		{
+			"id": "planet_cradle",
+			"category": "cosmic",
+			"era_id": "space_age",
+			"name_key": "entry.planet_cradle.name",
+			"desc_key": "entry.planet_cradle.desc"
+		},
+		{
+			"id": "rocket",
+			"category": "technology",
+			"era_id": "space_age",
+			"name_key": "entry.rocket.name",
+			"desc_key": "entry.rocket.desc"
+		},
+		{
+			"id": "space_station",
+			"category": "technology",
+			"era_id": "space_age",
+			"name_key": "entry.space_station.name",
+			"desc_key": "entry.space_station.desc"
+		},
+		{
+			"id": "space_telescope",
+			"category": "technology",
+			"era_id": "space_age",
+			"name_key": "entry.space_telescope.name",
+			"desc_key": "entry.space_telescope.desc"
+		},
+		{
+			"id": "lunar_base",
+			"category": "technology",
+			"era_id": "space_age",
+			"name_key": "entry.lunar_base.name",
+			"desc_key": "entry.lunar_base.desc"
+		},
+		{
+			"id": "asteroid_belt",
+			"category": "cosmic",
+			"era_id": "space_age",
+			"name_key": "entry.asteroid_belt.name",
+			"desc_key": "entry.asteroid_belt.desc"
+		},
+		{
+			"id": "ion_drive",
+			"category": "technology",
+			"era_id": "space_age",
+			"name_key": "entry.ion_drive.name",
+			"desc_key": "entry.ion_drive.desc"
+		},
+		{
+			"id": "red_planet",
+			"category": "cosmic",
+			"era_id": "space_age",
+			"name_key": "entry.red_planet.name",
+			"desc_key": "entry.red_planet.desc"
+		},
+		{
+			"id": "interplanetary_ship",
+			"category": "technology",
+			"era_id": "space_age",
+			"name_key": "entry.interplanetary_ship.name",
+			"desc_key": "entry.interplanetary_ship.desc"
+		},
+		{
+			"id": "planet_thalassa",
+			"category": "cosmic",
+			"era_id": "space_age",
+			"name_key": "entry.planet_thalassa.name",
+			"desc_key": "entry.planet_thalassa.desc"
+		},
+		{
+			"id": "first_colony",
+			"category": "technology",
+			"era_id": "colonization",
+			"name_key": "entry.first_colony.name",
+			"desc_key": "entry.first_colony.desc"
+		},
+		{
+			"id": "space_probe",
+			"category": "technology",
+			"era_id": "colonization",
+			"name_key": "entry.space_probe.name",
+			"desc_key": "entry.space_probe.desc"
+		},
+		{
+			"id": "terraforming",
+			"category": "technology",
+			"era_id": "colonization",
+			"name_key": "entry.terraforming.name",
+			"desc_key": "entry.terraforming.desc"
+		},
+		{
+			"id": "trade_routes",
+			"category": "technology",
+			"era_id": "colonization",
+			"name_key": "entry.trade_routes.name",
+			"desc_key": "entry.trade_routes.desc"
+		},
+		{
+			"id": "colonial_network",
+			"category": "technology",
+			"era_id": "colonization",
+			"name_key": "entry.colonial_network.name",
+			"desc_key": "entry.colonial_network.desc"
+		},
+		{
+			"id": "planet_crucible",
+			"category": "cosmic",
+			"era_id": "colonization",
+			"name_key": "entry.planet_crucible.name",
+			"desc_key": "entry.planet_crucible.desc"
 		}
 	]
 }

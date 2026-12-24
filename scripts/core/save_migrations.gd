@@ -6,13 +6,14 @@ extends RefCounted
 ## static step function that converts the previous version, register it in
 ## [method create_migrator], and add a fixture-based test in tests/unit.
 
-const CURRENT_SCHEMA_VERSION: int = 3
+const CURRENT_SCHEMA_VERSION: int = 4
 
 
 static func create_migrator() -> SaveMigrator:
 	return SaveMigrator.new(CURRENT_SCHEMA_VERSION, {
 		1: SaveMigrations.v1_to_v2,
 		2: SaveMigrations.v2_to_v3,
+		3: SaveMigrations.v3_to_v4,
 	})
 
 
@@ -51,5 +52,16 @@ static func v2_to_v3(payload: Dictionary) -> Dictionary:
 	game["discovered"] = []
 	game["prestige_counts"] = {}
 	game["run_time_sec"] = float(game.get("play_time_sec", 0.0))
+	payload["game"] = game
+	return payload
+
+
+## Stage 2 -> Stage 3: adds the current planet and colonies. Every earlier
+## game was played on the starting planet and had no colonies.
+static func v3_to_v4(payload: Dictionary) -> Dictionary:
+	var game_v: Variant = payload.get("game", {})
+	var game: Dictionary = game_v if typeof(game_v) == TYPE_DICTIONARY else {}
+	game["planet_id"] = "cradle"
+	game["colonies"] = []
 	payload["game"] = game
 	return payload

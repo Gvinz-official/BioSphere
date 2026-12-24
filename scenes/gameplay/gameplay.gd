@@ -1,7 +1,7 @@
 extends Control
 ## Gameplay screen (GDD §13.2): the 3D world with a minimal HUD, and full
-## screen modes on top of it: research, the encyclopedia and evolution
-## (prestige). Presentation only: all rules live in [GameModel]
+## screen modes on top of it: research, the encyclopedia, colonies and the
+## two prestige screens (evolution, planets). Presentation only: all rules live in [GameModel]
 ## (GameState.model).
 
 const HUD_REFRESH_SEC: float = 0.1
@@ -16,11 +16,18 @@ var _resources: ResourcePanel
 var _goal: GoalPanel
 var _tutorial: TutorialBubble
 var _per_click: Label
-## The open full-screen mode (ResearchView, EncyclopediaView or PrestigeView).
+const EVOLUTION_ID: String = "evolution"
+const PLANETARY_ID: String = "planetary"
+## Tutorial events use these view names.
+const TUTORIAL_VIEW_NAMES: Dictionary = {"evolution": "prestige", "planets": "planetary"}
+
+## The open full-screen mode (Research, Encyclopedia, Colonies or Prestige view).
 var _mode: Control
 var _mode_name: String = ""
 var _encyclopedia_button: Button
 var _evolution_button: Button
+var _colonies_button: Button
+var _planets_button: Button
 var _overlay: Control
 var _tutorial_events: Dictionary = {}
 var _hud_timer: float = 0.0
@@ -42,6 +49,8 @@ func _ready() -> void:
 	_world.set_effects_enabled(SettingsManager.effects_enabled)
 	_world.apply_flags(model.modifiers.world_flags, false)
 	_world.set_territories(_territory_colors(), false)
+	_world.set_planet(model.content.planet(model.planet_id).get("visual", {}))
+	_world.set_colonies(_colony_colors(), false)
 
 	_input = WorldInput.new()
 	_input.world = _world
@@ -60,6 +69,8 @@ func _ready() -> void:
 	model.territory_opened.connect(_on_territory_opened)
 	model.entry_discovered.connect(_on_entry_discovered)
 	model.prestige_performed.connect(_on_prestige_performed)
+	model.colony_founded.connect(_on_colony_founded)
+	model.colonies_changed.connect(_on_colonies_changed)
 	SettingsManager.setting_changed.connect(_on_setting_changed)
 	LocalizationManager.locale_changed.connect(_on_locale_changed)
 	SaveManager.save_failed.connect(_on_save_failed)
@@ -91,6 +102,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(InputActions.TOGGLE_EVOLUTION) and _evolution_button.visible:
 		get_viewport().set_input_as_handled()
 		_toggle_evolution()
+	elif event.is_action_pressed(InputActions.TOGGLE_COLONIES) and _colonies_button.visible:
+		get_viewport().set_input_as_handled()
+		_toggle_mode("colonies")
+	elif event.is_action_pressed(InputActions.TOGGLE_PLANETS) and _planets_button.visible:
+		get_viewport().set_input_as_handled()
+		_toggle_mode("planets")
 	elif event.is_action_pressed(InputActions.OPEN_HINTS) and not _has_overlay():
 		get_viewport().set_input_as_handled()
 		_open_hints()
@@ -141,6 +158,12 @@ func _build_hud() -> void:
 	_evolution_button = _button("game.evolution", _toggle_evolution)
 	_evolution_button.name = "EvolutionButton"
 	buttons.add_child(_evolution_button)
+	_colonies_button = _button("game.colonies", _toggle_mode.bind("colonies"))
+	_colonies_button.name = "ColoniesButton"
+	buttons.add_child(_colonies_button)
+	_planets_button = _button("game.planets", _toggle_mode.bind("planets"))
+	_planets_button.name = "PlanetsButton"
+	buttons.add_child(_planets_button)
 	buttons.add_child(_button("game.help", _open_hints))
 	buttons.add_child(_button("game.save", _save))
 	buttons.add_child(_button("game.settings", _open_settings))
@@ -170,7 +193,13 @@ func _refresh_hud() -> void:
 	_goal.refresh()
 	_per_click.text = tr(&"game.per_click").format({"amount": LocalizationManager.format_number(model.click_gain())})
 	_encyclopedia_button.visible = not model.discovered.is_empty()
-	_evolution_button.visible = model.is_prestige_unlocked(PrestigeView.PRESTIGE_ID) or not model.prestige_counts.is_empty()
+	_evolution_button.visible = _prestige_visible(EVOLUTION_ID)
+	_colonies_button.visible = model.colony_count() > 0
+	_planets_button.visible = _prestige_visible(PLANETARY_ID)
+
+
+func _prestige_visible(prestige_id: String) -> bool:
+	return model.is_prestige_unlocked(prestige_id) or int(model.prestige_counts.get(prestige_id, 0)) > 0
 
 
 func _mark_hud_dirty() -> void:
@@ -252,13 +281,16 @@ func _on_entry_discovered(entry_id: String) -> void:
 		tr(StringName(model.content.name_key("entry", entry_id)))])
 
 
-## After a reset the world loses its life layers; the planet itself stays.
+## After a reset the world loses the layers of the reset eras; a planetary
+## reset also swaps the planet itself.
 func _on_prestige_performed(prestige_id: String, gained: BigNumber) -> void:
+	_world.set_planet(model.content.planet(model.planet_id).get("visual", {}))
 	_world.apply_flags(model.modifiers.world_flags, false)
 	_world.set_territories(_territory_colors(), false)
+	_world.set_colonies(_colony_colors(), false)
 	_apply_palette()
 	var def := model.content.prestige(prestige_id)
-	_announce(tr(StringName(str(def.get("name_key", "")))), tr(&"prestige.done").format({
+	_announce(tr(StringName(str(def.get("name_key", "")))), tr(StringName(str(def.get("done_key", "prestige.done")))).format({
 		"amount": LocalizationManager.format_number(gained),
 		"currency": tr(StringName(model.content.name_key("resource", str(def.get("currency", "")))))}))
 	if not _mode_name.is_empty():
@@ -268,6 +300,25 @@ func _on_prestige_performed(prestige_id: String, gained: BigNumber) -> void:
 		_open_mode(name_was)
 	_mark_hud_dirty()
 	SaveManager.save_current()
+
+
+func _on_colony_founded(index: int) -> void:
+	_world.set_colonies(_colony_colors(), true)
+	Toast.show_message(self, tr(&"game.colony_founded").format({"n": index + 1}))
+	_mark_hud_dirty()
+	_refresh_tutorial()
+
+
+func _on_colonies_changed() -> void:
+	_world.set_colonies(_colony_colors(), false)
+
+
+func _colony_colors() -> Array[Color]:
+	var out: Array[Color] = []
+	for i in model.colony_count():
+		var c: Array = model.content.specialization(model.colony_spec(i)).get("color", [0.7, 0.7, 0.7])
+		out.append(Color(float(c[0]), float(c[1]), float(c[2])))
+	return out
 
 
 func _territory_colors() -> Array[Color]:
@@ -346,7 +397,16 @@ func _open_mode(mode_name: String) -> void:
 			view.closed.connect(_close_mode)
 			_mode = view
 		"evolution":
-			var view := PrestigeView.new(model, palette)
+			var view := PrestigeView.new(model, palette, EVOLUTION_ID)
+			view.closed.connect(_close_mode)
+			_mode = view
+		"planets":
+			var view := PrestigeView.new(model, palette, PLANETARY_ID)
+			view.name = "PlanetsView"
+			view.closed.connect(_close_mode)
+			_mode = view
+		"colonies":
+			var view := ColoniesView.new(model, palette)
 			view.closed.connect(_close_mode)
 			_mode = view
 		_:
@@ -355,7 +415,7 @@ func _open_mode(mode_name: String) -> void:
 	add_child(_mode)
 	_mode.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Tutorial events use the original view names.
-	_tutorial_events["view_opened:" + ("prestige" if mode_name == "evolution" else mode_name)] = true
+	_tutorial_events["view_opened:" + str(TUTORIAL_VIEW_NAMES.get(mode_name, mode_name))] = true
 	# Keep tutorial hints visible above the screen; screens have their own
 	# header, so the HUD's top row steps aside.
 	_hud.move_to_front()

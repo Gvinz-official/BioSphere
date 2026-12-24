@@ -271,15 +271,15 @@
 			"costs": [
 				{
 					"resource": "knowledge",
-					"amount": 4000000
+					"amount": 3000000.0
 				},
 				{
 					"resource": "industry",
-					"amount": 600000
+					"amount": 600000.0
 				},
 				{
 					"resource": "technology",
-					"amount": 300000
+					"amount": 300000.0
 				}
 			],
 			"prerequisites": [
@@ -287,6 +287,10 @@
 				"space_science"
 			],
 			"effects": [
+				{
+					"type": "unlock_era",
+					"era": "space_age"
+				},
 				{
 					"type": "milestone",
 					"id": "planet_mature"
@@ -296,7 +300,9 @@
 					"entry": "launch_site"
 				}
 			],
-			"unlocks": [],
+			"unlocks": [
+				"first_launch"
+			],
 			"display_order": 6,
 			"name_key": "node.launch_readiness.name",
 			"desc_key": "node.launch_readiness.desc"

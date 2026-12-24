@@ -12,7 +12,8 @@ Design source of truth: `docs/GDD.md` (Russian). Items marked УТВЕРЖДЕН
 ## Architecture rules
 - Pure logic lives in `scripts/` as `RefCounted` classes and is unit-tested. Autoloads are thin wrappers that hold state and signals.
 - All game rules live in `GameModel` (`scripts/economy/`). Derived state (rates, unlocked resources/eras, world flags) is rebuilt from research levels by `Modifiers`; never store it in saves. `GameState.model` is one persistent instance, reset in place.
-- Prestige resets only what its data table says (`data/prestige/*.json` → `reset_eras`; persistent resources, meta levels, the encyclopedia and milestones always survive). Change that table only with the owner's approval (GDD §10.4) and keep `docs/stage2.md` in sync.
+- Prestige resets only what its data table says (`data/prestige/*.json` → `reset_eras`, `reset_meta`, `reset_currencies`, `changes_planet`). The encyclopedia, milestones and every meta tree/currency not listed there always survive. Change those tables only with the owner's approval (GDD §10.4) and keep `docs/stage2.md` / `docs/stage3.md` in sync.
+- Planets (`data/planets`) carry only production factors and visuals; colonies (`data/colonies`) are run state that grows by itself and is never paid for. Colony counts come from `colony_slot` research, so a reset that clears that research clears the colonies.
 - Converters (`convert`) divert a share of the input's *production*, never its stock, so chains cannot dead-end; keep it that way.
 - UI must not connect lambdas to long-lived objects (autoloads, `GameState.model`): connect methods, which Godot disconnects automatically when the node is freed.
 - Pacing: after changing numbers in `data/`, run `tools/simulate.gd` and keep `tests/unit/balance_test.gd` green (GDD §4.3: first signs of life in ~15 min).

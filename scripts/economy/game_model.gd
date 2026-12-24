@@ -2,16 +2,19 @@ class_name GameModel
 extends RefCounted
 ## Complete playthrough simulation without engine dependencies (GDD §16.3).
 ##
-## Owns resources, research and meta levels, territories, the encyclopedia
-## and milestones; derives everything else (rates, unlocks, eras, world
+## Owns resources, research and meta levels, territories, colonies, the
+## current planet, the encyclopedia and milestones; derives everything else (rates, unlocks, eras, world
 ## flags) through [Modifiers]. GameState wraps one instance for the running
 ## game; tests and the balance simulator create their own.
 ##
 ## Two lifetimes of state:
 ## - run state, cleared by a prestige reset for the eras it covers
-##   (resources and research of those eras, territories, run totals);
-## - persistent state, never cleared by prestige (GDD §10.4): meta levels,
-##   prestige currencies, encyclopedia, milestones, tutorial, statistics.
+##   (resources and research of those eras, territories, colonies, run totals);
+## - persistent state (GDD §10.4): encyclopedia, milestones, tutorial,
+##   statistics, and the meta levels and currencies of every prestige except
+##   those a prestige's data table explicitly resets ("reset_meta",
+##   "reset_currencies"). The planet changes only through a prestige whose
+##   table says "changes_planet".
 
 signal ticked ## Resources changed through production (batched per tick).
 signal resources_changed ## Resources changed through a click, purchase, offline gain or reset.
@@ -23,6 +26,9 @@ signal milestone_reached(milestone_id: String)
 signal entry_discovered(entry_id: String)
 signal territory_opened(index: int, biome_id: String)
 signal prestige_performed(prestige_id: String, gained: BigNumber)
+signal colony_founded(index: int)
+signal colony_grew(index: int, level: int)
+signal colonies_changed ## Specialization changed or colonies were cleared.
 
 enum NodeState { LOCKED, AVAILABLE, MAXED, EXCLUDED }
 
@@ -31,6 +37,8 @@ var resources: Dictionary = {} ## id -> BigNumber
 var levels: Dictionary = {} ## research node id -> int
 var meta_levels: Dictionary = {} ## meta node id -> int (persistent)
 var territories: Array[String] = [] ## biome id per opened territory
+var colonies: Array[Dictionary] = [] ## {spec: String, level: int, progress: float}
+var planet_id: String = ""
 var produced: Dictionary = {} ## id -> BigNumber produced this run
 var discovered: Array[String] = [] ## encyclopedia entries (persistent)
 var prestige_counts: Dictionary = {} ## prestige id -> int (persistent)
@@ -53,6 +61,8 @@ func reset() -> void:
 	levels = {}
 	meta_levels = {}
 	territories = []
+	colonies = []
+	planet_id = content.starting_planet_id()
 	produced = {}
 	discovered = []
 	prestige_counts = {}
@@ -61,7 +71,7 @@ func reset() -> void:
 	total_clicks = 0
 	play_time_sec = 0.0
 	run_time_sec = 0.0
-	modifiers = Modifiers.build(content, {}, {}, [])
+	modifiers = Modifiers.build(content, {}, {}, [], planet_id)
 	for id in content.resource_ids():
 		resources[id] = _starting_amount(id)
 	_rebuild()
@@ -110,10 +120,13 @@ func meta_max_level(node_id: String) -> int:
 	return maxi(int(content.meta_node(node_id).get("max_level", 1)), 1)
 
 
-## Prestige currencies show up once the player has ever held some.
+## A prestige currency shows up once its prestige was performed or some is held.
 func is_resource_unlocked(id: String) -> bool:
 	if bool(content.resource(id).get("persistent", false)):
-		return not prestige_counts.is_empty() or amount(id).gt(BigNumber.zero())
+		for pid in content.prestige_ids():
+			if str(content.prestige(pid).get("currency", "")) == id and int(prestige_counts.get(pid, 0)) > 0:
+				return true
+		return amount(id).gt(BigNumber.zero())
 	return modifiers.unlocked_resources.has(id)
 
 
@@ -192,6 +205,60 @@ func seconds_until_affordable(node_id: String) -> float:
 			return INF
 		worst = maxf(worst, missing.div(r).to_float())
 	return worst
+
+
+# --- Planets and colonies (GDD §7.4–7.5) -----------------------------------------
+
+## A planet is open once its unlock milestone was ever reached (the first
+## planet has none).
+func is_planet_unlocked(id: String) -> bool:
+	var def := content.planet(id)
+	if def.is_empty():
+		return false
+	var milestone := str(def.get("unlock_milestone", ""))
+	return milestone.is_empty() or milestone_times.has(milestone)
+
+
+func unlocked_planet_ids() -> Array[String]:
+	var out: Array[String] = []
+	for id in content.planet_ids():
+		if is_planet_unlocked(id):
+			out.append(id)
+	return out
+
+
+func colony_count() -> int:
+	return colonies.size()
+
+
+func colony_spec(index: int) -> String:
+	return str(colonies[index].get("spec", "")) if index >= 0 and index < colonies.size() else ""
+
+
+func colony_level(index: int) -> int:
+	return int(colonies[index].get("level", 0)) if index >= 0 and index < colonies.size() else 0
+
+
+## Progress toward the next level in [0, 1).
+func colony_progress(index: int) -> float:
+	return float(colonies[index].get("progress", 0.0)) if index >= 0 and index < colonies.size() else 0.0
+
+
+func colony_at_max(index: int) -> bool:
+	return colony_level(index) >= modifiers.colony_max_level
+
+
+## Changing a specialization is free; the colony keeps its level (GDD §7.5).
+func set_colony_specialization(index: int, spec_id: String) -> bool:
+	if index < 0 or index >= colonies.size() or content.specialization(spec_id).is_empty():
+		return false
+	if colony_spec(index) == spec_id:
+		return false
+	colonies[index]["spec"] = spec_id
+	_rebuild()
+	colonies_changed.emit()
+	resources_changed.emit()
+	return true
 
 
 # --- Meta-progression ------------------------------------------------------------
@@ -291,20 +358,37 @@ func can_prestige(prestige_id: String) -> bool:
 	return is_prestige_unlocked(prestige_id) and prestige_gain(prestige_id).gte(BigNumber.one())
 
 
+func prestige_changes_planet(prestige_id: String) -> bool:
+	return bool(content.prestige(prestige_id).get("changes_planet", false))
+
+
+## Prestige ids whose meta trees [param prestige_id] clears.
+func prestige_reset_meta(prestige_id: String) -> Array[String]:
+	return _string_list(content.prestige(prestige_id).get("reset_meta", []))
+
+
+## Prestige currencies [param prestige_id] clears.
+func prestige_reset_currencies(prestige_id: String) -> Array[String]:
+	return _string_list(content.prestige(prestige_id).get("reset_currencies", []))
+
+
 ## Eras whose research and resources the prestige clears.
 func prestige_reset_eras(prestige_id: String) -> Array[String]:
-	var out: Array[String] = []
-	for e: Variant in content.prestige(prestige_id).get("reset_eras", []):
-		out.append(str(e))
-	return out
+	return _string_list(content.prestige(prestige_id).get("reset_eras", []))
 
 
 ## Performs the reset exactly as the prestige's data table describes:
 ## research of the listed eras is cleared, non-persistent resources of those
 ## eras return to their starting amounts (plus meta bonuses), territories and
-## run totals are cleared. Everything else is kept.
-func perform_prestige(prestige_id: String) -> bool:
+## run totals are cleared, colonies beyond the remaining slots are lost.
+## Meta trees and currencies listed in "reset_meta"/"reset_currencies" are
+## cleared; a prestige with "changes_planet" moves the game to
+## [param next_planet] (an unlocked planet; empty keeps the current one).
+## Everything else is kept.
+func perform_prestige(prestige_id: String, next_planet: String = "") -> bool:
 	if not can_prestige(prestige_id):
+		return false
+	if not next_planet.is_empty() and (not prestige_changes_planet(prestige_id) or not is_planet_unlocked(next_planet)):
 		return false
 	var def := content.prestige(prestige_id)
 	var gained := prestige_gain(prestige_id)
@@ -313,10 +397,20 @@ func perform_prestige(prestige_id: String) -> bool:
 	for node_id: String in levels.keys():
 		if reset_eras.has(str(content.node(node_id).get("era_id", ""))):
 			levels.erase(node_id)
+	var reset_meta := prestige_reset_meta(prestige_id)
+	for meta_id: String in meta_levels.keys():
+		if reset_meta.has(str(content.meta_node(meta_id).get("prestige", ""))):
+			meta_levels.erase(meta_id)
+	for currency_id in prestige_reset_currencies(prestige_id):
+		resources[currency_id] = BigNumber.zero()
+	if not next_planet.is_empty():
+		planet_id = next_planet
 	territories = []
 	produced = {}
 	run_time_sec = 0.0
-	modifiers = Modifiers.build(content, levels, meta_levels, territories)
+	modifiers = Modifiers.build(content, levels, meta_levels, territories, planet_id)
+	if colonies.size() > modifiers.colony_slots:
+		colonies.resize(modifiers.colony_slots)
 	for id in content.resource_ids():
 		var res_def := content.resource(id)
 		if bool(res_def.get("persistent", false)):
@@ -329,6 +423,7 @@ func perform_prestige(prestige_id: String) -> bool:
 	prestige_counts[prestige_id] = int(prestige_counts.get(prestige_id, 0)) + 1
 	_rebuild()
 	resources_changed.emit()
+	colonies_changed.emit()
 	prestige_performed.emit(prestige_id, gained)
 	return true
 
@@ -374,6 +469,7 @@ func tick(delta: float) -> void:
 			_produce(id, r.mul_float(delta))
 			changed = true
 	_check_territories()
+	_grow_colonies(delta)
 	if changed:
 		ticked.emit()
 
@@ -392,6 +488,7 @@ func apply_offline(seconds: int) -> Dictionary:
 			_produce(id, gain)
 			gains[id] = gain
 	_check_territories()
+	_grow_colonies(effective)
 	if not gains.is_empty():
 		resources_changed.emit()
 	return gains
@@ -411,6 +508,8 @@ func to_dict() -> Dictionary:
 		"research_levels": levels.duplicate(),
 		"meta_levels": meta_levels.duplicate(),
 		"territories": territories.duplicate(),
+		"planet_id": planet_id,
+		"colonies": colonies.duplicate(true),
 		"discovered": discovered.duplicate(),
 		"prestige_counts": prestige_counts.duplicate(),
 		"tutorial_done": tutorial_done.duplicate(),
@@ -434,6 +533,22 @@ func load_dict(data: Dictionary) -> void:
 		for b: Variant in terr:
 			if not content.biome(str(b)).is_empty():
 				territories.append(str(b))
+	var pid := str(data.get("planet_id", ""))
+	if not content.planet(pid).is_empty():
+		planet_id = pid
+	var cols: Variant = data.get("colonies", [])
+	if typeof(cols) == TYPE_ARRAY:
+		for c_v: Variant in cols:
+			if typeof(c_v) != TYPE_DICTIONARY:
+				continue
+			var spec := str((c_v as Dictionary).get("spec", ""))
+			if content.specialization(spec).is_empty():
+				spec = _default_specialization()
+			colonies.append({
+				"spec": spec,
+				"level": maxi(int((c_v as Dictionary).get("level", 1)), 1),
+				"progress": clampf(float((c_v as Dictionary).get("progress", 0.0)), 0.0, 0.999),
+			})
 	var disc: Variant = data.get("discovered", [])
 	if typeof(disc) == TYPE_ARRAY:
 		for e: Variant in disc:
@@ -546,10 +661,69 @@ func _least_used_biome() -> String:
 
 
 func _rebuild() -> void:
-	modifiers = Modifiers.build(content, levels, meta_levels, territories)
+	modifiers = Modifiers.build(content, levels, meta_levels, territories, planet_id, colonies)
+	if colonies.size() > modifiers.colony_slots:
+		colonies.resize(modifiers.colony_slots)
+		modifiers = Modifiers.build(content, levels, meta_levels, territories, planet_id, colonies)
+	var founded := colonies.size()
+	while colonies.size() < modifiers.colony_slots:
+		colonies.append({"spec": _default_specialization(), "level": 1, "progress": 0.0})
+	if colonies.size() > founded:
+		modifiers = Modifiers.build(content, levels, meta_levels, territories, planet_id, colonies)
+		for i in range(founded, colonies.size()):
+			colony_founded.emit(i)
+	for i in colonies.size():
+		colonies[i]["level"] = mini(int(colonies[i]["level"]), maxi(modifiers.colony_max_level, 1))
 	for id: String in modifiers.milestones:
 		if not milestone_times.has(id):
 			milestone_times[id] = play_time_sec
+
+
+func _default_specialization() -> String:
+	var ids := content.specialization_ids()
+	return ids[0] if not ids.is_empty() else ""
+
+
+## Colonies grow by themselves (GDD §7.5); production changes only when a
+## level is reached, so modifiers are rebuilt at most once per call.
+func _grow_colonies(seconds: float) -> void:
+	if colonies.is_empty() or seconds <= 0.0:
+		return
+	var grew: Array[int] = []
+	for i in colonies.size():
+		var level := int(colonies[i]["level"])
+		var progress := float(colonies[i]["progress"])
+		var left := seconds
+		while level < modifiers.colony_max_level and left > 0.0:
+			var need := (1.0 - progress) * modifiers.colony_level_seconds(level)
+			if left < need:
+				progress += left / modifiers.colony_level_seconds(level)
+				left = 0.0
+			else:
+				left -= need
+				level += 1
+				progress = 0.0
+		if level >= modifiers.colony_max_level:
+			progress = 0.0
+		if level != int(colonies[i]["level"]):
+			grew.append(i)
+		colonies[i]["level"] = level
+		colonies[i]["progress"] = progress
+	if grew.is_empty():
+		return
+	var before := modifiers
+	_rebuild()
+	for i in grew:
+		colony_grew.emit(i, int(colonies[i]["level"]))
+	_emit_unlock_changes(before)
+
+
+static func _string_list(v: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if typeof(v) == TYPE_ARRAY:
+		for e: Variant in v:
+			out.append(str(e))
+	return out
 
 
 func _emit_unlock_changes(before: Modifiers) -> void:

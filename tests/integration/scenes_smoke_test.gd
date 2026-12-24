@@ -94,10 +94,71 @@ func test_gameplay_tap_research_and_era_flow() -> void:
 			break
 	await _frames(5)
 	check(m.has_flag("life_signs"), "life appeared")
-	for flag: String in ["vegetation", "fauna", "settlements", "cities", "orbital"]:
+	for flag: String in ["vegetation", "fauna", "settlements", "cities", "orbital", "launches", "space_station", "moon_base"]:
 		check(m.has_flag(flag), "world shows " + flag)
-	check_eq(m.current_era(), "planetary_maturity")
-	check(m.modifiers.milestones.has("planet_mature"), "campaign complete")
+	check_eq(m.current_era(), "colonization")
+	check(m.modifiers.milestones.has("colonies_established"), "campaign complete")
+	check_eq(m.colony_count(), 4, "four colonies founded")
+	await _unmount(game)
+
+
+func test_colonies_and_planetary_reset_screens() -> void:
+	SaveManager.start_new_game(0)
+	var m := GameState.model
+	m.resources = {}
+	for id in m.content.resource_ids():
+		m.resources[id] = BigNumber.new(1.0, 30)
+	var guard := 0
+	while not m.modifiers.milestones.has("colonies_established") and guard < 60:
+		guard += 1
+		for id in m.content.node_ids():
+			while m.can_purchase(id):
+				m.purchase(id)
+	m.produced["orbital_industry"] = BigNumber.new(1.0, 10)
+	m.resources["evolution_points"] = BigNumber.from_float(7.0)
+	m.resources["planetary_points"] = BigNumber.zero()
+	var game := _mount(SceneRouter.GAMEPLAY)
+	await _frames(3)
+	var col_button: Button = game.find_child("ColoniesButton", true, false)
+	var planets_button: Button = game.find_child("PlanetsButton", true, false)
+	check(col_button.visible, "colonies button shown once colonies exist")
+	check(planets_button.visible, "planets button shown once the reset is unlocked")
+
+	col_button.pressed.emit()
+	await _frames(3)
+	var cv: ColoniesView = game.find_children("*", "ColoniesView", true, false)[0]
+	var spec: Button = cv.find_child("Spec_0_science", true, false)
+	check(spec != null, "specialization buttons listed")
+	if spec:
+		spec.pressed.emit()
+	check_eq(m.colony_spec(0), "science")
+
+	planets_button.pressed.emit()
+	await _frames(3)
+	check(game.find_children("*", "ColoniesView", true, false).is_empty(), "one screen at a time")
+	var view: PrestigeView = game.find_children("*", "PrestigeView", true, false)[0]
+	check_eq(view.prestige_id, "planetary")
+	var pick: Button = view.find_child("Planet_crucible", true, false)
+	check(pick != null, "unlocked planets can be chosen")
+	if pick:
+		pick.pressed.emit()
+	await _frames(2)
+	var gain := m.prestige_gain("planetary")
+	check(gain.gt(BigNumber.zero()), "reset is worth something")
+	var reset: Button = view.find_child("ResetButton", true, false)
+	if reset:
+		reset.pressed.emit()
+	await _frames(2)
+	var confirm: Button = view.find_child("ConfirmResetButton", true, false)
+	check(confirm != null, "reset asks for confirmation")
+	if confirm:
+		confirm.pressed.emit()
+	await _frames(3)
+	check_eq(m.planet_id, "crucible", "the next run is on the chosen planet")
+	check_eq(m.current_era(), "matter", "everything starts again from the atom")
+	check(m.amount("evolution_points").is_zero(), "evolution points are reset")
+	check_big(m.amount("planetary_points"), gain)
+	check_eq(m.colony_count(), 0)
 	await _unmount(game)
 
 

@@ -25,10 +25,60 @@
 				"complex_life",
 				"intelligence",
 				"civilization",
-				"planetary_maturity"
+				"planetary_maturity",
+				"space_age",
+				"colonization"
 			],
 			"name_key": "prestige.evolution.name",
-			"desc_key": "prestige.evolution.desc"
+			"desc_key": "prestige.evolution.desc",
+			"title_key": "prestige.title",
+			"button_key": "prestige.button",
+			"confirm_key": "prestige.confirm",
+			"opens_key": "prestige.opens_text",
+			"done_key": "prestige.done",
+			"tree_key": "prestige.tree"
+		},
+		{
+			"id": "planetary",
+			"currency": "planetary_points",
+			"unlock_milestone": "colonies_established",
+			"gain": {
+				"resource": "orbital_industry",
+				"divisor": 10000000.0,
+				"exponent": 0.5
+			},
+			"milestone_bonus": {
+				"interplanetary": 2,
+				"colonies_established": 5
+			},
+			"reset_eras": [
+				"matter",
+				"planetogenesis",
+				"abiogenesis",
+				"early_ecosystems",
+				"land_colonization",
+				"complex_life",
+				"intelligence",
+				"civilization",
+				"planetary_maturity",
+				"space_age",
+				"colonization"
+			],
+			"reset_meta": [
+				"evolution"
+			],
+			"reset_currencies": [
+				"evolution_points"
+			],
+			"changes_planet": true,
+			"name_key": "prestige.planetary.name",
+			"desc_key": "prestige.planetary.desc",
+			"title_key": "prestige.planetary.title",
+			"button_key": "prestige.planetary.button",
+			"confirm_key": "prestige.planetary.confirm",
+			"opens_key": "prestige.planetary.opens",
+			"done_key": "prestige.planetary.done",
+			"tree_key": "prestige.planetary.tree"
 		}
 	]
 }

@@ -63,6 +63,20 @@
 			"name_key": "era.planetary_maturity.name",
 			"desc_key": "era.planetary_maturity.desc",
 			"palette": "planetary_maturity"
+		},
+		{
+			"id": "space_age",
+			"order": 9,
+			"name_key": "era.space_age.name",
+			"desc_key": "era.space_age.desc",
+			"palette": "space_age"
+		},
+		{
+			"id": "colonization",
+			"order": 10,
+			"name_key": "era.colonization.name",
+			"desc_key": "era.colonization.desc",
+			"palette": "colonization"
 		}
 	]
 }
