@@ -5,7 +5,8 @@ extends TestCase
 ## purpose: they catch regressions, the real targets are set by playtests.
 
 
-const FINAL: String = "colonies_established"
+const FINAL: String = "galactic"
+const COLONIES: String = "colonies_established"
 
 
 func _run(clicks_per_sec: float, target: String, prestige_at: String = "") -> ProgressionSimulator.Report:
@@ -28,7 +29,7 @@ func test_idle_player_has_no_dead_end() -> void:
 	var report := _run(0.0, FINAL)
 	check(report.finished, "automation alone completes the campaign")
 	check(report.time_of("milestone:first_life") / 60.0 <= 40.0, "idle path stays reasonable")
-	check(report.time_of("milestone:" + FINAL) / 3600.0 <= 9.0,
+	check(report.time_of("milestone:" + FINAL) / 3600.0 <= 9.5,
 		"idle campaign at %.1f h" % (report.time_of("milestone:" + FINAL) / 3600.0))
 
 
@@ -36,7 +37,7 @@ func test_first_campaign_length_and_era_order() -> void:
 	var report := _run(3.0, FINAL)
 	check(report.finished, "completes the campaign")
 	var hours := report.time_of("milestone:" + FINAL) / 3600.0
-	check(hours >= 3.5 and hours <= 7.0, "campaign at %.1f h" % hours)
+	check(hours >= 4.0 and hours <= 7.5, "campaign at %.1f h" % hours)
 	var eras := ContentDB.content.era_ids()
 	var previous := 0.0
 	for i in range(1, eras.size() + 1):
@@ -62,19 +63,43 @@ func test_evolution_reset_pays_off() -> void:
 
 func test_planetary_reset_pays_off() -> void:
 	var sim := ProgressionSimulator.new()
-	sim.target_milestone = FINAL
-	sim.prestige_at = FINAL
+	sim.target_milestone = COLONIES
+	sim.prestige_at = COLONIES
 	sim.prestige_id = "planetary"
 	sim.next_planet = "crucible"
 	var report := sim.run(ContentDB.content, 14.0 * 3600.0)
 	check(report.finished, "a second planet completes the campaign")
 	check(not report.prestige_gains.is_empty() and report.prestige_gains[0] >= 8.0,
 		"a planetary reset grants enough points for several nodes: %s" % str(report.prestige_gains))
-	var first := report.run_time_of(1, "milestone:" + FINAL)
-	var second := report.run_time_of(2, "milestone:" + FINAL)
+	var first := report.run_time_of(1, "milestone:" + COLONIES)
+	var second := report.run_time_of(2, "milestone:" + COLONIES)
 	check(second < first, "the second planet is faster despite starting from the atom (%.0f vs %.0f min)" % [
 		second / 60.0, first / 60.0])
 	check(report.run_time_of(2, "milestone:first_life") / 60.0 <= 15.0, "life on the new planet comes quickly")
+
+
+func test_universal_reset_pays_off() -> void:
+	var sim := ProgressionSimulator.new()
+	sim.target_milestone = FINAL
+	sim.prestige_at = FINAL
+	sim.prestige_id = "universal"
+	var report := sim.run(ContentDB.content, 16.0 * 3600.0)
+	check(report.finished, "a second universe reaches the galaxy again")
+	check(not report.prestige_gains.is_empty() and report.prestige_gains[0] >= 5.0,
+		"a universal reset grants a few points: %s" % str(report.prestige_gains))
+	var first := report.run_time_of(1, "milestone:" + FINAL)
+	var second := report.run_time_of(2, "milestone:" + FINAL)
+	check(second < first * 0.85, "the second universe is faster (%.0f vs %.0f min)" % [second / 60.0, first / 60.0])
+
+
+## The harshest planet must still be playable without any meta-progression.
+func test_harshest_planet_completes_without_meta() -> void:
+	var sim := ProgressionSimulator.new()
+	sim.target_milestone = FINAL
+	sim.start_planet = "nox"
+	var report := sim.run(ContentDB.content, 10.0 * 3600.0)
+	check(report.finished, "Nox reaches the galaxy in %.1f h" % (report.sim_seconds / 3600.0))
+	check(report.time_of("milestone:first_life") / 60.0 <= 30.0, "life on Nox at %.0f min" % (report.time_of("milestone:first_life") / 60.0))
 
 
 func test_every_node_is_reachable() -> void:

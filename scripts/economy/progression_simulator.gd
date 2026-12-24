@@ -69,6 +69,8 @@ var adaptive_after_era: String = "early_ecosystems"
 var colony_plan: Array[String] = ["extraction", "infrastructure", "science", "support"]
 ## Planet chosen when the prestige changes planets ("" = keep the current one).
 var next_planet: String = ""
+## Planet the first run is played on ("" = the starting planet).
+var start_planet: String = ""
 ## The model of the last run, for diagnostics.
 var last_model: GameModel
 
@@ -76,6 +78,9 @@ var last_model: GameModel
 func run(content: Content, max_seconds: float) -> Report:
 	var report := Report.new()
 	var model := GameModel.new(content)
+	if not start_planet.is_empty():
+		model.planet_id = start_planet
+		model._rebuild()
 	last_model = model
 	var run_index := [1]
 	report.runs[1] = {}

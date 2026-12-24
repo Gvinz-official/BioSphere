@@ -197,3 +197,22 @@ func test_stage3_planets_colonies_and_prestige_tables() -> void:
 	check(_has_error(errors, "visual.land_color must be [r, g, b]"), str(errors))
 	check(_has_error(errors, "the starting planet must not need a milestone"), str(errors))
 
+
+func test_achievements_and_planet_resets_validated() -> void:
+	var c := _valid()
+	c["achievements"] = [
+		{"id": "bad_tiers", "name_key": "x", "desc_key": "x", "condition": {"type": "clicks"}, "tiers": [5, 3]},
+		{"id": "bad_cond", "name_key": "x", "desc_key": "x", "condition": {"type": "dance"}, "tiers": [1]},
+		{"id": "bad_ref", "name_key": "x", "desc_key": "x", "condition": {"type": "research_level", "node": "ghost"}, "tiers": [1]},
+		{"id": "bad_milestone", "name_key": "x", "desc_key": "x", "condition": {"type": "milestone", "id": "nowhere"}, "tiers": [1]},
+	]
+	c["resources"].append({"id": "pts", "era_id": "matter", "name_key": "x", "desc_key": "x", "display_order": 1, "persistent": true})
+	c["prestige"] = [{"id": "both", "currency": "pts", "unlock_milestone": "m", "gain": {"resource": "energy", "divisor": 1, "exponent": 0.5},
+		"reset_eras": ["matter"], "changes_planet": true, "resets_planet": true, "name_key": "x", "desc_key": "x"}]
+	var errors := ContentValidator.validate(c)
+	check(_has_error(errors, "achievement 'bad_tiers': tiers must be positive and increasing"), str(errors))
+	check(_has_error(errors, "achievement 'bad_cond': unknown condition 'dance'"), str(errors))
+	check(_has_error(errors, "unknown node 'ghost'"), str(errors))
+	check(_has_error(errors, "achievement 'bad_milestone': no research node grants milestone 'nowhere'"), str(errors))
+	check(_has_error(errors, "changes_planet and resets_planet exclude each other"), str(errors))
+

@@ -144,6 +144,281 @@
 				],
 				"sea_level": -0.3
 			}
+		},
+		{
+			"id": "verdant",
+			"order": 3,
+			"name_key": "planet.verdant.name",
+			"desc_key": "planet.verdant.desc",
+			"unlock_visited": 2,
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "oxygen",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "minerals",
+					"factor": 0.6
+				},
+				{
+					"type": "multiply_production",
+					"resource": "technology",
+					"factor": 0.7
+				}
+			],
+			"visual": {
+				"ocean_color": [
+					0.08,
+					0.36,
+					0.4
+				],
+				"land_color": [
+					0.22,
+					0.5,
+					0.18
+				],
+				"atmosphere_color": [
+					0.6,
+					0.95,
+					0.7
+				],
+				"sea_level": 0.1
+			}
+		},
+		{
+			"id": "kryos",
+			"order": 4,
+			"name_key": "planet.kryos.name",
+			"desc_key": "planet.kryos.desc",
+			"unlock_visited": 3,
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "water",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "oxygen",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 0.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 0.6
+				},
+				{
+					"type": "multiply_production",
+					"resource": "organic_compounds",
+					"factor": 0.7
+				}
+			],
+			"visual": {
+				"ocean_color": [
+					0.55,
+					0.7,
+					0.85
+				],
+				"land_color": [
+					0.85,
+					0.88,
+					0.92
+				],
+				"atmosphere_color": [
+					0.75,
+					0.85,
+					1.0
+				],
+				"sea_level": -0.1
+			}
+		},
+		{
+			"id": "ventus",
+			"order": 5,
+			"name_key": "planet.ventus.name",
+			"desc_key": "planet.ventus.desc",
+			"unlock_milestone": "galactic",
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "interaction_energy",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "atoms",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "molecules",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "organic_compounds",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 0.6
+				},
+				{
+					"type": "multiply_production",
+					"resource": "industry",
+					"factor": 0.8
+				}
+			],
+			"visual": {
+				"ocean_color": [
+					0.2,
+					0.25,
+					0.45
+				],
+				"land_color": [
+					0.5,
+					0.45,
+					0.55
+				],
+				"atmosphere_color": [
+					0.75,
+					0.65,
+					1.0
+				],
+				"sea_level": 0.0
+			}
+		},
+		{
+			"id": "aurelia",
+			"order": 6,
+			"name_key": "planet.aurelia.name",
+			"desc_key": "planet.aurelia.desc",
+			"unlock_visited": 4,
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "orbital_industry",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "asteroid_ore",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "exploration_data",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "planetary_mass",
+					"factor": 0.6
+				},
+				{
+					"type": "multiply_production",
+					"resource": "water",
+					"factor": 0.7
+				}
+			],
+			"visual": {
+				"ocean_color": [
+					0.3,
+					0.25,
+					0.15
+				],
+				"land_color": [
+					0.78,
+					0.65,
+					0.35
+				],
+				"atmosphere_color": [
+					1.0,
+					0.85,
+					0.5
+				],
+				"sea_level": -0.5
+			}
+		},
+		{
+			"id": "nox",
+			"order": 7,
+			"name_key": "planet.nox.name",
+			"desc_key": "planet.nox.desc",
+			"unlock_visited": 6,
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "technology",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "minerals",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 0.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 0.4
+				},
+				{
+					"type": "multiply_production",
+					"resource": "oxygen",
+					"factor": 0.6
+				}
+			],
+			"visual": {
+				"ocean_color": [
+					0.04,
+					0.06,
+					0.12
+				],
+				"land_color": [
+					0.22,
+					0.2,
+					0.28
+				],
+				"atmosphere_color": [
+					0.35,
+					0.3,
+					0.6
+				],
+				"sea_level": 0.0
+			}
 		}
 	]
 }

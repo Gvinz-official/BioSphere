@@ -18,8 +18,16 @@ var _tutorial: TutorialBubble
 var _per_click: Label
 const EVOLUTION_ID: String = "evolution"
 const PLANETARY_ID: String = "planetary"
+const UNIVERSAL_ID: String = "universal"
 ## Tutorial events use these view names.
 const TUTORIAL_VIEW_NAMES: Dictionary = {"evolution": "prestige", "planets": "planetary"}
+## Mode name -> [input action, prestige id or ""] for the screens opened by keys.
+const MODE_KEYS: Dictionary = {
+	"colonies": InputActions.TOGGLE_COLONIES,
+	"planets": InputActions.TOGGLE_PLANETS,
+	"universe": InputActions.TOGGLE_UNIVERSE,
+	"achievements": InputActions.TOGGLE_ACHIEVEMENTS,
+}
 
 ## The open full-screen mode (Research, Encyclopedia, Colonies or Prestige view).
 var _mode: Control
@@ -28,6 +36,8 @@ var _encyclopedia_button: Button
 var _evolution_button: Button
 var _colonies_button: Button
 var _planets_button: Button
+var _universe_button: Button
+var _achievements_button: Button
 var _overlay: Control
 var _tutorial_events: Dictionary = {}
 var _hud_timer: float = 0.0
@@ -71,6 +81,7 @@ func _ready() -> void:
 	model.prestige_performed.connect(_on_prestige_performed)
 	model.colony_founded.connect(_on_colony_founded)
 	model.colonies_changed.connect(_on_colonies_changed)
+	model.achievement_unlocked.connect(_on_achievement_unlocked)
 	SettingsManager.setting_changed.connect(_on_setting_changed)
 	LocalizationManager.locale_changed.connect(_on_locale_changed)
 	SaveManager.save_failed.connect(_on_save_failed)
@@ -102,12 +113,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(InputActions.TOGGLE_EVOLUTION) and _evolution_button.visible:
 		get_viewport().set_input_as_handled()
 		_toggle_evolution()
-	elif event.is_action_pressed(InputActions.TOGGLE_COLONIES) and _colonies_button.visible:
+	elif _handle_mode_key(event):
 		get_viewport().set_input_as_handled()
-		_toggle_mode("colonies")
-	elif event.is_action_pressed(InputActions.TOGGLE_PLANETS) and _planets_button.visible:
-		get_viewport().set_input_as_handled()
-		_toggle_mode("planets")
 	elif event.is_action_pressed(InputActions.OPEN_HINTS) and not _has_overlay():
 		get_viewport().set_input_as_handled()
 		_open_hints()
@@ -164,6 +171,12 @@ func _build_hud() -> void:
 	_planets_button = _button("game.planets", _toggle_mode.bind("planets"))
 	_planets_button.name = "PlanetsButton"
 	buttons.add_child(_planets_button)
+	_universe_button = _button("game.universe", _toggle_mode.bind("universe"))
+	_universe_button.name = "UniverseButton"
+	buttons.add_child(_universe_button)
+	_achievements_button = _button("game.achievements", _toggle_mode.bind("achievements"))
+	_achievements_button.name = "AchievementsButton"
+	buttons.add_child(_achievements_button)
 	buttons.add_child(_button("game.help", _open_hints))
 	buttons.add_child(_button("game.save", _save))
 	buttons.add_child(_button("game.settings", _open_settings))
@@ -196,6 +209,28 @@ func _refresh_hud() -> void:
 	_evolution_button.visible = _prestige_visible(EVOLUTION_ID)
 	_colonies_button.visible = model.colony_count() > 0
 	_planets_button.visible = _prestige_visible(PLANETARY_ID)
+	_universe_button.visible = _prestige_visible(UNIVERSAL_ID)
+	_achievements_button.visible = not model.achievements.is_empty()
+
+
+func _mode_button(mode_name: String) -> Button:
+	match mode_name:
+		"colonies":
+			return _colonies_button
+		"planets":
+			return _planets_button
+		"universe":
+			return _universe_button
+		_:
+			return _achievements_button
+
+
+func _handle_mode_key(event: InputEvent) -> bool:
+	for mode_name: String in MODE_KEYS:
+		if event.is_action_pressed(MODE_KEYS[mode_name]) and _mode_button(mode_name).visible:
+			_toggle_mode(mode_name)
+			return true
+	return false
 
 
 func _prestige_visible(prestige_id: String) -> bool:
@@ -309,6 +344,17 @@ func _on_colony_founded(index: int) -> void:
 	_refresh_tutorial()
 
 
+func _on_achievement_unlocked(achievement_id: String, tier: int) -> void:
+	var def := model.content.achievement(achievement_id)
+	var max_tier := Achievements.thresholds(def).size()
+	var achievement_name := tr(StringName(str(def.get("name_key", ""))))
+	if max_tier > 1:
+		Toast.show_message(self, tr(&"game.achievement_tier").format({"name": achievement_name, "tier": tier, "max": max_tier}))
+	else:
+		Toast.show_message(self, tr(&"game.achievement").format({"name": achievement_name}))
+	_mark_hud_dirty()
+
+
 func _on_colonies_changed() -> void:
 	_world.set_colonies(_colony_colors(), false)
 
@@ -407,6 +453,15 @@ func _open_mode(mode_name: String) -> void:
 			_mode = view
 		"colonies":
 			var view := ColoniesView.new(model, palette)
+			view.closed.connect(_close_mode)
+			_mode = view
+		"universe":
+			var view := PrestigeView.new(model, palette, UNIVERSAL_ID)
+			view.name = "UniverseView"
+			view.closed.connect(_close_mode)
+			_mode = view
+		"achievements":
+			var view := AchievementsView.new(model, palette)
 			view.closed.connect(_close_mode)
 			_mode = view
 		_:

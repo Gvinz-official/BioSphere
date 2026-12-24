@@ -15,6 +15,7 @@ const SOURCES: Dictionary = {
 	"prestige": "res://data/prestige",
 	"planets": "res://data/planets",
 	"colony_specializations": "res://data/colonies",
+	"achievements": "res://data/achievements",
 }
 
 

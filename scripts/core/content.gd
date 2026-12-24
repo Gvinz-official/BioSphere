@@ -18,6 +18,8 @@ var _prestige: Dictionary = {}
 var _planets: Dictionary = {}
 var _specializations: Dictionary = {}
 var _planet_order: Array[String] = []
+var _achievements: Dictionary = {}
+var _achievement_order: Array[String] = []
 var _specialization_order: Array[String] = []
 var _era_order: Array[String] = []
 var _resource_order: Array[String] = []
@@ -43,6 +45,8 @@ static func from_raw(data: Dictionary) -> Content:
 	c._planets = _index(data.get("planets", []))
 	c._specializations = _index(data.get("colony_specializations", []))
 	c._planet_order = _sorted_ids(c._planets, "order")
+	c._achievements = _index(data.get("achievements", []))
+	c._achievement_order = _ordered_ids(data.get("achievements", []))
 	c._specialization_order = _ordered_ids(data.get("colony_specializations", []))
 	for item: Variant in data.get("tutorial_steps", []):
 		if typeof(item) == TYPE_DICTIONARY:
@@ -96,6 +100,14 @@ func prestige(id: String) -> Dictionary:
 
 func planet(id: String) -> Dictionary:
 	return _planets.get(id, {})
+
+
+func achievement(id: String) -> Dictionary:
+	return _achievements.get(id, {})
+
+
+func achievement_ids() -> Array[String]:
+	return _achievement_order
 
 
 func specialization(id: String) -> Dictionary:
@@ -222,6 +234,8 @@ func name_key(kind: String, id: String) -> String:
 			def = planet(id)
 		"specialization":
 			def = specialization(id)
+		"achievement":
+			def = achievement(id)
 		_:
 			def = node(id)
 	return str(def.get("name_key", id))

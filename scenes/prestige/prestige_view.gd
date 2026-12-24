@@ -227,10 +227,17 @@ func _build_summary() -> void:
 		_summary.add_child(_label("• " + _tree_text(&"prestige.reset_tree", pid)))
 	if model.prestige_changes_planet(prestige_id):
 		_summary.add_child(_label("• " + tr(&"prestige.reset_planet")))
+	elif model.prestige_resets_planet(prestige_id):
+		_summary.add_child(_label("• " + tr(&"prestige.reset_planet_start").format({
+			"planet": tr(StringName(model.content.name_key("planet", model.content.starting_planet_id())))})))
 	_summary.add_child(_heading(tr(&"prestige.keeps"), palette["accent_alt"]))
 	if not kept_eras.is_empty():
 		_summary.add_child(_label("• " + tr(&"prestige.keep_planet").format({"list": ", ".join(kept_eras)})))
 	_summary.add_child(_label("• " + tr(&"prestige.keep_collection").format({"count": model.discovered.size()})))
+	if not model.achievements.is_empty():
+		_summary.add_child(_label("• " + tr(&"prestige.keep_achievements").format({"count": model.achievements.size()})))
+	if model.prestige_changes_planet(prestige_id) or model.prestige_resets_planet(prestige_id):
+		_summary.add_child(_label("• " + tr(&"prestige.keep_planets").format({"count": model.unlocked_planet_ids().size()})))
 	for pid in model.content.prestige_ids():
 		if not reset_meta.has(pid) and (pid == prestige_id or model.is_prestige_unlocked(pid)):
 			_summary.add_child(_label("• " + _tree_text(&"prestige.keep_tree", pid)))

@@ -3,7 +3,8 @@ extends Node3D
 ## The 3D world (GDD §7.1, §7.3): from a lone atom through a dust cloud and
 ## accretion to a planet with crust, atmosphere, oceans, life, territories
 ## painted in biome colours, animals, the lights of settlements and cities,
-## orbital satellites, launches, a station, the Moon and colony worlds. Each
+## orbital satellites, launches, a station, the Moon, colony worlds, a star
+## wrapped in a Dyson swarm and the spiral of the galaxy. Each
 ## authored planet has its own colours (GDD §7.4). Visual state is derived
 ## from world flags, the planet's visual record, the opened territories and
 ## the colonies only; this node holds no game logic. Input arrives from the gameplay screen via [method rotate_by],
@@ -63,6 +64,9 @@ var _next_launch: float = 2.0
 var _station: Node3D
 var _moon: Node3D
 var _colonies: Node3D
+var _sun: Node3D
+var _swarm: MultiMeshInstance3D
+var _galaxy: MultiMeshInstance3D
 var _colony_colors: Array[Color] = []
 
 
@@ -128,6 +132,8 @@ func apply_flags(flags: Dictionary, animate: bool) -> void:
 	_rocket.visible = false
 	_show(_station, _has("space_station"), animate)
 	_show(_moon, _has("moon_base"), animate)
+	_show(_sun, _has("dyson_swarm"), animate)
+	_show(_galaxy, _has("galaxy"), animate)
 
 	if animate and not added.is_empty():
 		play_discovery_shot()
@@ -609,6 +615,7 @@ func _build_life_layers() -> void:
 
 	_colonies = Node3D.new()
 	_pivot.add_child(_colonies)
+	_build_galactic_layers()
 
 
 # --- Helpers -----------------------------------------------------------------------
@@ -676,6 +683,10 @@ func _animate(delta: float) -> void:
 	for ring: Node3D in _colonies.get_children():
 		ring.rotate_object_local(Vector3.UP, delta * float(ring.get_meta("speed")))
 	_animate_launch(delta)
+	if _sun.visible:
+		_swarm.rotate_object_local(Vector3.UP, delta * 0.15)
+	if _galaxy.visible:
+		_galaxy.rotate_object_local(Vector3.UP, delta * 0.004)
 	if _has("lightning") and _atmosphere.visible:
 		_next_flash -= delta
 		if _next_flash <= 0.0:
@@ -706,3 +717,63 @@ func _animate_launch(delta: float) -> void:
 	_rocket.basis = Basis(Quaternion(Vector3.UP, _rocket_dir))
 	var mat := _rocket.material_override as StandardMaterial3D
 	mat.albedo_color.a = 1.0 - _rocket_t
+
+
+## A distant star inside a Dyson swarm, and the galaxy's spiral far behind.
+func _build_galactic_layers() -> void:
+	_sun = Node3D.new()
+	_sun.position = Vector3(-5.5, 1.2, -6.0)
+	add_child(_sun)
+	var star := MeshInstance3D.new()
+	var star_mesh := SphereMesh.new()
+	star_mesh.radius = 0.5
+	star_mesh.height = 1.0
+	star.mesh = star_mesh
+	star.material_override = _emissive(Color(1.0, 0.85, 0.55), 4.0)
+	_sun.add_child(star)
+	_swarm = MultiMeshInstance3D.new()
+	var swarm_mm := MultiMesh.new()
+	swarm_mm.transform_format = MultiMesh.TRANSFORM_3D
+	var panel := BoxMesh.new()
+	panel.size = Vector3(0.09, 0.005, 0.06)
+	panel.material = _emissive(Color(0.9, 0.75, 0.45), 1.2)
+	swarm_mm.mesh = panel
+	swarm_mm.instance_count = 160
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in swarm_mm.instance_count:
+		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.6, 0.6), rng.randf_range(-1, 1)).normalized()
+		var pos := dir * rng.randf_range(0.8, 1.05)
+		swarm_mm.set_instance_transform(i, Transform3D(Basis(Quaternion(Vector3.UP, dir)), pos))
+	_swarm.multimesh = swarm_mm
+	_sun.add_child(_swarm)
+	_sun.visible = false
+
+	_galaxy = MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var dot := SphereMesh.new()
+	dot.radius = 0.12
+	dot.height = 0.24
+	dot.radial_segments = 4
+	dot.rings = 2
+	var dot_mat := StandardMaterial3D.new()
+	dot_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dot_mat.vertex_color_use_as_albedo = true
+	dot.material = dot_mat
+	mm.mesh = dot
+	mm.instance_count = 900
+	for i in mm.instance_count:
+		var arm := i % 2
+		var t := rng.randf()
+		var angle := t * 9.0 + arm * PI + rng.randf_range(-0.25, 0.25)
+		var r := 2.0 + t * 24.0
+		var p := Vector3(cos(angle) * r, rng.randf_range(-0.8, 0.8) * (1.0 - t), sin(angle) * r)
+		mm.set_instance_transform(i, Transform3D(Basis(), p))
+		mm.set_instance_color(i, Color(0.75, 0.65, 1.0).lerp(Color(1.0, 0.9, 0.75), 1.0 - t) * rng.randf_range(0.5, 1.0))
+	_galaxy.multimesh = mm
+	_galaxy.position = Vector3(10.0, -14.0, -46.0)
+	_galaxy.rotation = Vector3(0.9, 0.0, 0.35)
+	add_child(_galaxy)
+	_galaxy.visible = false

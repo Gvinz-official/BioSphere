@@ -166,6 +166,31 @@
 			"display_order": 101,
 			"starting_amount": 0,
 			"persistent": true
+		},
+		{
+			"id": "stellar_energy",
+			"era_id": "galactic",
+			"name_key": "resource.stellar_energy.name",
+			"desc_key": "resource.stellar_energy.desc",
+			"display_order": 18,
+			"starting_amount": 0
+		},
+		{
+			"id": "star_systems",
+			"era_id": "galactic",
+			"name_key": "resource.star_systems.name",
+			"desc_key": "resource.star_systems.desc",
+			"display_order": 19,
+			"starting_amount": 0
+		},
+		{
+			"id": "universal_points",
+			"era_id": "galactic",
+			"name_key": "resource.universal_points.name",
+			"desc_key": "resource.universal_points.desc",
+			"display_order": 102,
+			"starting_amount": 0,
+			"persistent": true
 		}
 	]
 }

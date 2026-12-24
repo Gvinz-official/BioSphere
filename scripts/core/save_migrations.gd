@@ -6,7 +6,7 @@ extends RefCounted
 ## static step function that converts the previous version, register it in
 ## [method create_migrator], and add a fixture-based test in tests/unit.
 
-const CURRENT_SCHEMA_VERSION: int = 4
+const CURRENT_SCHEMA_VERSION: int = 5
 
 
 static func create_migrator() -> SaveMigrator:
@@ -14,6 +14,7 @@ static func create_migrator() -> SaveMigrator:
 		1: SaveMigrations.v1_to_v2,
 		2: SaveMigrations.v2_to_v3,
 		3: SaveMigrations.v3_to_v4,
+		4: SaveMigrations.v4_to_v5,
 	})
 
 
@@ -63,5 +64,21 @@ static func v3_to_v4(payload: Dictionary) -> Dictionary:
 	var game: Dictionary = game_v if typeof(game_v) == TYPE_DICTIONARY else {}
 	game["planet_id"] = "cradle"
 	game["colonies"] = []
+	payload["game"] = game
+	return payload
+
+
+## Stage 3 part 1 -> part 2: adds achievements and the list of planets
+## played. Achievements already earned are recomputed on load from the
+## persistent state (milestones, encyclopedia, prestige counts).
+static func v4_to_v5(payload: Dictionary) -> Dictionary:
+	var game_v: Variant = payload.get("game", {})
+	var game: Dictionary = game_v if typeof(game_v) == TYPE_DICTIONARY else {}
+	var visited: Array = ["cradle"]
+	var current := str(game.get("planet_id", "cradle"))
+	if not visited.has(current):
+		visited.append(current)
+	game["visited_planets"] = visited
+	game["achievements"] = {}
 	payload["game"] = game
 	return payload

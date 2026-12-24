@@ -29,6 +29,10 @@ signal prestige_performed(prestige_id: String, gained: BigNumber)
 signal colony_founded(index: int)
 signal colony_grew(index: int, level: int)
 signal colonies_changed ## Specialization changed or colonies were cleared.
+signal achievement_unlocked(achievement_id: String, tier: int)
+
+## Achievements are re-checked at most this often while time passes.
+const ACHIEVEMENT_CHECK_SEC: float = 1.0
 
 enum NodeState { LOCKED, AVAILABLE, MAXED, EXCLUDED }
 
@@ -39,6 +43,9 @@ var meta_levels: Dictionary = {} ## meta node id -> int (persistent)
 var territories: Array[String] = [] ## biome id per opened territory
 var colonies: Array[Dictionary] = [] ## {spec: String, level: int, progress: float}
 var planet_id: String = ""
+var visited_planets: Array[String] = [] ## planets ever played (persistent)
+var achievements: Dictionary = {} ## achievement id -> highest tier reached (persistent)
+var _achievement_timer: float = 0.0
 var produced: Dictionary = {} ## id -> BigNumber produced this run
 var discovered: Array[String] = [] ## encyclopedia entries (persistent)
 var prestige_counts: Dictionary = {} ## prestige id -> int (persistent)
@@ -63,6 +70,10 @@ func reset() -> void:
 	territories = []
 	colonies = []
 	planet_id = content.starting_planet_id()
+	visited_planets = []
+	if not planet_id.is_empty():
+		visited_planets.append(planet_id)
+	achievements = {}
 	produced = {}
 	discovered = []
 	prestige_counts = {}
@@ -209,14 +220,38 @@ func seconds_until_affordable(node_id: String) -> float:
 
 # --- Planets and colonies (GDD §7.4–7.5) -----------------------------------------
 
-## A planet is open once its unlock milestone was ever reached (the first
-## planet has none).
+## A planet is open once its unlock milestone was ever reached and enough
+## different planets were played ("unlock_visited"); the first planet needs
+## neither.
 func is_planet_unlocked(id: String) -> bool:
 	var def := content.planet(id)
 	if def.is_empty():
 		return false
 	var milestone := str(def.get("unlock_milestone", ""))
-	return milestone.is_empty() or milestone_times.has(milestone)
+	if not milestone.is_empty() and not milestone_times.has(milestone):
+		return false
+	return visited_planets.size() >= int(def.get("unlock_visited", 0))
+
+
+# --- Achievements (GDD §11.2) ------------------------------------------------------
+
+func achievement_tier(id: String) -> int:
+	return int(achievements.get(id, 0))
+
+
+func achievement_progress(id: String) -> float:
+	return Achievements.value(self, content.achievement(id).get("condition", {}))
+
+
+## Records newly reached tiers; tiers never go down, even after a reset.
+func check_achievements(emit: bool = true) -> void:
+	for id in content.achievement_ids():
+		var def := content.achievement(id)
+		var tier := Achievements.tier_for(def, Achievements.value(self, def.get("condition", {})))
+		if tier > achievement_tier(id):
+			achievements[id] = tier
+			if emit:
+				achievement_unlocked.emit(id, tier)
 
 
 func unlocked_planet_ids() -> Array[String]:
@@ -362,6 +397,11 @@ func prestige_changes_planet(prestige_id: String) -> bool:
 	return bool(content.prestige(prestige_id).get("changes_planet", false))
 
 
+## True if the prestige sends the game back to the starting planet.
+func prestige_resets_planet(prestige_id: String) -> bool:
+	return bool(content.prestige(prestige_id).get("resets_planet", false))
+
+
 ## Prestige ids whose meta trees [param prestige_id] clears.
 func prestige_reset_meta(prestige_id: String) -> Array[String]:
 	return _string_list(content.prestige(prestige_id).get("reset_meta", []))
@@ -403,8 +443,12 @@ func perform_prestige(prestige_id: String, next_planet: String = "") -> bool:
 			meta_levels.erase(meta_id)
 	for currency_id in prestige_reset_currencies(prestige_id):
 		resources[currency_id] = BigNumber.zero()
-	if not next_planet.is_empty():
+	if prestige_resets_planet(prestige_id):
+		planet_id = content.starting_planet_id()
+	elif not next_planet.is_empty():
 		planet_id = next_planet
+	if not visited_planets.has(planet_id):
+		visited_planets.append(planet_id)
 	territories = []
 	produced = {}
 	run_time_sec = 0.0
@@ -425,6 +469,7 @@ func perform_prestige(prestige_id: String, next_planet: String = "") -> bool:
 	resources_changed.emit()
 	colonies_changed.emit()
 	prestige_performed.emit(prestige_id, gained)
+	check_achievements()
 	return true
 
 
@@ -451,6 +496,7 @@ func purchase(node_id: String) -> bool:
 	resources_changed.emit()
 	research_completed.emit(node_id, level(node_id))
 	_emit_unlock_changes(before)
+	check_achievements()
 	return true
 
 
@@ -470,6 +516,10 @@ func tick(delta: float) -> void:
 			changed = true
 	_check_territories()
 	_grow_colonies(delta)
+	_achievement_timer -= delta
+	if _achievement_timer <= 0.0:
+		_achievement_timer = ACHIEVEMENT_CHECK_SEC
+		check_achievements()
 	if changed:
 		ticked.emit()
 
@@ -509,6 +559,8 @@ func to_dict() -> Dictionary:
 		"meta_levels": meta_levels.duplicate(),
 		"territories": territories.duplicate(),
 		"planet_id": planet_id,
+		"visited_planets": visited_planets.duplicate(),
+		"achievements": achievements.duplicate(),
 		"colonies": colonies.duplicate(true),
 		"discovered": discovered.duplicate(),
 		"prestige_counts": prestige_counts.duplicate(),
@@ -536,6 +588,18 @@ func load_dict(data: Dictionary) -> void:
 	var pid := str(data.get("planet_id", ""))
 	if not content.planet(pid).is_empty():
 		planet_id = pid
+	var visited: Variant = data.get("visited_planets", [])
+	if typeof(visited) == TYPE_ARRAY:
+		for p: Variant in visited:
+			if not content.planet(str(p)).is_empty() and not visited_planets.has(str(p)):
+				visited_planets.append(str(p))
+	if not visited_planets.has(planet_id):
+		visited_planets.append(planet_id)
+	var ach: Variant = data.get("achievements", {})
+	if typeof(ach) == TYPE_DICTIONARY:
+		for id: String in (ach as Dictionary):
+			if not content.achievement(id).is_empty():
+				achievements[id] = clampi(int(ach[id]), 0, Achievements.thresholds(content.achievement(id)).size())
 	var cols: Variant = data.get("colonies", [])
 	if typeof(cols) == TYPE_ARRAY:
 		for c_v: Variant in cols:
@@ -571,6 +635,7 @@ func load_dict(data: Dictionary) -> void:
 	run_time_sec = maxf(float(data.get("run_time_sec", play_time_sec)), 0.0)
 	_rebuild()
 	_sync_discoveries()
+	check_achievements(false)
 
 
 # --- Internals -----------------------------------------------------------------

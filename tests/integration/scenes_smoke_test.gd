@@ -94,11 +94,26 @@ func test_gameplay_tap_research_and_era_flow() -> void:
 			break
 	await _frames(5)
 	check(m.has_flag("life_signs"), "life appeared")
-	for flag: String in ["vegetation", "fauna", "settlements", "cities", "orbital", "launches", "space_station", "moon_base"]:
+	for flag: String in ["vegetation", "fauna", "settlements", "cities", "orbital", "launches", "space_station",
+			"moon_base", "dyson_swarm", "galaxy"]:
 		check(m.has_flag(flag), "world shows " + flag)
-	check_eq(m.current_era(), "colonization")
-	check(m.modifiers.milestones.has("colonies_established"), "campaign complete")
-	check_eq(m.colony_count(), 4, "four colonies founded")
+	check_eq(m.current_era(), "galactic")
+	check(m.modifiers.milestones.has("galactic"), "campaign complete")
+	check_eq(m.colony_count(), 6, "six colonies founded")
+	var ach_button: Button = game.find_child("AchievementsButton", true, false)
+	await _frames(2)
+	check(ach_button.visible, "achievements button shown once something is earned")
+	ach_button.pressed.emit()
+	await _frames(3)
+	var av: AchievementsView = game.find_children("*", "AchievementsView", true, false)[0]
+	check(av.find_child("Achievement_galaxy_builder", true, false) != null, "achievements listed")
+	check_eq(m.achievement_tier("galaxy_builder"), 1)
+	var universe: Button = game.find_child("UniverseButton", true, false)
+	check(universe.visible, "universe button shown once the reset is unlocked")
+	universe.pressed.emit()
+	await _frames(3)
+	var uv: PrestigeView = game.find_children("*", "PrestigeView", true, false)[0]
+	check_eq(uv.prestige_id, "universal")
 	await _unmount(game)
 
 

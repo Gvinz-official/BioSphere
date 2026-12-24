@@ -406,6 +406,83 @@
 			"era_id": "colonization",
 			"name_key": "entry.planet_crucible.name",
 			"desc_key": "entry.planet_crucible.desc"
+		},
+		{
+			"id": "red_dwarf",
+			"category": "cosmic",
+			"era_id": "galactic",
+			"name_key": "entry.red_dwarf.name",
+			"desc_key": "entry.red_dwarf.desc"
+		},
+		{
+			"id": "dyson_swarm",
+			"category": "technology",
+			"era_id": "galactic",
+			"name_key": "entry.dyson_swarm.name",
+			"desc_key": "entry.dyson_swarm.desc"
+		},
+		{
+			"id": "antimatter",
+			"category": "technology",
+			"era_id": "galactic",
+			"name_key": "entry.antimatter.name",
+			"desc_key": "entry.antimatter.desc"
+		},
+		{
+			"id": "warp_drive",
+			"category": "technology",
+			"era_id": "galactic",
+			"name_key": "entry.warp_drive.name",
+			"desc_key": "entry.warp_drive.desc"
+		},
+		{
+			"id": "generation_ship",
+			"category": "technology",
+			"era_id": "galactic",
+			"name_key": "entry.generation_ship.name",
+			"desc_key": "entry.generation_ship.desc"
+		},
+		{
+			"id": "galactic_civilization",
+			"category": "technology",
+			"era_id": "galactic",
+			"name_key": "entry.galactic_civilization.name",
+			"desc_key": "entry.galactic_civilization.desc"
+		},
+		{
+			"id": "planet_verdant",
+			"category": "cosmic",
+			"era_id": "galactic",
+			"name_key": "entry.planet_verdant.name",
+			"desc_key": "entry.planet_verdant.desc"
+		},
+		{
+			"id": "planet_ventus",
+			"category": "cosmic",
+			"era_id": "galactic",
+			"name_key": "entry.planet_ventus.name",
+			"desc_key": "entry.planet_ventus.desc"
+		},
+		{
+			"id": "planet_kryos",
+			"category": "cosmic",
+			"era_id": "galactic",
+			"name_key": "entry.planet_kryos.name",
+			"desc_key": "entry.planet_kryos.desc"
+		},
+		{
+			"id": "planet_aurelia",
+			"category": "cosmic",
+			"era_id": "galactic",
+			"name_key": "entry.planet_aurelia.name",
+			"desc_key": "entry.planet_aurelia.desc"
+		},
+		{
+			"id": "planet_nox",
+			"category": "cosmic",
+			"era_id": "galactic",
+			"name_key": "entry.planet_nox.name",
+			"desc_key": "entry.planet_nox.desc"
 		}
 	]
 }

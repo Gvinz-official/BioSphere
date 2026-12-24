@@ -187,6 +187,18 @@
 				"type": "view_opened",
 				"view": "planetary"
 			}
+		},
+		{
+			"id": "universal",
+			"text_key": "tutorial.universal",
+			"show_when": {
+				"type": "prestige_unlocked",
+				"prestige": "universal"
+			},
+			"complete_when": {
+				"type": "view_opened",
+				"view": "universe"
+			}
 		}
 	]
 }

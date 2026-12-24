@@ -77,6 +77,13 @@
 			"name_key": "era.colonization.name",
 			"desc_key": "era.colonization.desc",
 			"palette": "colonization"
+		},
+		{
+			"id": "galactic",
+			"order": 11,
+			"name_key": "era.galactic.name",
+			"desc_key": "era.galactic.desc",
+			"palette": "galactic"
 		}
 	]
 }

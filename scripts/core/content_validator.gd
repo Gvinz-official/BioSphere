@@ -54,7 +54,7 @@ const WORLD_FLAGS: PackedStringArray = [
 	"atoms", "molecules", "dust_cloud", "accretion", "planet_formed", "crust",
 	"atmosphere", "oceans", "lightning", "life_signs", "microbial_mats", "oxygen_sky",
 	"vegetation", "fauna", "settlements", "cities", "orbital", "launches", "space_station",
-	"moon_base",
+	"moon_base", "dyson_swarm", "galaxy",
 ]
 
 ## Tutorial condition type -> required parameters and their kinds.
@@ -91,8 +91,9 @@ const PLANET_FIELDS: PackedStringArray = ["id", "order", "name_key", "desc_key",
 const SPECIALIZATION_FIELDS: PackedStringArray = ["id", "name_key", "desc_key", "color"]
 const LOCALIZED_GROUPS: PackedStringArray = [
 	"eras", "resources", "research_nodes", "meta_nodes", "encyclopedia", "biomes", "prestige",
-	"planets", "colony_specializations",
+	"planets", "colony_specializations", "achievements",
 ]
+const ACHIEVEMENT_FIELDS: PackedStringArray = ["id", "name_key", "desc_key", "condition", "tiers"]
 
 
 static var _ID_REGEX: RegEx = RegEx.create_from_string("^[a-z][a-z0-9_]*$")
@@ -106,6 +107,7 @@ class Refs:
 	var biomes: Dictionary = {}
 	var prestige: Dictionary = {}
 	var specializations: Dictionary = {}
+	var planets: Dictionary = {}
 
 
 ## [param content] holds the group arrays produced by ContentLoader.load_all().
@@ -125,6 +127,7 @@ static func validate(content: Dictionary) -> PackedStringArray:
 	var meta_ids := _collect_ids(metas, "meta node", META_FIELDS, errors)
 	refs.specializations = _collect_ids(content.get("colony_specializations", []), "colony specialization",
 			SPECIALIZATION_FIELDS, errors)
+	refs.planets = _collect_ids(content.get("planets", []), "planet", PLANET_FIELDS, errors)
 
 	for res: Variant in resources:
 		if typeof(res) != TYPE_DICTIONARY:
@@ -177,6 +180,7 @@ static func validate(content: Dictionary) -> PackedStringArray:
 	_validate_prestige(content.get("prestige", []), refs, resources, milestones, errors)
 	_validate_planets(content.get("planets", []), refs, milestones, errors)
 	_validate_specializations(content.get("colony_specializations", []), refs, errors)
+	_validate_achievements(content.get("achievements", []), refs, milestones, errors)
 
 	var step_ids := {}
 	for step_v: Variant in content.get("tutorial_steps", []):
@@ -331,6 +335,9 @@ static func _check_ref(kind: String, value: Variant, refs: Refs) -> String:
 		"specialization":
 			if not refs.specializations.has(value):
 				return "unknown colony specialization '%s'" % value
+		"planet":
+			if not refs.planets.has(value):
+				return "unknown planet '%s'" % value
 		"world_flag":
 			if not WORLD_FLAGS.has(str(value)):
 				return "unknown world flag '%s'" % value
@@ -432,6 +439,8 @@ static func _validate_prestige(items: Array, refs: Refs, resources: Array, miles
 					errors.append("prestige '%s': reset_currencies has '%s', which is not a prestige currency" % [id, v])
 				elif str(v) == id or str(v) == str(item.get("currency", "")):
 					errors.append("prestige '%s': %s must not clear its own tree or currency" % [id, field])
+		if bool(item.get("changes_planet", false)) and bool(item.get("resets_planet", false)):
+			errors.append("prestige '%s': changes_planet and resets_planet exclude each other" % id)
 		var eras: Variant = item.get("reset_eras", [])
 		if typeof(eras) != TYPE_ARRAY or (eras as Array).is_empty():
 			errors.append("prestige '%s': reset_eras must be a non-empty array" % id)
@@ -455,6 +464,9 @@ static func _validate_planets(items: Array, refs: Refs, milestones: Dictionary, 
 		var milestone := str(item.get("unlock_milestone", ""))
 		if not milestone.is_empty() and not milestones.has(milestone):
 			errors.append("planet '%s': no research node grants milestone '%s'" % [id, milestone])
+		if item.has("unlock_visited") and (not _is_number(item["unlock_visited"]) or int(item["unlock_visited"]) < 0
+				or int(item["unlock_visited"]) >= items.size()):
+			errors.append("planet '%s': unlock_visited must be between 0 and the number of other planets" % id)
 		var visual: Variant = item.get("visual", {})
 		if typeof(visual) != TYPE_DICTIONARY:
 			errors.append("planet '%s': visual must be an object" % id)
@@ -483,8 +495,45 @@ static func _validate_planets(items: Array, refs: Refs, milestones: Dictionary, 
 		for item_v: Variant in items:
 			if typeof(item_v) == TYPE_DICTIONARY and str((item_v as Dictionary).get("id", "")) == first:
 				start = item_v
-		if not str(start.get("unlock_milestone", "")).is_empty():
+		if not str(start.get("unlock_milestone", "")).is_empty() or int(start.get("unlock_visited", 0)) > 1:
 			errors.append("planet '%s': the starting planet must not need a milestone" % first)
+
+
+static func _validate_achievements(items: Array, refs: Refs, milestones: Dictionary, errors: PackedStringArray) -> void:
+	for item_v: Variant in items:
+		if typeof(item_v) != TYPE_DICTIONARY:
+			continue
+		var item: Dictionary = item_v
+		var id := str(item.get("id", "?"))
+		var tiers: Variant = item.get("tiers", [])
+		if typeof(tiers) != TYPE_ARRAY or (tiers as Array).is_empty():
+			errors.append("achievement '%s': tiers must be a non-empty array" % id)
+		else:
+			var previous := 0.0
+			for t: Variant in tiers:
+				if not _is_number(t) or float(t) <= previous:
+					errors.append("achievement '%s': tiers must be positive and increasing" % id)
+					break
+				previous = float(t)
+		var cond_v: Variant = item.get("condition", {})
+		if typeof(cond_v) != TYPE_DICTIONARY:
+			errors.append("achievement '%s': condition must be an object" % id)
+			continue
+		var cond: Dictionary = cond_v
+		var type := str(cond.get("type", ""))
+		if not Achievements.CONDITION_SCHEMAS.has(type):
+			errors.append("achievement '%s': unknown condition '%s'" % [id, type])
+			continue
+		var schema: Dictionary = Achievements.CONDITION_SCHEMAS[type]
+		for param: String in schema:
+			if not cond.has(param):
+				errors.append("achievement '%s': condition missing '%s'" % [id, param])
+				continue
+			var problem := _check_ref(str(schema[param]), cond[param], refs)
+			if not problem.is_empty():
+				errors.append("achievement '%s': condition %s %s" % [id, param, problem])
+		if cond.has("id") and type.begins_with("milestone") and not milestones.has(str(cond["id"])):
+			errors.append("achievement '%s': no research node grants milestone '%s'" % [id, cond["id"]])
 
 
 static func _validate_specializations(items: Array, refs: Refs, errors: PackedStringArray) -> void:

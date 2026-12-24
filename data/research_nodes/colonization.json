@@ -412,6 +412,10 @@
 			],
 			"effects": [
 				{
+					"type": "unlock_era",
+					"era": "galactic"
+				},
+				{
 					"type": "milestone",
 					"id": "colonies_established"
 				},
@@ -424,7 +428,9 @@
 					"entry": "planet_crucible"
 				}
 			],
-			"unlocks": [],
+			"unlocks": [
+				"solar_collectors"
+			],
 			"display_order": 10,
 			"name_key": "node.colonial_network.name",
 			"desc_key": "node.colonial_network.desc"

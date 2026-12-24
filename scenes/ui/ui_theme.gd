@@ -31,6 +31,33 @@ const PALETTES: Dictionary = {
 		"text": Color(0.9, 1.0, 0.97),
 		"text_dim": Color(0.6, 0.76, 0.74),
 	},
+	"space_age": {
+		"bg": Color(0.01, 0.01, 0.03),
+		"panel": Color(0.05, 0.06, 0.12, 0.92),
+		"panel_border": Color(0.55, 0.6, 0.85, 0.6),
+		"accent": Color(0.72, 0.78, 1.0),
+		"accent_alt": Color(1.0, 0.85, 0.55),
+		"text": Color(0.94, 0.95, 1.0),
+		"text_dim": Color(0.64, 0.67, 0.8),
+	},
+	"colonization": {
+		"bg": Color(0.015, 0.02, 0.03),
+		"panel": Color(0.05, 0.09, 0.11, 0.92),
+		"panel_border": Color(0.45, 0.75, 0.7, 0.6),
+		"accent": Color(0.55, 0.95, 0.85),
+		"accent_alt": Color(1.0, 0.75, 0.45),
+		"text": Color(0.92, 1.0, 0.98),
+		"text_dim": Color(0.62, 0.75, 0.74),
+	},
+	"galactic": {
+		"bg": Color(0.02, 0.01, 0.035),
+		"panel": Color(0.09, 0.05, 0.14, 0.92),
+		"panel_border": Color(0.7, 0.45, 0.95, 0.6),
+		"accent": Color(0.85, 0.6, 1.0),
+		"accent_alt": Color(1.0, 0.8, 0.95),
+		"text": Color(0.97, 0.94, 1.0),
+		"text_dim": Color(0.72, 0.64, 0.8),
+	},
 }
 const DEFAULT_PALETTE: String = "matter"
 

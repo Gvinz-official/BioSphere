@@ -16,7 +16,8 @@
 				"complex_life": 3,
 				"sapience": 5,
 				"civilization": 8,
-				"planet_mature": 15
+				"planet_mature": 15,
+				"galactic": 20
 			},
 			"reset_eras": [
 				"abiogenesis",
@@ -27,7 +28,8 @@
 				"civilization",
 				"planetary_maturity",
 				"space_age",
-				"colonization"
+				"colonization",
+				"galactic"
 			],
 			"name_key": "prestige.evolution.name",
 			"desc_key": "prestige.evolution.desc",
@@ -49,7 +51,8 @@
 			},
 			"milestone_bonus": {
 				"interplanetary": 2,
-				"colonies_established": 5
+				"colonies_established": 5,
+				"galactic": 8
 			},
 			"reset_eras": [
 				"matter",
@@ -62,7 +65,8 @@
 				"civilization",
 				"planetary_maturity",
 				"space_age",
-				"colonization"
+				"colonization",
+				"galactic"
 			],
 			"reset_meta": [
 				"evolution"
@@ -79,6 +83,50 @@
 			"opens_key": "prestige.planetary.opens",
 			"done_key": "prestige.planetary.done",
 			"tree_key": "prestige.planetary.tree"
+		},
+		{
+			"id": "universal",
+			"currency": "universal_points",
+			"unlock_milestone": "galactic",
+			"gain": {
+				"resource": "stellar_energy",
+				"divisor": 100000000.0,
+				"exponent": 0.5
+			},
+			"milestone_bonus": {
+				"galactic": 5
+			},
+			"reset_eras": [
+				"matter",
+				"planetogenesis",
+				"abiogenesis",
+				"early_ecosystems",
+				"land_colonization",
+				"complex_life",
+				"intelligence",
+				"civilization",
+				"planetary_maturity",
+				"space_age",
+				"colonization",
+				"galactic"
+			],
+			"reset_meta": [
+				"evolution",
+				"planetary"
+			],
+			"reset_currencies": [
+				"evolution_points",
+				"planetary_points"
+			],
+			"resets_planet": true,
+			"name_key": "prestige.universal.name",
+			"desc_key": "prestige.universal.desc",
+			"title_key": "prestige.universal.title",
+			"button_key": "prestige.universal.button",
+			"confirm_key": "prestige.universal.confirm",
+			"opens_key": "prestige.universal.opens",
+			"done_key": "prestige.universal.done",
+			"tree_key": "prestige.universal.tree"
 		}
 	]
 }

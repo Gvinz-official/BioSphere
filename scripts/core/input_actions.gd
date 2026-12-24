@@ -9,6 +9,8 @@ const TOGGLE_ENCYCLOPEDIA: StringName = &"toggle_encyclopedia"
 const TOGGLE_EVOLUTION: StringName = &"toggle_evolution"
 const TOGGLE_COLONIES: StringName = &"toggle_colonies"
 const TOGGLE_PLANETS: StringName = &"toggle_planets"
+const TOGGLE_UNIVERSE: StringName = &"toggle_universe"
+const TOGGLE_ACHIEVEMENTS: StringName = &"toggle_achievements"
 
 
 static func ensure() -> void:
@@ -18,6 +20,8 @@ static func ensure() -> void:
 	_add(TOGGLE_EVOLUTION, [KEY_P])
 	_add(TOGGLE_COLONIES, [KEY_C])
 	_add(TOGGLE_PLANETS, [KEY_L])
+	_add(TOGGLE_UNIVERSE, [KEY_U])
+	_add(TOGGLE_ACHIEVEMENTS, [KEY_A])
 
 
 static func _add(action: StringName, keys: Array[Key]) -> void:

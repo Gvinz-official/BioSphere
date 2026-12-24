@@ -96,3 +96,13 @@ func test_v3_to_v4_adds_planet_and_colonies() -> void:
 	var result := SaveMigrations.create_migrator().migrate({"game": {"resources": {}}}, 3)
 	check(result.ok, "registered in the migrator")
 
+
+func test_v4_to_v5_adds_achievements_and_visited_planets() -> void:
+	var out := SaveMigrations.v4_to_v5({"game": {"planet_id": "crucible", "milestone_times": {"first_life": 500.0}}})
+	check_eq(out["game"]["visited_planets"], ["cradle", "crucible"])
+	check_eq(out["game"]["achievements"], {})
+	var model := GameModel.new(ContentDB.content)
+	model.load_dict(out["game"])
+	check_eq(model.achievement_tier("first_spark"), 1, "earned achievements are recomputed on load")
+	check_eq(model.achievement_tier("quick_spark"), 1)
+
