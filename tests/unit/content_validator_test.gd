@@ -177,3 +177,70 @@ func test_exclusive_groups_and_any_prerequisites() -> void:
 	check(not _has_error(errors, "'any'"), "prerequisites_any counts for unlocks: " + "; ".join(errors))
 	any["prerequisites_any"] = ["y", "x"]
 	check(_has_error(ContentValidator.validate(c), "does not list it in unlocks"), "x must list 'any' too")
+
+
+func test_stage3_planets_colonies_and_prestige_tables() -> void:
+	var c := _valid()
+	c["colony_specializations"] = [
+		{"id": "mine", "name_key": "x", "desc_key": "x", "color": [1, 0, 0], "produces": [{"resource": "ghost", "amount": 1}]},
+		{"id": "idle", "name_key": "x", "desc_key": "x", "color": [1, 0, 0]},
+	]
+	c["planets"] = [
+		{"id": "home", "order": 0, "name_key": "x", "desc_key": "x", "unlock_milestone": "nowhere",
+			"effects": [{"type": "unlock_era", "era": "x"}], "visual": {"ocean_color": [0, 0, 1]}},
+	]
+	var errors := ContentValidator.validate(c)
+	check(_has_error(errors, "uses unknown resource 'ghost'"), str(errors))
+	check(_has_error(errors, "colony specialization 'idle' has no effect"), str(errors))
+	check(_has_error(errors, "planet 'home': no research node grants milestone 'nowhere'"), str(errors))
+	check(_has_error(errors, "is not allowed on planets"), str(errors))
+	check(_has_error(errors, "visual.land_color must be [r, g, b]"), str(errors))
+	check(_has_error(errors, "the starting planet must not need a milestone"), str(errors))
+
+
+func test_achievements_and_planet_resets_validated() -> void:
+	var c := _valid()
+	c["achievements"] = [
+		{"id": "bad_tiers", "name_key": "x", "desc_key": "x", "condition": {"type": "clicks"}, "tiers": [5, 3]},
+		{"id": "bad_cond", "name_key": "x", "desc_key": "x", "condition": {"type": "dance"}, "tiers": [1]},
+		{"id": "bad_ref", "name_key": "x", "desc_key": "x", "condition": {"type": "research_level", "node": "ghost"}, "tiers": [1]},
+		{"id": "bad_milestone", "name_key": "x", "desc_key": "x", "condition": {"type": "milestone", "id": "nowhere"}, "tiers": [1]},
+	]
+	c["resources"].append({"id": "pts", "era_id": "matter", "name_key": "x", "desc_key": "x", "display_order": 1, "persistent": true})
+	c["prestige"] = [{"id": "both", "currency": "pts", "unlock_milestone": "m", "gain": {"resource": "energy", "divisor": 1, "exponent": 0.5},
+		"reset_eras": ["matter"], "changes_planet": true, "resets_planet": true, "name_key": "x", "desc_key": "x"}]
+	var errors := ContentValidator.validate(c)
+	check(_has_error(errors, "achievement 'bad_tiers': tiers must be positive and increasing"), str(errors))
+	check(_has_error(errors, "achievement 'bad_cond': unknown condition 'dance'"), str(errors))
+	check(_has_error(errors, "unknown node 'ghost'"), str(errors))
+	check(_has_error(errors, "achievement 'bad_milestone': no research node grants milestone 'nowhere'"), str(errors))
+	check(_has_error(errors, "changes_planet and resets_planet exclude each other"), str(errors))
+
+
+func test_generator_templates_validated() -> void:
+	var c := _valid()
+	c["planets"] = [
+		{"id": "home", "order": 0, "name_key": "x", "desc_key": "x", "effects": [],
+			"visual": {"ocean_color": [0, 0, 1], "land_color": [0, 1, 0], "atmosphere_color": [1, 1, 1]}},
+		{"id": "odd", "order": 1, "name_key": "x", "desc_key": "x", "effects": [],
+			"visual": {"ocean_color": [0, 0, 1], "land_color": [0, 1, 0], "atmosphere_color": [1, 1, 1]},
+			"generator": {"depth_milestone": "nowhere", "bonus_pool": [{"resource": "energy", "min": 0.5, "max": 2}],
+				"penalty_pool": [{"resource": "ghost", "min": 0.5, "max": 0.8}], "bonus_count": [3, 1],
+				"penalty_count": [1, 2], "sea_level": [0, 0], "penalty_floor": 1.5, "palettes": []}},
+	]
+	var errors := ContentValidator.validate(c)
+	check(_has_error(errors, "generator.depth_milestone"), str(errors))
+	check(_has_error(errors, "generator.bonus_pool 'energy' has an invalid factor range"), str(errors))
+	check(_has_error(errors, "unknown resource 'ghost'"), str(errors))
+	check(_has_error(errors, "generator.bonus_count must be [min, max]"), str(errors))
+	check(_has_error(errors, "generator.penalty_floor"), str(errors))
+	check(_has_error(errors, "generator.palettes"), str(errors))
+
+
+
+func test_unknown_music_mood() -> void:
+	var c := _valid()
+	((c["eras"] as Array)[0] as Dictionary)["music"] = "polka"
+	check(_has_error(ContentValidator.validate(c), "unknown music mood 'polka'"))
+	((c["eras"] as Array)[0] as Dictionary)["music"] = "cosmos"
+	check(ContentValidator.validate(c).is_empty(), "a known mood is accepted")

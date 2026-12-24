@@ -65,11 +65,29 @@ var max_step_sec: float = 20.0
 var preferred_paths: Array[String] = []
 ## Adaptive stepping starts once this era is unlocked.
 var adaptive_after_era: String = "early_ecosystems"
+## Specialization the bot gives colony N (cycled); empty keeps the default.
+var colony_plan: Array[String] = ["extraction", "infrastructure", "science", "support"]
+## Planet chosen when the prestige changes planets ("" = keep the current one).
+var next_planet: String = ""
+## Planet the first run is played on ("" = the starting planet).
+var start_planet: String = ""
+## Seed and depth of the first run's world when [member start_planet] is procedural.
+var start_world_seed: int = 0
+var start_world_depth: int = 0
+## The model of the last run, for diagnostics.
+var last_model: GameModel
 
 
 func run(content: Content, max_seconds: float) -> Report:
 	var report := Report.new()
 	var model := GameModel.new(content)
+	if not start_planet.is_empty():
+		model.planet_id = start_planet
+		model.world_seed = start_world_seed
+		model.world_depth = start_world_depth
+		model.world_seed_depth = start_world_depth
+		model._rebuild()
+	last_model = model
 	var run_index := [1]
 	report.runs[1] = {}
 	var record := func(event_id: String) -> void:
@@ -101,11 +119,12 @@ func run(content: Content, max_seconds: float) -> Report:
 			model._produce(content.click_resource_id(), gain)
 			model.total_clicks += clicks - 1
 		model.tick(step)
+		_plan_colonies(model)
 		_buy_all(model)
 		if not prestige_at.is_empty() and report.prestiges < max_prestiges \
 				and model.modifiers.milestones.has(prestige_at) and model.can_prestige(prestige_id):
 			report.prestige_gains.append(model.prestige_gain(prestige_id).to_float())
-			model.perform_prestige(prestige_id)
+			model.perform_prestige(prestige_id, next_planet if model.prestige_changes_planet(prestige_id) else "")
 			report.prestiges += 1
 			record.call("prestige:%d" % report.prestiges)
 			run_index[0] += 1
@@ -129,6 +148,15 @@ func _next_step(model: GameModel) -> float:
 		if model.node_state(id) == GameModel.NodeState.AVAILABLE:
 			soonest = minf(soonest, model.seconds_until_affordable(id))
 	return clampf(soonest, step_sec, max_step_sec)
+
+
+func _plan_colonies(model: GameModel) -> void:
+	if colony_plan.is_empty():
+		return
+	for i in model.colony_count():
+		var spec := colony_plan[i % colony_plan.size()]
+		if model.colony_spec(i) != spec:
+			model.set_colony_specialization(i, spec)
 
 
 func _buy_meta(model: GameModel) -> void:

@@ -1,0 +1,449 @@
+{
+	"schema_version": 1,
+	"meta_nodes": [
+		{
+			"id": "cosmic_constants",
+			"prestige": "universal",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "universal_points",
+					"amount": 1
+				}
+			],
+			"prerequisites": [],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "interaction_energy",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "atoms",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "molecules",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "planetary_mass",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "minerals",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "water",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "organic_compounds",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "genetic_diversity",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "oxygen",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "industry",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "technology",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "orbital_industry",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "asteroid_ore",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "exploration_data",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "stellar_energy",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "star_systems",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"echoing_worlds",
+				"echoing_life",
+				"primordial_spark"
+			],
+			"display_order": 0,
+			"name_key": "meta.cosmic_constants.name",
+			"desc_key": "meta.cosmic_constants.desc",
+			"max_level": 10,
+			"cost_growth": 2.2
+		},
+		{
+			"id": "echoing_worlds",
+			"prestige": "universal",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "universal_points",
+					"amount": 2
+				}
+			],
+			"prerequisites": [
+				"cosmic_constants"
+			],
+			"effects": [
+				{
+					"type": "prestige_gain",
+					"prestige": "planetary",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"galactic_memory"
+			],
+			"display_order": 1,
+			"name_key": "meta.echoing_worlds.name",
+			"desc_key": "meta.echoing_worlds.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "echoing_life",
+			"prestige": "universal",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "universal_points",
+					"amount": 2
+				}
+			],
+			"prerequisites": [
+				"cosmic_constants"
+			],
+			"effects": [
+				{
+					"type": "prestige_gain",
+					"prestige": "evolution",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"colony_heritage"
+			],
+			"display_order": 2,
+			"name_key": "meta.echoing_life.name",
+			"desc_key": "meta.echoing_life.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "primordial_spark",
+			"prestige": "universal",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "universal_points",
+					"amount": 3
+				}
+			],
+			"prerequisites": [
+				"cosmic_constants"
+			],
+			"effects": [
+				{
+					"type": "multiply_click",
+					"resource": "interaction_energy",
+					"factor": 3
+				},
+				{
+					"type": "starting_resource",
+					"resource": "interaction_energy",
+					"amount": 1000
+				}
+			],
+			"unlocks": [
+				"timeless_archive"
+			],
+			"display_order": 3,
+			"name_key": "meta.primordial_spark.name",
+			"desc_key": "meta.primordial_spark.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "galactic_memory",
+			"prestige": "universal",
+			"position": [
+				2,
+				0
+			],
+			"costs": [
+				{
+					"resource": "universal_points",
+					"amount": 5
+				}
+			],
+			"prerequisites": [
+				"echoing_worlds"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "stellar_energy",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "star_systems",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"accelerated_eras"
+			],
+			"display_order": 4,
+			"name_key": "meta.galactic_memory.name",
+			"desc_key": "meta.galactic_memory.desc",
+			"max_level": 10,
+			"cost_growth": 2.2
+		},
+		{
+			"id": "colony_heritage",
+			"prestige": "universal",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "universal_points",
+					"amount": 5
+				}
+			],
+			"prerequisites": [
+				"echoing_life"
+			],
+			"effects": [
+				{
+					"type": "colony_growth",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"universal_insight"
+			],
+			"display_order": 5,
+			"name_key": "meta.colony_heritage.name",
+			"desc_key": "meta.colony_heritage.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "timeless_archive",
+			"prestige": "universal",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "universal_points",
+					"amount": 4
+				}
+			],
+			"prerequisites": [
+				"primordial_spark"
+			],
+			"effects": [
+				{
+					"type": "offline_cap_bonus",
+					"seconds": 7200
+				},
+				{
+					"type": "offline_efficiency_bonus",
+					"amount": 0.1
+				}
+			],
+			"unlocks": [],
+			"display_order": 6,
+			"name_key": "meta.timeless_archive.name",
+			"desc_key": "meta.timeless_archive.desc",
+			"max_level": 3,
+			"cost_growth": 3
+		},
+		{
+			"id": "accelerated_eras",
+			"prestige": "universal",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "universal_points",
+					"amount": 8
+				}
+			],
+			"prerequisites": [
+				"galactic_memory"
+			],
+			"effects": [
+				{
+					"type": "cost_multiplier",
+					"era": "matter",
+					"factor": 0.8
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "planetogenesis",
+					"factor": 0.8
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "abiogenesis",
+					"factor": 0.8
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "early_ecosystems",
+					"factor": 0.8
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "land_colonization",
+					"factor": 0.8
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "complex_life",
+					"factor": 0.8
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "intelligence",
+					"factor": 0.8
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "civilization",
+					"factor": 0.8
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "planetary_maturity",
+					"factor": 0.8
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "space_age",
+					"factor": 0.8
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "colonization",
+					"factor": 0.8
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "galactic",
+					"factor": 0.8
+				}
+			],
+			"unlocks": [],
+			"display_order": 7,
+			"name_key": "meta.accelerated_eras.name",
+			"desc_key": "meta.accelerated_eras.desc",
+			"max_level": 3,
+			"cost_growth": 3
+		},
+		{
+			"id": "universal_insight",
+			"prestige": "universal",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "universal_points",
+					"amount": 10
+				}
+			],
+			"prerequisites": [
+				"colony_heritage"
+			],
+			"effects": [
+				{
+					"type": "prestige_gain",
+					"prestige": "universal",
+					"factor": 1.25
+				}
+			],
+			"unlocks": [],
+			"display_order": 8,
+			"name_key": "meta.universal_insight.name",
+			"desc_key": "meta.universal_insight.desc",
+			"max_level": 5,
+			"cost_growth": 3
+		}
+	]
+}

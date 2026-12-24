@@ -59,7 +59,10 @@ static func sea_radius() -> float:
 	return radius_at(SEA_LEVEL)
 
 
-static func build_mesh(shape: Shape, stage: Stage, decor: Decor = null) -> ArrayMesh:
+## [param land_color] tints bare land and crust toward a planet's own colour
+## (GDD §7.4); a transparent colour keeps the default look.
+static func build_mesh(shape: Shape, stage: Stage, decor: Decor = null,
+		land_color: Color = Color(0, 0, 0, 0)) -> ArrayMesh:
 	if decor != null and shape.face_regions.is_empty():
 		_build_regions(shape)
 	var st := SurfaceTool.new()
@@ -79,6 +82,8 @@ static func build_mesh(shape: Shape, stage: Stage, decor: Decor = null) -> Array
 			c = tmp
 		var normal := -(b - a).cross(c - a).normalized()
 		var color := face_color(h, stage, (a + b + c).normalized())
+		if land_color.a > 0.0 and stage != Stage.MOLTEN and h >= SEA_LEVEL and color.a == 0.0:
+			color = Color(color.lerp(land_color, 0.55 * land_color.a), 0.0)
 		if decor != null and stage == Stage.OCEANS and h >= SEA_LEVEL:
 			color = _decorate(color, h, shape.face_regions[f / 3], decor)
 		st.set_normal(normal)

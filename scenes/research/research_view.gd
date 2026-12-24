@@ -9,6 +9,10 @@ signal closed
 const CELL: Vector2 = Vector2(225, 100)
 const MARGIN: Vector2 = Vector2(30, 30)
 const REFRESH_SEC: float = 0.25
+## Tree zoom (GDD §14.2: the tree can be zoomed and panned, also by touch).
+const ZOOM_MIN: float = 0.6
+const ZOOM_MAX: float = 1.5
+const ZOOM_STEP: float = 1.12
 
 var model: GameModel
 var palette: Dictionary = {}
@@ -19,6 +23,11 @@ var _tabs: HBoxContainer
 var _tabs_scroll: ScrollContainer
 var _scroll: ScrollContainer
 var _canvas: Control
+var _holder: Control
+var _canvas_size: Vector2 = Vector2.ZERO
+var _zoom: float = 1.0
+var _touches: Dictionary = {} ## index -> position, for pinch zoom
+var _pinch_distance: float = 0.0
 var _buttons: Dictionary = {} ## node id -> ResearchNodeButton
 var _details: VBoxContainer
 var _refresh_timer: float = 0.0
@@ -31,14 +40,14 @@ func _init(p_model: GameModel, p_palette: Dictionary) -> void:
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var backdrop := ColorRect.new()
 	backdrop.color = Color(palette["bg"], 0.88)
-	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 
 	var root := VBoxContainer.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.offset_left = 16
 	root.offset_top = 16
 	root.offset_right = -16
@@ -62,6 +71,15 @@ func _ready() -> void:
 	_tabs = HBoxContainer.new()
 	_tabs.add_theme_constant_override("separation", 6)
 	_tabs_scroll.add_child(_tabs)
+	for step: int in [-1, 1]:
+		var zb := Button.new()
+		zb.name = "ZoomOut" if step < 0 else "ZoomIn"
+		zb.text = "−" if step < 0 else "+"
+		zb.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		zb.tooltip_text = "research.zoom_tip"
+		zb.custom_minimum_size = Vector2(46, 46)
+		zb.pressed.connect(zoom_by.bind(ZOOM_STEP if step > 0 else 1.0 / ZOOM_STEP))
+		top.add_child(zb)
 	var close := Button.new()
 	close.text = "research.close"
 	close.pressed.connect(func() -> void: closed.emit())
@@ -75,9 +93,14 @@ func _ready() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(_scroll)
+	_scroll.gui_input.connect(_on_tree_input)
+	# The scroll area sizes itself to the holder; the canvas inside is scaled.
+	_holder = Control.new()
+	_holder.name = "TreeHolder"
+	_scroll.add_child(_holder)
 	_canvas = Control.new()
 	_canvas.draw.connect(_draw_links)
-	_scroll.add_child(_canvas)
+	_holder.add_child(_canvas)
 
 	var details_panel := PanelContainer.new()
 	details_panel.custom_minimum_size = Vector2(380, 0)
@@ -115,6 +138,68 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		closed.emit()
+	elif event is InputEventKey and (event as InputEventKey).pressed:
+		match (event as InputEventKey).physical_keycode:
+			KEY_EQUAL, KEY_KP_ADD:
+				get_viewport().set_input_as_handled()
+				zoom_by(ZOOM_STEP)
+			KEY_MINUS, KEY_KP_SUBTRACT:
+				get_viewport().set_input_as_handled()
+				zoom_by(1.0 / ZOOM_STEP)
+
+
+## Multiplies the tree zoom by [param factor], within limits.
+func zoom_by(factor: float) -> void:
+	set_zoom(_zoom * factor)
+
+
+func set_zoom(value: float) -> void:
+	_zoom = clampf(value, ZOOM_MIN, ZOOM_MAX)
+	_apply_zoom()
+
+
+func zoom() -> float:
+	return _zoom
+
+
+func _apply_zoom() -> void:
+	_canvas.size = _canvas_size
+	_canvas.scale = Vector2.ONE * _zoom
+	_holder.custom_minimum_size = _canvas_size * _zoom
+
+
+## Ctrl + wheel, trackpad pinch and two-finger pinch zoom the tree; plain
+## wheel and one-finger drag keep scrolling.
+func _on_tree_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb and mb.pressed and mb.ctrl_pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		zoom_by(ZOOM_STEP if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / ZOOM_STEP)
+		_scroll.accept_event()
+	elif event is InputEventMagnifyGesture:
+		zoom_by((event as InputEventMagnifyGesture).factor)
+		_scroll.accept_event()
+	elif event is InputEventScreenTouch:
+		var st: InputEventScreenTouch = event
+		if st.pressed:
+			_touches[st.index] = st.position
+		else:
+			_touches.erase(st.index)
+		_pinch_distance = _current_pinch()
+	elif event is InputEventScreenDrag and _touches.size() >= 2:
+		var sd: InputEventScreenDrag = event
+		_touches[sd.index] = sd.position
+		var d := _current_pinch()
+		if _pinch_distance > 0.0 and d > 0.0:
+			zoom_by(d / _pinch_distance)
+		_pinch_distance = d
+		_scroll.accept_event()
+
+
+func _current_pinch() -> float:
+	if _touches.size() < 2:
+		return 0.0
+	var pts: Array = _touches.values()
+	return (pts[0] as Vector2).distance_to(pts[1] as Vector2)
 
 
 func _on_research_completed(_id: String, _level: int) -> void:
@@ -180,12 +265,13 @@ func _build_tree() -> void:
 		var cell := _cell_of(def)
 		var btn := ResearchNodeButton.new()
 		btn.setup(node_id, str(def.get("category", "")) == "key", palette)
-		btn.position = MARGIN + cell * CELL
+		btn.position = MARGIN + cell * CELL * SettingsManager.text_scale
 		btn.pressed.connect(select_node.bind(node_id))
 		_canvas.add_child(btn)
 		_buttons[node_id] = btn
-		max_pos = max_pos.max(btn.position + ResearchNodeButton.SIZE)
-	_canvas.custom_minimum_size = max_pos + MARGIN
+		max_pos = max_pos.max(btn.position + ResearchNodeButton.node_size())
+	_canvas_size = max_pos + MARGIN
+	_apply_zoom()
 	_mark_dirty()
 
 
@@ -217,8 +303,8 @@ func _draw_links() -> void:
 			if not _buttons.has(pre):
 				continue
 			var from_btn: ResearchNodeButton = _buttons[pre]
-			var a := from_btn.position + Vector2(ResearchNodeButton.SIZE.x, ResearchNodeButton.SIZE.y * 0.5)
-			var b := to_btn.position + Vector2(0, ResearchNodeButton.SIZE.y * 0.5)
+			var a := from_btn.position + Vector2(ResearchNodeButton.node_size().x, ResearchNodeButton.node_size().y * 0.5)
+			var b := to_btn.position + Vector2(0, ResearchNodeButton.node_size().y * 0.5)
 			var done := model.level(str(pre)) > 0
 			var color: Color = Color(palette["accent_alt"], 0.8) if done else Color(palette["text_dim"], 0.35)
 			var mid := (a.x + b.x) * 0.5
@@ -374,7 +460,14 @@ func _update_details() -> void:
 
 
 func _buy() -> void:
-	model.purchase(_selected)
+	var btn: ResearchNodeButton = _buttons.get(_selected)
+	if model.purchase(_selected):
+		if btn:
+			# Sparks fly from the researched node.
+			var center := get_global_transform().affine_inverse() * (btn.get_global_transform() * (btn.size / 2.0))
+			ScreenFx.burst(self, center, palette["accent_alt"], 22, 200.0)
+	else:
+		AudioManager.play("error")
 
 
 func _label(text: String, variation: String = "") -> Label:

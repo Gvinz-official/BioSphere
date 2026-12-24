@@ -1,0 +1,364 @@
+{
+	"schema_version": 1,
+	"meta_nodes": [
+		{
+			"id": "cosmic_heritage",
+			"prestige": "planetary",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "planetary_points",
+					"amount": 1
+				}
+			],
+			"prerequisites": [],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "interaction_energy",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "atoms",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "molecules",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "planetary_mass",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "minerals",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "water",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"seeded_worlds",
+				"ancestral_minds",
+				"evolution_echo"
+			],
+			"display_order": 0,
+			"name_key": "meta.cosmic_heritage.name",
+			"desc_key": "meta.cosmic_heritage.desc",
+			"max_level": 10,
+			"cost_growth": 2
+		},
+		{
+			"id": "seeded_worlds",
+			"prestige": "planetary",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "planetary_points",
+					"amount": 2
+				}
+			],
+			"prerequisites": [
+				"cosmic_heritage"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "organic_compounds",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "biomass",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "genetic_diversity",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "oxygen",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"orbital_legacy"
+			],
+			"display_order": 1,
+			"name_key": "meta.seeded_worlds.name",
+			"desc_key": "meta.seeded_worlds.desc",
+			"max_level": 10,
+			"cost_growth": 2
+		},
+		{
+			"id": "ancestral_minds",
+			"prestige": "planetary",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "planetary_points",
+					"amount": 3
+				}
+			],
+			"prerequisites": [
+				"cosmic_heritage"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "industry",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "technology",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"colony_blueprints"
+			],
+			"display_order": 2,
+			"name_key": "meta.ancestral_minds.name",
+			"desc_key": "meta.ancestral_minds.desc",
+			"max_level": 10,
+			"cost_growth": 2.2
+		},
+		{
+			"id": "evolution_echo",
+			"prestige": "planetary",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "planetary_points",
+					"amount": 2
+				}
+			],
+			"prerequisites": [
+				"cosmic_heritage"
+			],
+			"effects": [
+				{
+					"type": "prestige_gain",
+					"prestige": "evolution",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"swift_formation"
+			],
+			"display_order": 3,
+			"name_key": "meta.evolution_echo.name",
+			"desc_key": "meta.evolution_echo.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "orbital_legacy",
+			"prestige": "planetary",
+			"position": [
+				2,
+				0
+			],
+			"costs": [
+				{
+					"resource": "planetary_points",
+					"amount": 5
+				}
+			],
+			"prerequisites": [
+				"seeded_worlds"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "orbital_industry",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "asteroid_ore",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "exploration_data",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"stellar_archive"
+			],
+			"display_order": 4,
+			"name_key": "meta.orbital_legacy.name",
+			"desc_key": "meta.orbital_legacy.desc",
+			"max_level": 10,
+			"cost_growth": 2.2
+		},
+		{
+			"id": "colony_blueprints",
+			"prestige": "planetary",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "planetary_points",
+					"amount": 5
+				}
+			],
+			"prerequisites": [
+				"ancestral_minds"
+			],
+			"effects": [
+				{
+					"type": "colony_growth",
+					"factor": 1.5
+				}
+			],
+			"unlocks": [
+				"planetary_insight"
+			],
+			"display_order": 5,
+			"name_key": "meta.colony_blueprints.name",
+			"desc_key": "meta.colony_blueprints.desc",
+			"max_level": 5,
+			"cost_growth": 2.5
+		},
+		{
+			"id": "swift_formation",
+			"prestige": "planetary",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "planetary_points",
+					"amount": 4
+				}
+			],
+			"prerequisites": [
+				"evolution_echo"
+			],
+			"effects": [
+				{
+					"type": "cost_multiplier",
+					"era": "matter",
+					"factor": 0.7
+				},
+				{
+					"type": "cost_multiplier",
+					"era": "planetogenesis",
+					"factor": 0.7
+				}
+			],
+			"unlocks": [],
+			"display_order": 6,
+			"name_key": "meta.swift_formation.name",
+			"desc_key": "meta.swift_formation.desc",
+			"max_level": 3,
+			"cost_growth": 3
+		},
+		{
+			"id": "stellar_archive",
+			"prestige": "planetary",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "planetary_points",
+					"amount": 8
+				}
+			],
+			"prerequisites": [
+				"orbital_legacy"
+			],
+			"effects": [
+				{
+					"type": "offline_cap_bonus",
+					"seconds": 3600
+				},
+				{
+					"type": "offline_efficiency_bonus",
+					"amount": 0.05
+				}
+			],
+			"unlocks": [],
+			"display_order": 7,
+			"name_key": "meta.stellar_archive.name",
+			"desc_key": "meta.stellar_archive.desc",
+			"max_level": 5,
+			"cost_growth": 2
+		},
+		{
+			"id": "planetary_insight",
+			"prestige": "planetary",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "planetary_points",
+					"amount": 10
+				}
+			],
+			"prerequisites": [
+				"colony_blueprints"
+			],
+			"effects": [
+				{
+					"type": "prestige_gain",
+					"prestige": "planetary",
+					"factor": 1.25
+				}
+			],
+			"unlocks": [],
+			"display_order": 8,
+			"name_key": "meta.planetary_insight.name",
+			"desc_key": "meta.planetary_insight.desc",
+			"max_level": 5,
+			"cost_growth": 3
+		}
+	]
+}

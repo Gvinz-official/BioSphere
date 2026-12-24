@@ -1,0 +1,302 @@
+{
+	"schema_version": 1,
+	"achievements": [
+		{
+			"id": "first_spark",
+			"name_key": "achievement.first_spark.name",
+			"desc_key": "achievement.first_spark.desc",
+			"condition": {
+				"type": "milestone",
+				"id": "first_life"
+			},
+			"tiers": [
+				1
+			]
+		},
+		{
+			"id": "thinking_world",
+			"name_key": "achievement.thinking_world.name",
+			"desc_key": "achievement.thinking_world.desc",
+			"condition": {
+				"type": "milestone",
+				"id": "sapience"
+			},
+			"tiers": [
+				1
+			]
+		},
+		{
+			"id": "mature_world",
+			"name_key": "achievement.mature_world.name",
+			"desc_key": "achievement.mature_world.desc",
+			"condition": {
+				"type": "milestone",
+				"id": "planet_mature"
+			},
+			"tiers": [
+				1
+			]
+		},
+		{
+			"id": "starfarer",
+			"name_key": "achievement.starfarer.name",
+			"desc_key": "achievement.starfarer.desc",
+			"condition": {
+				"type": "milestone",
+				"id": "interplanetary"
+			},
+			"tiers": [
+				1
+			]
+		},
+		{
+			"id": "colonizer",
+			"name_key": "achievement.colonizer.name",
+			"desc_key": "achievement.colonizer.desc",
+			"condition": {
+				"type": "milestone",
+				"id": "colonies_established"
+			},
+			"tiers": [
+				1
+			]
+		},
+		{
+			"id": "galaxy_builder",
+			"name_key": "achievement.galaxy_builder.name",
+			"desc_key": "achievement.galaxy_builder.desc",
+			"condition": {
+				"type": "milestone",
+				"id": "galactic"
+			},
+			"tiers": [
+				1
+			]
+		},
+		{
+			"id": "collector",
+			"name_key": "achievement.collector.name",
+			"desc_key": "achievement.collector.desc",
+			"condition": {
+				"type": "discovered_count"
+			},
+			"tiers": [
+				10,
+				35,
+				70
+			]
+		},
+		{
+			"id": "tapper",
+			"name_key": "achievement.tapper.name",
+			"desc_key": "achievement.tapper.desc",
+			"condition": {
+				"type": "clicks"
+			},
+			"tiers": [
+				100,
+				1000,
+				10000
+			]
+		},
+		{
+			"id": "reborn",
+			"name_key": "achievement.reborn.name",
+			"desc_key": "achievement.reborn.desc",
+			"condition": {
+				"type": "prestige_count",
+				"prestige": "evolution"
+			},
+			"tiers": [
+				1,
+				5,
+				20
+			]
+		},
+		{
+			"id": "wanderer",
+			"name_key": "achievement.wanderer.name",
+			"desc_key": "achievement.wanderer.desc",
+			"condition": {
+				"type": "prestige_count",
+				"prestige": "planetary"
+			},
+			"tiers": [
+				1,
+				3,
+				10
+			]
+		},
+		{
+			"id": "eternal",
+			"name_key": "achievement.eternal.name",
+			"desc_key": "achievement.eternal.desc",
+			"condition": {
+				"type": "prestige_count",
+				"prestige": "universal"
+			},
+			"tiers": [
+				1,
+				3
+			]
+		},
+		{
+			"id": "explorer",
+			"name_key": "achievement.explorer.name",
+			"desc_key": "achievement.explorer.desc",
+			"condition": {
+				"type": "planets_visited"
+			},
+			"tiers": [
+				2,
+				4,
+				8
+			]
+		},
+		{
+			"id": "green_planet",
+			"name_key": "achievement.green_planet.name",
+			"desc_key": "achievement.green_planet.desc",
+			"condition": {
+				"type": "territories"
+			},
+			"tiers": [
+				6,
+				12,
+				18
+			]
+		},
+		{
+			"id": "thriving_colony",
+			"name_key": "achievement.thriving_colony.name",
+			"desc_key": "achievement.thriving_colony.desc",
+			"condition": {
+				"type": "colony_level"
+			},
+			"tiers": [
+				10,
+				15,
+				20
+			]
+		},
+		{
+			"id": "quick_spark",
+			"name_key": "achievement.quick_spark.name",
+			"desc_key": "achievement.quick_spark.desc",
+			"condition": {
+				"type": "milestone_within",
+				"id": "first_life",
+				"seconds": 600
+			},
+			"tiers": [
+				1
+			],
+			"hidden": true
+		},
+		{
+			"id": "ocean_thinkers",
+			"name_key": "achievement.ocean_thinkers.name",
+			"desc_key": "achievement.ocean_thinkers.desc",
+			"condition": {
+				"type": "research_level",
+				"node": "ocean_minds"
+			},
+			"tiers": [
+				1
+			],
+			"hidden": true
+		},
+		{
+			"id": "hive_thinkers",
+			"name_key": "achievement.hive_thinkers.name",
+			"desc_key": "achievement.hive_thinkers.desc",
+			"condition": {
+				"type": "research_level",
+				"node": "hive_minds"
+			},
+			"tiers": [
+				1
+			],
+			"hidden": true
+		},
+		{
+			"id": "drowned_mind",
+			"name_key": "achievement.drowned_mind.name",
+			"desc_key": "achievement.drowned_mind.desc",
+			"condition": {
+				"type": "milestone_on_planet",
+				"id": "sapience",
+				"planet": "thalassa"
+			},
+			"tiers": [
+				1
+			],
+			"hidden": true
+		},
+		{
+			"id": "fire_forged",
+			"name_key": "achievement.fire_forged.name",
+			"desc_key": "achievement.fire_forged.desc",
+			"condition": {
+				"type": "milestone_on_planet",
+				"id": "colonies_established",
+				"planet": "crucible"
+			},
+			"tiers": [
+				1
+			],
+			"hidden": true
+		},
+		{
+			"id": "dark_bloom",
+			"name_key": "achievement.dark_bloom.name",
+			"desc_key": "achievement.dark_bloom.desc",
+			"condition": {
+				"type": "milestone_on_planet",
+				"id": "first_life",
+				"planet": "nox"
+			},
+			"tiers": [
+				1
+			],
+			"hidden": true
+		},
+		{
+			"id": "megabuilder",
+			"name_key": "achievement.megabuilder.name",
+			"desc_key": "achievement.megabuilder.desc",
+			"condition": {
+				"type": "milestone",
+				"id": "superstructures"
+			},
+			"tiers": [
+				1
+			]
+		},
+		{
+			"id": "deep_worlds",
+			"name_key": "achievement.deep_worlds.name",
+			"desc_key": "achievement.deep_worlds.desc",
+			"condition": {
+				"type": "world_depth"
+			},
+			"tiers": [
+				1,
+				3,
+				10
+			]
+		},
+		{
+			"id": "unknown_shores",
+			"name_key": "achievement.unknown_shores.name",
+			"desc_key": "achievement.unknown_shores.desc",
+			"condition": {
+				"type": "planets_visited"
+			},
+			"tiers": [
+				9
+			],
+			"hidden": true
+		}
+	]
+}

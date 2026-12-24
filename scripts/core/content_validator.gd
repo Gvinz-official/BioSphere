@@ -29,22 +29,32 @@ const EFFECT_SCHEMAS: Dictionary = {
 	"cost_multiplier": {"era": "era", "factor": "number"},
 	"starting_resource": {"resource": "resource", "amount": "number"},
 	"prestige_gain": {"prestige": "prestige", "factor": "number"},
+	"colony_slot": {"count": "number"},
+	"colony_max_level": {"amount": "number"},
+	"colony_growth": {"factor": "number"},
+	"colony_output": {"specialization": "specialization", "factor": "number"},
 }
+
+## Effects a planet may carry: its character is a set of production factors.
+const PLANET_EFFECTS: PackedStringArray = ["multiply_production", "multiply_click"]
 
 ## Effects that only make sense on meta nodes, and those only on research nodes.
 const META_ONLY_EFFECTS: PackedStringArray = ["starting_resource", "prestige_gain", "cost_multiplier"]
-const RESEARCH_ONLY_EFFECTS: PackedStringArray = ["unlock_era", "world_flag", "milestone", "discover", "unlock_biome"]
+const RESEARCH_ONLY_EFFECTS: PackedStringArray = [
+	"unlock_era", "world_flag", "milestone", "discover", "unlock_biome", "colony_slot",
+]
 
 ## Encyclopedia categories (GDD §11.1).
 const ENTRY_CATEGORIES: PackedStringArray = [
-	"elements", "planetary", "microorganisms", "plants", "animals", "sapient", "technology",
+	"elements", "planetary", "microorganisms", "plants", "animals", "sapient", "technology", "cosmic",
 ]
 
 ## World states the planet view knows how to show (GDD §7.3).
 const WORLD_FLAGS: PackedStringArray = [
 	"atoms", "molecules", "dust_cloud", "accretion", "planet_formed", "crust",
 	"atmosphere", "oceans", "lightning", "life_signs", "microbial_mats", "oxygen_sky",
-	"vegetation", "fauna", "settlements", "cities", "orbital",
+	"vegetation", "fauna", "settlements", "cities", "orbital", "launches", "space_station",
+	"moon_base", "dyson_swarm", "galaxy", "ring_world", "stellar_engine",
 ]
 
 ## Tutorial condition type -> required parameters and their kinds.
@@ -59,6 +69,7 @@ const CONDITION_SCHEMAS: Dictionary = {
 	"milestone": {"id": "id"},
 	"territories_at_least": {"count": "number"},
 	"prestige_unlocked": {"prestige": "prestige"},
+	"colonies_at_least": {"count": "number"},
 }
 
 const ERA_FIELDS: PackedStringArray = ["id", "order", "name_key", "desc_key"]
@@ -76,9 +87,13 @@ const BIOME_FIELDS: PackedStringArray = ["id", "name_key", "desc_key", "color", 
 const PRESTIGE_FIELDS: PackedStringArray = [
 	"id", "currency", "unlock_milestone", "gain", "reset_eras", "name_key", "desc_key",
 ]
+const PLANET_FIELDS: PackedStringArray = ["id", "order", "name_key", "desc_key", "effects", "visual"]
+const SPECIALIZATION_FIELDS: PackedStringArray = ["id", "name_key", "desc_key", "color"]
 const LOCALIZED_GROUPS: PackedStringArray = [
 	"eras", "resources", "research_nodes", "meta_nodes", "encyclopedia", "biomes", "prestige",
+	"planets", "colony_specializations", "achievements",
 ]
+const ACHIEVEMENT_FIELDS: PackedStringArray = ["id", "name_key", "desc_key", "condition", "tiers"]
 
 
 static var _ID_REGEX: RegEx = RegEx.create_from_string("^[a-z][a-z0-9_]*$")
@@ -91,6 +106,8 @@ class Refs:
 	var entries: Dictionary = {}
 	var biomes: Dictionary = {}
 	var prestige: Dictionary = {}
+	var specializations: Dictionary = {}
+	var planets: Dictionary = {}
 
 
 ## [param content] holds the group arrays produced by ContentLoader.load_all().
@@ -108,6 +125,14 @@ static func validate(content: Dictionary) -> PackedStringArray:
 	refs.biomes = _collect_ids(content.get("biomes", []), "biome", BIOME_FIELDS, errors)
 	refs.prestige = _collect_ids(content.get("prestige", []), "prestige", PRESTIGE_FIELDS, errors)
 	var meta_ids := _collect_ids(metas, "meta node", META_FIELDS, errors)
+	refs.specializations = _collect_ids(content.get("colony_specializations", []), "colony specialization",
+			SPECIALIZATION_FIELDS, errors)
+	refs.planets = _collect_ids(content.get("planets", []), "planet", PLANET_FIELDS, errors)
+
+	for era_v: Variant in content.get("eras", []):
+		if typeof(era_v) == TYPE_DICTIONARY and (era_v as Dictionary).has("music") \
+				and not MusicSynth.has_mood(str((era_v as Dictionary)["music"])):
+			errors.append("era '%s': unknown music mood '%s'" % [(era_v as Dictionary).get("id"), (era_v as Dictionary)["music"]])
 
 	for res: Variant in resources:
 		if typeof(res) != TYPE_DICTIONARY:
@@ -158,6 +183,9 @@ static func validate(content: Dictionary) -> PackedStringArray:
 	_validate_entries(content.get("encyclopedia", []), refs, discovered, errors)
 	_validate_biomes(content, refs, spreading, errors)
 	_validate_prestige(content.get("prestige", []), refs, resources, milestones, errors)
+	_validate_planets(content.get("planets", []), refs, milestones, errors)
+	_validate_specializations(content.get("colony_specializations", []), refs, errors)
+	_validate_achievements(content.get("achievements", []), refs, milestones, errors)
 
 	var step_ids := {}
 	for step_v: Variant in content.get("tutorial_steps", []):
@@ -189,7 +217,7 @@ static func validate_localization(content: Dictionary, table: Dictionary, locale
 			if typeof(item_v) != TYPE_DICTIONARY:
 				continue
 			var item: Dictionary = item_v
-			for key_field: String in ["name_key", "desc_key"]:
+			for key_field: String in ["name_key", "desc_key", "title_key", "button_key", "confirm_key", "opens_key", "done_key", "tree_key"]:
 				var key := str(item.get(key_field, ""))
 				if not key.is_empty() and not table.has(key):
 					errors.append("[%s] missing localization key '%s' (%s '%s')" % [locale, key, group, item.get("id")])
@@ -309,6 +337,12 @@ static func _check_ref(kind: String, value: Variant, refs: Refs) -> String:
 		"prestige":
 			if not refs.prestige.has(value):
 				return "unknown prestige '%s'" % value
+		"specialization":
+			if not refs.specializations.has(value):
+				return "unknown colony specialization '%s'" % value
+		"planet":
+			if not refs.planets.has(value):
+				return "unknown planet '%s'" % value
 		"world_flag":
 			if not WORLD_FLAGS.has(str(value)):
 				return "unknown world flag '%s'" % value
@@ -389,6 +423,8 @@ static func _validate_prestige(items: Array, refs: Refs, resources: Array, miles
 			var exponent := float(g.get("exponent", 0))
 			if not _is_number(g.get("exponent")) or exponent <= 0.0 or exponent > 1.0:
 				errors.append("prestige '%s': gain.exponent must be in (0, 1]" % id)
+		if item.has("depth_bonus") and (not _is_number(item["depth_bonus"]) or float(item["depth_bonus"]) < 0.0):
+			errors.append("prestige '%s': depth_bonus must be a non-negative number" % id)
 		var bonus: Variant = item.get("milestone_bonus", {})
 		if typeof(bonus) != TYPE_DICTIONARY:
 			errors.append("prestige '%s': milestone_bonus must be an object" % id)
@@ -398,6 +434,20 @@ static func _validate_prestige(items: Array, refs: Refs, resources: Array, miles
 					errors.append("prestige '%s': milestone_bonus uses unknown milestone '%s'" % [id, m])
 				if not _is_number(bonus[m]) or float(bonus[m]) < 0.0:
 					errors.append("prestige '%s': milestone_bonus.%s must be a non-negative number" % [id, m])
+		for field: String in ["reset_meta", "reset_currencies"]:
+			var list: Variant = item.get(field, [])
+			if typeof(list) != TYPE_ARRAY:
+				errors.append("prestige '%s': %s must be an array" % [id, field])
+				continue
+			for v: Variant in list:
+				if field == "reset_meta" and not refs.prestige.has(v):
+					errors.append("prestige '%s': reset_meta has unknown prestige '%s'" % [id, v])
+				elif field == "reset_currencies" and not persistent.has(v):
+					errors.append("prestige '%s': reset_currencies has '%s', which is not a prestige currency" % [id, v])
+				elif str(v) == id or str(v) == str(item.get("currency", "")):
+					errors.append("prestige '%s': %s must not clear its own tree or currency" % [id, field])
+		if bool(item.get("changes_planet", false)) and bool(item.get("resets_planet", false)):
+			errors.append("prestige '%s': changes_planet and resets_planet exclude each other" % id)
 		var eras: Variant = item.get("reset_eras", [])
 		if typeof(eras) != TYPE_ARRAY or (eras as Array).is_empty():
 			errors.append("prestige '%s': reset_eras must be a non-empty array" % id)
@@ -405,6 +455,158 @@ static func _validate_prestige(items: Array, refs: Refs, resources: Array, miles
 			for e: Variant in eras:
 				if not refs.eras.has(e):
 					errors.append("prestige '%s': reset_eras has unknown era '%s'" % [id, e])
+
+
+## A procedural template's generator (GDD §12.2): controlled pools only, every
+## factor positive, favoured and penalised ranges on the right side of 1.
+static func _validate_generator(id: String, gen_v: Variant, refs: Refs, milestones: Dictionary, errors: PackedStringArray) -> void:
+	if typeof(gen_v) != TYPE_DICTIONARY:
+		errors.append("planet '%s': generator must be an object" % id)
+		return
+	var gen: Dictionary = gen_v
+	var milestone := str(gen.get("depth_milestone", ""))
+	if milestone.is_empty() or not milestones.has(milestone):
+		errors.append("planet '%s': generator.depth_milestone must be a milestone a node grants" % id)
+	for pool_name: String in ["bonus_pool", "penalty_pool"]:
+		var pool: Variant = gen.get(pool_name, [])
+		if typeof(pool) != TYPE_ARRAY or (pool as Array).is_empty():
+			errors.append("planet '%s': generator.%s must be a non-empty array" % [id, pool_name])
+			continue
+		for entry_v: Variant in pool:
+			var entry: Dictionary = entry_v if typeof(entry_v) == TYPE_DICTIONARY else {}
+			var problem := _check_ref("resource", entry.get("resource"), refs)
+			if not problem.is_empty():
+				errors.append("planet '%s': generator.%s %s" % [id, pool_name, problem])
+			var lo := float(entry.get("min", 0.0)) if _is_number(entry.get("min")) else -1.0
+			var hi := float(entry.get("max", 0.0)) if _is_number(entry.get("max")) else -1.0
+			var ok := lo > 1.0 and hi >= lo if pool_name == "bonus_pool" else lo > 0.0 and hi >= lo and hi < 1.0
+			if not ok:
+				errors.append("planet '%s': generator.%s '%s' has an invalid factor range" % [id, pool_name, entry.get("resource")])
+	for count_name: String in ["bonus_count", "penalty_count", "sea_level"]:
+		var r: Variant = gen.get(count_name, [])
+		if typeof(r) != TYPE_ARRAY or (r as Array).size() != 2 or not _is_number(r[0]) or not _is_number(r[1]) or float(r[0]) > float(r[1]):
+			errors.append("planet '%s': generator.%s must be [min, max]" % [id, count_name])
+	var floor_v: Variant = gen.get("penalty_floor")
+	if not _is_number(floor_v) or float(floor_v) <= 0.0 or float(floor_v) >= 1.0:
+		errors.append("planet '%s': generator.penalty_floor must be between 0 and 1" % id)
+	var palettes: Variant = gen.get("palettes", [])
+	if typeof(palettes) != TYPE_ARRAY or (palettes as Array).is_empty():
+		errors.append("planet '%s': generator.palettes must be a non-empty array" % id)
+
+
+static func _validate_planets(items: Array, refs: Refs, milestones: Dictionary, errors: PackedStringArray) -> void:
+	var first := ""
+	var first_order := INF
+	for item_v: Variant in items:
+		if typeof(item_v) != TYPE_DICTIONARY:
+			continue
+		var item: Dictionary = item_v
+		var id := str(item.get("id", "?"))
+		if _is_number(item.get("order")) and float(item["order"]) < first_order:
+			first_order = float(item["order"])
+			first = id
+		var milestone := str(item.get("unlock_milestone", ""))
+		if not milestone.is_empty() and not milestones.has(milestone):
+			errors.append("planet '%s': no research node grants milestone '%s'" % [id, milestone])
+		if item.has("unlock_visited") and (not _is_number(item["unlock_visited"]) or int(item["unlock_visited"]) < 0
+				or int(item["unlock_visited"]) >= items.size()):
+			errors.append("planet '%s': unlock_visited must be between 0 and the number of other planets" % id)
+		var visual: Variant = item.get("visual", {})
+		if typeof(visual) != TYPE_DICTIONARY:
+			errors.append("planet '%s': visual must be an object" % id)
+		else:
+			for key: String in ["ocean_color", "land_color", "atmosphere_color"]:
+				var c: Variant = (visual as Dictionary).get(key, [])
+				if typeof(c) != TYPE_ARRAY or (c as Array).size() != 3:
+					errors.append("planet '%s': visual.%s must be [r, g, b]" % [id, key])
+		if item.has("generator"):
+			_validate_generator(id, item["generator"], refs, milestones, errors)
+		var effects: Variant = item.get("effects", [])
+		if typeof(effects) != TYPE_ARRAY:
+			errors.append("planet '%s': effects must be an array" % id)
+			continue
+		for effect_v: Variant in effects:
+			var effect: Dictionary = effect_v if typeof(effect_v) == TYPE_DICTIONARY else {}
+			var type := str(effect.get("type", ""))
+			if not PLANET_EFFECTS.has(type):
+				errors.append("planet '%s': effect '%s' is not allowed on planets" % [id, type])
+				continue
+			var schema: Dictionary = EFFECT_SCHEMAS[type]
+			for param: String in schema:
+				var problem := _check_ref(str(schema[param]), effect.get(param), refs)
+				if not problem.is_empty():
+					errors.append("planet '%s': effect '%s'.%s %s" % [id, type, param, problem])
+	if not first.is_empty():
+		var start: Dictionary = {}
+		for item_v: Variant in items:
+			if typeof(item_v) == TYPE_DICTIONARY and str((item_v as Dictionary).get("id", "")) == first:
+				start = item_v
+		if not str(start.get("unlock_milestone", "")).is_empty() or int(start.get("unlock_visited", 0)) > 1:
+			errors.append("planet '%s': the starting planet must not need a milestone" % first)
+
+
+static func _validate_achievements(items: Array, refs: Refs, milestones: Dictionary, errors: PackedStringArray) -> void:
+	for item_v: Variant in items:
+		if typeof(item_v) != TYPE_DICTIONARY:
+			continue
+		var item: Dictionary = item_v
+		var id := str(item.get("id", "?"))
+		var tiers: Variant = item.get("tiers", [])
+		if typeof(tiers) != TYPE_ARRAY or (tiers as Array).is_empty():
+			errors.append("achievement '%s': tiers must be a non-empty array" % id)
+		else:
+			var previous := 0.0
+			for t: Variant in tiers:
+				if not _is_number(t) or float(t) <= previous:
+					errors.append("achievement '%s': tiers must be positive and increasing" % id)
+					break
+				previous = float(t)
+		var cond_v: Variant = item.get("condition", {})
+		if typeof(cond_v) != TYPE_DICTIONARY:
+			errors.append("achievement '%s': condition must be an object" % id)
+			continue
+		var cond: Dictionary = cond_v
+		var type := str(cond.get("type", ""))
+		if not Achievements.CONDITION_SCHEMAS.has(type):
+			errors.append("achievement '%s': unknown condition '%s'" % [id, type])
+			continue
+		var schema: Dictionary = Achievements.CONDITION_SCHEMAS[type]
+		for param: String in schema:
+			if not cond.has(param):
+				errors.append("achievement '%s': condition missing '%s'" % [id, param])
+				continue
+			var problem := _check_ref(str(schema[param]), cond[param], refs)
+			if not problem.is_empty():
+				errors.append("achievement '%s': condition %s %s" % [id, param, problem])
+		if cond.has("id") and type.begins_with("milestone") and not milestones.has(str(cond["id"])):
+			errors.append("achievement '%s': no research node grants milestone '%s'" % [id, cond["id"]])
+
+
+static func _validate_specializations(items: Array, refs: Refs, errors: PackedStringArray) -> void:
+	for item_v: Variant in items:
+		if typeof(item_v) != TYPE_DICTIONARY:
+			continue
+		var item: Dictionary = item_v
+		var id := str(item.get("id", "?"))
+		var color: Variant = item.get("color", [])
+		if typeof(color) != TYPE_ARRAY or (color as Array).size() != 3:
+			errors.append("colony specialization '%s': color must be [r, g, b]" % id)
+		var has_effect := _is_number(item.get("growth_per_level")) and float(item["growth_per_level"]) > 0.0
+		for field: String in ["produces", "multiplies"]:
+			var list: Variant = item.get(field, [])
+			if typeof(list) != TYPE_ARRAY:
+				errors.append("colony specialization '%s': %s must be an array" % [id, field])
+				continue
+			for e_v: Variant in list:
+				var e: Dictionary = e_v if typeof(e_v) == TYPE_DICTIONARY else {}
+				if not refs.resources.has(e.get("resource", "")):
+					errors.append("colony specialization '%s': %s uses unknown resource '%s'" % [id, field, e.get("resource")])
+				var key := "amount" if field == "produces" else "per_level"
+				if not _is_number(e.get(key)) or float(e.get(key, 0)) <= 0.0:
+					errors.append("colony specialization '%s': %s.%s must be positive" % [id, field, key])
+				has_effect = true
+		if not has_effect:
+			errors.append("colony specialization '%s' has no effect" % id)
 
 
 ## Nodes sharing an exclusive_group are mutually exclusive paths (GDD §6.5):

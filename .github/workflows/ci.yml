@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: "4.5"
+  GODOT_VERSION: "4.8"
 
 jobs:
   test:
@@ -60,6 +60,12 @@ jobs:
           "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
           "$GODOT" --headless --path . --export-release "Linux" build/linux/biosphere.x86_64
           "$GODOT" --headless --path . --export-release "Windows Desktop" build/windows/biosphere.exe
+
+      # The exported game must start, reach the menu and log no script errors.
+      - name: Start the Linux build
+        run: |
+          build/linux/biosphere.x86_64 --headless --quit-after 300 2>&1 | tee run.log
+          ! grep -E "SCRIPT ERROR|Failed to load" run.log
 
       - uses: actions/upload-artifact@v4
         with:

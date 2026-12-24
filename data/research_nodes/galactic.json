@@ -1,0 +1,490 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "solar_collectors",
+			"era_id": "galactic",
+			"category": "technology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 80000000.0
+				},
+				{
+					"resource": "asteroid_ore",
+					"amount": 8000000.0
+				}
+			],
+			"prerequisites": [
+				"colonial_network"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "stellar_energy"
+				},
+				{
+					"type": "add_production",
+					"resource": "stellar_energy",
+					"amount": 100
+				},
+				{
+					"type": "discover",
+					"entry": "red_dwarf"
+				}
+			],
+			"unlocks": [
+				"collector_fleets",
+				"dyson_swarm",
+				"antimatter_forges"
+			],
+			"display_order": 0,
+			"name_key": "node.solar_collectors.name",
+			"desc_key": "node.solar_collectors.desc"
+		},
+		{
+			"id": "collector_fleets",
+			"era_id": "galactic",
+			"category": "upgrade",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "stellar_energy",
+					"amount": 15000.0
+				}
+			],
+			"prerequisites": [
+				"solar_collectors"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "stellar_energy",
+					"amount": 80
+				}
+			],
+			"unlocks": [],
+			"display_order": 1,
+			"name_key": "node.collector_fleets.name",
+			"desc_key": "node.collector_fleets.desc",
+			"max_level": 20,
+			"cost_growth": 1.35
+		},
+		{
+			"id": "dyson_swarm",
+			"era_id": "galactic",
+			"category": "technology",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "stellar_energy",
+					"amount": 80000.0
+				},
+				{
+					"resource": "orbital_industry",
+					"amount": 150000000.0
+				}
+			],
+			"prerequisites": [
+				"solar_collectors"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "stellar_energy",
+					"factor": 3
+				},
+				{
+					"type": "world_flag",
+					"flag": "dyson_swarm"
+				},
+				{
+					"type": "discover",
+					"entry": "dyson_swarm"
+				}
+			],
+			"unlocks": [
+				"interstellar_probes"
+			],
+			"display_order": 2,
+			"name_key": "node.dyson_swarm.name",
+			"desc_key": "node.dyson_swarm.desc"
+		},
+		{
+			"id": "antimatter_forges",
+			"era_id": "galactic",
+			"category": "technology",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "stellar_energy",
+					"amount": 50000.0
+				},
+				{
+					"resource": "exploration_data",
+					"amount": 20000.0
+				}
+			],
+			"prerequisites": [
+				"solar_collectors"
+			],
+			"effects": [
+				{
+					"type": "convert",
+					"from": "orbital_industry",
+					"to": "stellar_energy",
+					"share": 0.2,
+					"ratio": 5
+				},
+				{
+					"type": "discover",
+					"entry": "antimatter"
+				}
+			],
+			"unlocks": [],
+			"display_order": 3,
+			"name_key": "node.antimatter_forges.name",
+			"desc_key": "node.antimatter_forges.desc"
+		},
+		{
+			"id": "interstellar_probes",
+			"era_id": "galactic",
+			"category": "technology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "stellar_energy",
+					"amount": 400000.0
+				},
+				{
+					"resource": "exploration_data",
+					"amount": 40000.0
+				}
+			],
+			"prerequisites": [
+				"dyson_swarm"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "star_systems"
+				},
+				{
+					"type": "add_production",
+					"resource": "star_systems",
+					"amount": 0.1
+				}
+			],
+			"unlocks": [
+				"stellar_cartography",
+				"warp_theory",
+				"generation_ships"
+			],
+			"display_order": 4,
+			"name_key": "node.interstellar_probes.name",
+			"desc_key": "node.interstellar_probes.desc"
+		},
+		{
+			"id": "stellar_cartography",
+			"era_id": "galactic",
+			"category": "upgrade",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "star_systems",
+					"amount": 5
+				}
+			],
+			"prerequisites": [
+				"interstellar_probes"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "star_systems",
+					"amount": 0.08
+				},
+				{
+					"type": "discover",
+					"entry": "planet_verdant"
+				}
+			],
+			"unlocks": [
+				"galactic_trade"
+			],
+			"display_order": 5,
+			"name_key": "node.stellar_cartography.name",
+			"desc_key": "node.stellar_cartography.desc",
+			"max_level": 20,
+			"cost_growth": 1.4
+		},
+		{
+			"id": "warp_theory",
+			"era_id": "galactic",
+			"category": "technology",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "star_systems",
+					"amount": 40
+				},
+				{
+					"resource": "knowledge",
+					"amount": 10000000000.0
+				}
+			],
+			"prerequisites": [
+				"interstellar_probes"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "stellar_energy",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "star_systems",
+					"factor": 2
+				},
+				{
+					"type": "world_flag",
+					"flag": "galaxy"
+				},
+				{
+					"type": "discover",
+					"entry": "warp_drive"
+				},
+				{
+					"type": "discover",
+					"entry": "planet_ventus"
+				}
+			],
+			"unlocks": [
+				"colony_arks"
+			],
+			"display_order": 6,
+			"name_key": "node.warp_theory.name",
+			"desc_key": "node.warp_theory.desc"
+		},
+		{
+			"id": "generation_ships",
+			"era_id": "galactic",
+			"category": "technology",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "star_systems",
+					"amount": 25
+				},
+				{
+					"resource": "stellar_energy",
+					"amount": 1500000.0
+				}
+			],
+			"prerequisites": [
+				"interstellar_probes"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "star_systems",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "orbital_industry",
+					"factor": 2
+				},
+				{
+					"type": "colony_slot",
+					"count": 1
+				},
+				{
+					"type": "discover",
+					"entry": "generation_ship"
+				},
+				{
+					"type": "discover",
+					"entry": "planet_kryos"
+				}
+			],
+			"unlocks": [
+				"galactic_trade",
+				"colony_arks"
+			],
+			"display_order": 7,
+			"name_key": "node.generation_ships.name",
+			"desc_key": "node.generation_ships.desc"
+		},
+		{
+			"id": "galactic_trade",
+			"era_id": "galactic",
+			"category": "synergy",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "star_systems",
+					"amount": 80
+				},
+				{
+					"resource": "stellar_energy",
+					"amount": 4000000.0
+				},
+				{
+					"resource": "orbital_industry",
+					"amount": 800000000.0
+				}
+			],
+			"prerequisites": [
+				"stellar_cartography",
+				"generation_ships"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "orbital_industry",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "technology",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "stellar_energy",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "planet_aurelia"
+				}
+			],
+			"unlocks": [
+				"galactic_civilization"
+			],
+			"display_order": 8,
+			"name_key": "node.galactic_trade.name",
+			"desc_key": "node.galactic_trade.desc"
+		},
+		{
+			"id": "colony_arks",
+			"era_id": "galactic",
+			"category": "technology",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "star_systems",
+					"amount": 150
+				},
+				{
+					"resource": "stellar_energy",
+					"amount": 8000000.0
+				}
+			],
+			"prerequisites": [
+				"generation_ships",
+				"warp_theory"
+			],
+			"effects": [
+				{
+					"type": "colony_slot",
+					"count": 1
+				},
+				{
+					"type": "colony_max_level",
+					"amount": 5
+				}
+			],
+			"unlocks": [
+				"galactic_civilization"
+			],
+			"display_order": 9,
+			"name_key": "node.colony_arks.name",
+			"desc_key": "node.colony_arks.desc"
+		},
+		{
+			"id": "galactic_civilization",
+			"era_id": "galactic",
+			"category": "key",
+			"position": [
+				5,
+				1
+			],
+			"costs": [
+				{
+					"resource": "star_systems",
+					"amount": 400
+				},
+				{
+					"resource": "stellar_energy",
+					"amount": 25000000.0
+				},
+				{
+					"resource": "orbital_industry",
+					"amount": 2000000000.0
+				}
+			],
+			"prerequisites": [
+				"colony_arks",
+				"galactic_trade"
+			],
+			"effects": [
+				{
+					"type": "unlock_era",
+					"era": "superstructures"
+				},
+				{
+					"type": "milestone",
+					"id": "galactic"
+				},
+				{
+					"type": "discover",
+					"entry": "galactic_civilization"
+				},
+				{
+					"type": "discover",
+					"entry": "planet_nox"
+				}
+			],
+			"unlocks": [
+				"exotic_physics"
+			],
+			"display_order": 10,
+			"name_key": "node.galactic_civilization.name",
+			"desc_key": "node.galactic_civilization.desc"
+		}
+	]
+}

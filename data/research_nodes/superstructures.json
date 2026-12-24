@@ -1,0 +1,401 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "exotic_physics",
+			"era_id": "superstructures",
+			"category": "technology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "star_systems",
+					"amount": 600
+				},
+				{
+					"resource": "stellar_energy",
+					"amount": 40000000.0
+				}
+			],
+			"prerequisites": [
+				"galactic_civilization"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "exotic_matter"
+				},
+				{
+					"type": "add_production",
+					"resource": "exotic_matter",
+					"amount": 60
+				},
+				{
+					"type": "discover",
+					"entry": "exotic_matter"
+				}
+			],
+			"unlocks": [
+				"exotic_refineries",
+				"stellar_lifting",
+				"ring_world"
+			],
+			"display_order": 0,
+			"name_key": "node.exotic_physics.name",
+			"desc_key": "node.exotic_physics.desc"
+		},
+		{
+			"id": "exotic_refineries",
+			"era_id": "superstructures",
+			"category": "upgrade",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "exotic_matter",
+					"amount": 10000.0
+				}
+			],
+			"prerequisites": [
+				"exotic_physics"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "exotic_matter",
+					"amount": 50
+				}
+			],
+			"unlocks": [],
+			"display_order": 1,
+			"name_key": "node.exotic_refineries.name",
+			"desc_key": "node.exotic_refineries.desc",
+			"max_level": 20,
+			"cost_growth": 1.35
+		},
+		{
+			"id": "stellar_lifting",
+			"era_id": "superstructures",
+			"category": "technology",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "exotic_matter",
+					"amount": 40000.0
+				},
+				{
+					"resource": "stellar_energy",
+					"amount": 80000000.0
+				}
+			],
+			"prerequisites": [
+				"exotic_physics"
+			],
+			"effects": [
+				{
+					"type": "convert",
+					"from": "stellar_energy",
+					"to": "exotic_matter",
+					"share": 0.2,
+					"ratio": 20
+				},
+				{
+					"type": "multiply_production",
+					"resource": "exotic_matter",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "stellar_lifting"
+				}
+			],
+			"unlocks": [
+				"stellar_engine"
+			],
+			"display_order": 2,
+			"name_key": "node.stellar_lifting.name",
+			"desc_key": "node.stellar_lifting.desc"
+		},
+		{
+			"id": "ring_world",
+			"era_id": "superstructures",
+			"category": "technology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "exotic_matter",
+					"amount": 150000.0
+				},
+				{
+					"resource": "orbital_industry",
+					"amount": 4000000000.0
+				}
+			],
+			"prerequisites": [
+				"exotic_physics"
+			],
+			"effects": [
+				{
+					"type": "unlock_resource",
+					"resource": "megastructures"
+				},
+				{
+					"type": "add_production",
+					"resource": "megastructures",
+					"amount": 0.05
+				},
+				{
+					"type": "world_flag",
+					"flag": "ring_world"
+				},
+				{
+					"type": "discover",
+					"entry": "ring_world"
+				}
+			],
+			"unlocks": [
+				"megastructure_yards",
+				"matrioshka_brain",
+				"stellar_engine"
+			],
+			"display_order": 3,
+			"name_key": "node.ring_world.name",
+			"desc_key": "node.ring_world.desc"
+		},
+		{
+			"id": "megastructure_yards",
+			"era_id": "superstructures",
+			"category": "upgrade",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "megastructures",
+					"amount": 3
+				}
+			],
+			"prerequisites": [
+				"ring_world"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "megastructures",
+					"amount": 0.04
+				}
+			],
+			"unlocks": [
+				"age_of_superstructures"
+			],
+			"display_order": 4,
+			"name_key": "node.megastructure_yards.name",
+			"desc_key": "node.megastructure_yards.desc",
+			"max_level": 20,
+			"cost_growth": 1.4
+		},
+		{
+			"id": "matrioshka_brain",
+			"era_id": "superstructures",
+			"category": "technology",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "megastructures",
+					"amount": 15
+				},
+				{
+					"resource": "knowledge",
+					"amount": 15000000000.0
+				}
+			],
+			"prerequisites": [
+				"ring_world"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "knowledge",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "technology",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "megastructures",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "matrioshka_brain"
+				}
+			],
+			"unlocks": [
+				"artificial_worlds"
+			],
+			"display_order": 5,
+			"name_key": "node.matrioshka_brain.name",
+			"desc_key": "node.matrioshka_brain.desc"
+		},
+		{
+			"id": "stellar_engine",
+			"era_id": "superstructures",
+			"category": "technology",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "megastructures",
+					"amount": 25
+				},
+				{
+					"resource": "stellar_energy",
+					"amount": 300000000.0
+				}
+			],
+			"prerequisites": [
+				"ring_world",
+				"stellar_lifting"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "stellar_energy",
+					"factor": 3
+				},
+				{
+					"type": "multiply_production",
+					"resource": "star_systems",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "exotic_matter",
+					"factor": 2
+				},
+				{
+					"type": "world_flag",
+					"flag": "stellar_engine"
+				},
+				{
+					"type": "discover",
+					"entry": "stellar_engine"
+				},
+				{
+					"type": "discover",
+					"entry": "unknown_worlds"
+				}
+			],
+			"unlocks": [
+				"artificial_worlds"
+			],
+			"display_order": 6,
+			"name_key": "node.stellar_engine.name",
+			"desc_key": "node.stellar_engine.desc"
+		},
+		{
+			"id": "artificial_worlds",
+			"era_id": "superstructures",
+			"category": "synergy",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "megastructures",
+					"amount": 60
+				},
+				{
+					"resource": "exotic_matter",
+					"amount": 1000000.0
+				}
+			],
+			"prerequisites": [
+				"matrioshka_brain",
+				"stellar_engine"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "megastructures",
+					"factor": 2
+				},
+				{
+					"type": "colony_max_level",
+					"amount": 5
+				},
+				{
+					"type": "discover",
+					"entry": "artificial_world"
+				}
+			],
+			"unlocks": [
+				"age_of_superstructures"
+			],
+			"display_order": 7,
+			"name_key": "node.artificial_worlds.name",
+			"desc_key": "node.artificial_worlds.desc"
+		},
+		{
+			"id": "age_of_superstructures",
+			"era_id": "superstructures",
+			"category": "key",
+			"position": [
+				5,
+				1
+			],
+			"costs": [
+				{
+					"resource": "megastructures",
+					"amount": 200
+				},
+				{
+					"resource": "exotic_matter",
+					"amount": 4000000.0
+				},
+				{
+					"resource": "star_systems",
+					"amount": 2000
+				}
+			],
+			"prerequisites": [
+				"artificial_worlds",
+				"megastructure_yards"
+			],
+			"effects": [
+				{
+					"type": "milestone",
+					"id": "superstructures"
+				},
+				{
+					"type": "discover",
+					"entry": "superstructure_age"
+				}
+			],
+			"unlocks": [],
+			"display_order": 8,
+			"name_key": "node.age_of_superstructures.name",
+			"desc_key": "node.age_of_superstructures.desc"
+		}
+	]
+}

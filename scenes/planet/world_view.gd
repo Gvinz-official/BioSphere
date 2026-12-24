@@ -2,9 +2,12 @@ class_name WorldView
 extends Node3D
 ## The 3D world (GDD §7.1, §7.3): from a lone atom through a dust cloud and
 ## accretion to a planet with crust, atmosphere, oceans, life, territories
-## painted in biome colours, animals, the lights of settlements and cities and
-## orbital satellites. Visual state is derived from world flags and the list
-## of opened territories only; this node holds no game logic. Input arrives from the gameplay screen via [method rotate_by],
+## painted in biome colours, animals, the lights of settlements and cities,
+## orbital satellites, launches, a station, the Moon, colony worlds, a star
+## wrapped in a Dyson swarm and the spiral of the galaxy. Each
+## authored planet has its own colours (GDD §7.4). Visual state is derived
+## from world flags, the planet's visual record, the opened territories and
+## the colonies only; this node holds no game logic. Input arrives from the gameplay screen via [method rotate_by],
 ## [method zoom_by] and [method hit_test].
 
 const PLANET_SEED: int = 20_261_224
@@ -13,10 +16,17 @@ const ZOOM_MIN: float = 2.4
 const ZOOM_MAX: float = 9.0
 const PITCH_LIMIT: float = 1.35
 const IDLE_SPIN: float = 0.06 ## rad/s when the player is not touching the world.
+const TAP_SQUASH: float = 0.86
+const TAP_SQUASH_SEC: float = 0.06
+const TAP_SPRING_SEC: float = 0.5
+const RIPPLE_SEC: float = 0.7
+const RIPPLE_POOL: int = 4
 const TRANSITION_SEC: float = 1.6
 
 var _flags: Dictionary = {}
 var _effects: bool = true
+## Camera spin, bounces and cinematic camera moves (off with "reduce motion").
+var _motion: bool = true
 var _yaw: float = 0.0
 var _pitch: float = 0.15
 var _distance: float = 4.2
@@ -50,6 +60,29 @@ var _lights: MultiMeshInstance3D
 var _orbit: Node3D
 var _flash: float = 0.0
 var _next_flash: float = 3.0
+var _ocean_color: Color = Color(0.1, 0.35, 0.65)
+var _land_color: Color = Color(0, 0, 0, 0)
+var _sky_color: Color = Color(0.3, 0.62, 1.0)
+var _sea_scale: float = 1.0
+var _rocket: MeshInstance3D
+var _rocket_dir: Vector3 = Vector3.UP
+var _rocket_t: float = 1.0
+var _next_launch: float = 2.0
+var _station: Node3D
+var _moon: Node3D
+var _colonies: Node3D
+var _sun: Node3D
+var _ring_world: MeshInstance3D
+var _stellar_jet: MeshInstance3D
+var _swarm: MultiMeshInstance3D
+var _galaxy: MultiMeshInstance3D
+var _colony_colors: Array[Color] = []
+var _bounce: Tween
+var _ripples: Array[MeshInstance3D] = []
+var _next_ripple: int = 0
+var _environment: Environment
+var _stars: MultiMeshInstance3D
+var _detail: float = 1.0
 
 
 func _ready() -> void:
@@ -61,11 +94,32 @@ func _ready() -> void:
 	_build_rocks()
 	_build_planet()
 	_build_life_layers()
+	_build_ripples()
 	_update_camera()
 	apply_flags({}, false)
+	QualityManager.profile_changed.connect(_on_profile_changed)
+	_on_profile_changed(QualityManager.level)
+
+
+## Glow and the number of small details follow the quality profile; anything
+## that tells the player about progress (life, lights, colonies) is kept.
+func _on_profile_changed(level: String) -> void:
+	var p := QualityProfile.params(level)
+	_environment.glow_enabled = bool(p["glow"])
+	_detail = float(p["detail"])
+	for layer: MultiMeshInstance3D in [_stars, _dust, _rocks, _swarm, _galaxy]:
+		var mm := layer.multimesh
+		mm.visible_instance_count = ceili(mm.instance_count * _detail)
 
 
 # --- Public API ------------------------------------------------------------------
+
+func set_motion_enabled(enabled: bool) -> void:
+	_motion = enabled
+	if not enabled and _bounce and _bounce.is_valid():
+		_bounce.kill()
+		_pivot.scale = Vector3.ONE
+
 
 func set_effects_enabled(enabled: bool) -> void:
 	_effects = enabled
@@ -105,16 +159,75 @@ func apply_flags(flags: Dictionary, animate: bool) -> void:
 	_show(_atmosphere, _has("atmosphere"), animate)
 	_show(_ocean, _has("oceans"), animate)
 	_show(_life, _has("life_signs"), animate)
-	_ocean_material.albedo_color = Color(0.1, 0.42, 0.5, 0.82) if _has("microbial_mats") else Color(0.1, 0.35, 0.65, 0.82)
-	_atmosphere_material.set_shader_parameter("tint", Color(0.3, 0.62, 1.0) if _has("oxygen_sky") else Color(0.55, 0.5, 0.75))
+	_apply_planet_colors()
 	_atmosphere_material.set_shader_parameter("intensity", 1.1 if _has("oxygen_sky") else 0.8)
 	_show(_birds, _has("fauna"), animate)
 	_lights.visible = _has("settlements")
 	_lights.multimesh.visible_instance_count = _lights.multimesh.instance_count if _has("cities") else 50
 	_show(_orbit, _has("orbital"), animate)
+	_rocket.visible = false
+	_show(_station, _has("space_station"), animate)
+	_show(_moon, _has("moon_base"), animate)
+	_show(_sun, _has("dyson_swarm"), animate)
+	_show(_galaxy, _has("galaxy"), animate)
+	_show(_ring_world, _has("ring_world"), animate)
+	_show(_stellar_jet, _has("stellar_engine"), animate)
 
 	if animate and not added.is_empty():
 		play_discovery_shot()
+
+
+## Applies a planet's visual record (planets.json → visual): ocean, land and
+## sky colours and the sea level.
+func set_planet(visual: Dictionary) -> void:
+	_ocean_color = _color_of(visual.get("ocean_color"), Color(0.1, 0.35, 0.65))
+	_land_color = _color_of(visual.get("land_color"), Color(0, 0, 0, 0))
+	_sky_color = _color_of(visual.get("atmosphere_color"), Color(0.3, 0.62, 1.0))
+	_sea_scale = 1.0 + clampf(float(visual.get("sea_level", 0.0)), -1.0, 1.0) * 0.035
+	_ocean.scale = Vector3.ONE * _sea_scale
+	_planet_key = ""
+	if _planet.visible:
+		_rebuild_planet_mesh()
+	_apply_planet_colors()
+
+
+## Shows one small world per colony, coloured by its specialization.
+func set_colonies(colors: Array[Color], animate: bool) -> void:
+	if colors == _colony_colors:
+		return
+	var grew := colors.size() > _colony_colors.size()
+	_colony_colors = colors.duplicate()
+	for c in _colonies.get_children():
+		c.queue_free()
+	for i in colors.size():
+		var ring := Node3D.new()
+		ring.basis = Basis(Vector3.FORWARD, deg_to_rad(-25.0 + i * 17.0)) * Basis(Vector3.UP, i * 1.9)
+		ring.set_meta("speed", 0.05 + (i % 3) * 0.02)
+		_colonies.add_child(ring)
+		var world := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.09 + (i % 2) * 0.025
+		sphere.height = sphere.radius * 2.0
+		sphere.radial_segments = 12
+		sphere.rings = 6
+		world.mesh = sphere
+		world.material_override = _emissive(colors[i], 0.35)
+		world.position = Vector3(2.15 + (i % 3) * 0.22, 0, 0)
+		ring.add_child(world)
+	if animate and grew and _effects:
+		play_discovery_shot()
+
+
+func _apply_planet_colors() -> void:
+	var ocean := _ocean_color.lerp(Color(0.1, 0.5, 0.4), 0.35) if _has("microbial_mats") else _ocean_color
+	_ocean_material.albedo_color = Color(ocean, 0.82)
+	_atmosphere_material.set_shader_parameter("tint", _sky_color if _has("oxygen_sky") else Color(0.55, 0.5, 0.75))
+
+
+static func _color_of(v: Variant, fallback: Color) -> Color:
+	if typeof(v) == TYPE_ARRAY and (v as Array).size() == 3:
+		return Color(float(v[0]), float(v[1]), float(v[2]))
+	return fallback
 
 
 ## Paints opened territories (GDD §7.2): one colour per territory, in order.
@@ -139,10 +252,10 @@ func _rebuild_planet_mesh() -> void:
 		decor = PlanetMesh.Decor.new()
 		decor.vegetation = _has("vegetation")
 		decor.territory_colors = _territory_colors
-	var key := "%d|%s|%s" % [stage, decor != null and decor.vegetation, str(_territory_colors)]
+	var key := "%d|%s|%s|%s" % [stage, decor != null and decor.vegetation, str(_territory_colors), _land_color]
 	if key != _planet_key:
 		_planet_key = key
-		_planet.mesh = PlanetMesh.build_mesh(_shape, stage, decor)
+		_planet.mesh = PlanetMesh.build_mesh(_shape, stage, decor, _land_color)
 
 
 func rotate_by(screen_delta: Vector2) -> void:
@@ -163,20 +276,68 @@ func hit_test(screen_pos: Vector2) -> bool:
 		return false
 	var origin := _camera.project_ray_origin(screen_pos)
 	var dir := _camera.project_ray_normal(screen_pos)
-	var radius := 1.15
-	if not _has("dust_cloud"):
-		radius = 1.4
-	elif not _has("planet_formed"):
-		radius = 1.6
+	var radius := _body_radius()
 	# Ray–sphere intersection at the origin.
 	var b := origin.dot(dir)
 	var c := origin.length_squared() - radius * radius
 	return b * b - c >= 0.0 and -b > 0.0
 
 
+## Radius of the tappable central body at the current stage.
+func _body_radius() -> float:
+	if not _has("dust_cloud"):
+		return 1.4
+	if not _has("planet_formed"):
+		return 1.6
+	return 1.15
+
+
+## A tap on the central body: the world gives a quick springy bounce and a
+## ring of light spreads from it. No bounce with reduced motion, nothing at
+## all with effects off.
+func play_tap_bounce() -> void:
+	if not _effects:
+		return
+	if _motion:
+		if _bounce and _bounce.is_valid():
+			_bounce.kill()
+		_bounce = create_tween()
+		_bounce.tween_property(_pivot, "scale", Vector3.ONE * TAP_SQUASH, TAP_SQUASH_SEC) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_bounce.tween_property(_pivot, "scale", Vector3.ONE, TAP_SPRING_SEC) \
+			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	var ripple := _ripples[_next_ripple]
+	_next_ripple = (_next_ripple + 1) % _ripples.size()
+	var r := _body_radius()
+	ripple.visible = true
+	ripple.scale = Vector3.ONE * r * 1.6
+	var mat: StandardMaterial3D = ripple.material_override
+	mat.albedo_color.a = 1.0
+	var tw := ripple.create_tween().set_parallel(true)
+	tw.tween_property(ripple, "scale", Vector3.ONE * r * 4.6, RIPPLE_SEC).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# The ring stays bright while it spreads, then fades out.
+	tw.tween_property(mat, "albedo_color:a", 0.0, RIPPLE_SEC).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(ripple.hide)
+
+
+## True while the tap bounce is playing.
+func is_bouncing() -> bool:
+	return _bounce != null and _bounce.is_running()
+
+
+## Showcase framing for menus: the world shifted sideways on screen (camera
+## h_offset), at [param distance], spinning slowly from the start.
+func set_showcase(offset_x: float, distance: float) -> void:
+	_camera.h_offset = offset_x
+	_distance = distance
+	_target_distance = distance
+	_idle_time = 10.0
+	_update_camera()
+
+
 ## Briefly takes the camera closer, then returns control (GDD §13.2).
 func play_discovery_shot() -> void:
-	if not _effects:
+	if not _effects or not _motion:
 		return
 	# Shots in quick succession return to the distance the player chose.
 	var start := _target_distance
@@ -194,7 +355,7 @@ func play_discovery_shot() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_idle_time += delta
-	if _effects and _idle_time > 3.0:
+	if _motion and _idle_time > 3.0:
 		_yaw += IDLE_SPIN * delta
 	_distance = lerpf(_distance, _target_distance, clampf(delta * 6.0, 0.0, 1.0))
 	_update_camera()
@@ -214,6 +375,7 @@ func _build_environment() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = 0.8
 	env.glow_bloom = 0.15
+	_environment = env
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
@@ -249,6 +411,7 @@ func _build_environment() -> void:
 		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * s), dir * 60.0))
 	stars.multimesh = mm
 	add_child(stars)
+	_stars = stars
 
 
 func _build_atom() -> void:
@@ -395,7 +558,13 @@ func _build_planet() -> void:
 	_pivot.add_child(_ocean)
 
 	_atmosphere = MeshInstance3D.new()
-	_atmosphere.mesh = PlanetMesh.build_sphere(3, 1.16)
+	# Smooth, unlike the low-poly surface: a faceted halo shows its edges.
+	var shell := SphereMesh.new()
+	shell.radius = 1.16
+	shell.height = 2.32
+	shell.radial_segments = 64
+	shell.rings = 32
+	_atmosphere.mesh = shell
 	_atmosphere_material = ShaderMaterial.new()
 	_atmosphere_material.shader = load("res://assets/shaders/atmosphere.gdshader")
 	_atmosphere.material_override = _atmosphere_material
@@ -483,6 +652,65 @@ func _build_life_layers() -> void:
 		sat.position = Vector3(1.45 + (i % 4) * 0.08, 0, 0)
 		ring.add_child(sat)
 
+	_rocket = MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.012
+	capsule.height = 0.07
+	_rocket.mesh = capsule
+	var rocket_mat := _emissive(Color(1.0, 0.85, 0.6), 2.5)
+	rocket_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_rocket.material_override = rocket_mat
+	_rocket.visible = false
+	_pivot.add_child(_rocket)
+
+	_station = Node3D.new()
+	_station.set_meta("speed", 0.22)
+	_station.basis = Basis(Vector3.FORWARD, deg_to_rad(28.0))
+	_pivot.add_child(_station)
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.045
+	torus.outer_radius = 0.07
+	torus.rings = 16
+	torus.ring_segments = 6
+	var station := MeshInstance3D.new()
+	station.mesh = torus
+	station.material_override = _emissive(Color(0.85, 0.9, 1.0), 0.9)
+	station.position = Vector3(1.32, 0, 0)
+	station.basis = Basis(Vector3.RIGHT, deg_to_rad(70.0))
+	_station.add_child(station)
+	_station.visible = false
+
+	_moon = Node3D.new()
+	_moon.set_meta("speed", 0.07)
+	_moon.basis = Basis(Vector3.FORWARD, deg_to_rad(-12.0))
+	_pivot.add_child(_moon)
+	var moon := MeshInstance3D.new()
+	var moon_mesh := SphereMesh.new()
+	moon_mesh.radius = 0.16
+	moon_mesh.height = 0.32
+	moon_mesh.radial_segments = 16
+	moon_mesh.rings = 8
+	moon.mesh = moon_mesh
+	var moon_mat := StandardMaterial3D.new()
+	moon_mat.albedo_color = Color(0.62, 0.6, 0.58)
+	moon_mat.roughness = 1.0
+	moon.material_override = moon_mat
+	moon.position = Vector3(1.9, 0.0, 0.0)
+	_moon.add_child(moon)
+	var base_light := MeshInstance3D.new()
+	var dot_mesh := SphereMesh.new()
+	dot_mesh.radius = 0.02
+	dot_mesh.height = 0.04
+	base_light.mesh = dot_mesh
+	base_light.material_override = _emissive(Color(1.0, 0.8, 0.45), 3.0)
+	base_light.position = Vector3(-0.16, 0.0, 0.0)
+	moon.add_child(base_light)
+	_moon.visible = false
+
+	_colonies = Node3D.new()
+	_pivot.add_child(_colonies)
+	_build_galactic_layers()
+
 
 # --- Helpers -----------------------------------------------------------------------
 
@@ -542,6 +770,17 @@ func _animate(delta: float) -> void:
 	if _orbit.visible:
 		for ring: Node3D in _orbit.get_children():
 			ring.rotate_object_local(Vector3.UP, delta * float(ring.get_meta("speed")))
+	if _station.visible:
+		_station.rotate_object_local(Vector3.UP, delta * float(_station.get_meta("speed")))
+	if _moon.visible:
+		_moon.rotate_object_local(Vector3.UP, delta * float(_moon.get_meta("speed")))
+	for ring: Node3D in _colonies.get_children():
+		ring.rotate_object_local(Vector3.UP, delta * float(ring.get_meta("speed")))
+	_animate_launch(delta)
+	if _sun.visible:
+		_swarm.rotate_object_local(Vector3.UP, delta * 0.15)
+	if _galaxy.visible:
+		_galaxy.rotate_object_local(Vector3.UP, delta * 0.004)
 	if _has("lightning") and _atmosphere.visible:
 		_next_flash -= delta
 		if _next_flash <= 0.0:
@@ -549,3 +788,145 @@ func _animate(delta: float) -> void:
 			_next_flash = randf_range(1.5, 5.0)
 		_flash = maxf(_flash - delta * 4.0, 0.0)
 		_atmosphere_material.set_shader_parameter("flash", _flash)
+
+
+## A rocket leaves the surface every few seconds once launches have begun.
+func _animate_launch(delta: float) -> void:
+	if not _has("launches"):
+		_rocket.visible = false
+		return
+	if _rocket_t >= 1.0:
+		_next_launch -= delta
+		_rocket.visible = false
+		if _next_launch > 0.0:
+			return
+		_next_launch = randf_range(3.0, 7.0)
+		_rocket_t = 0.0
+		var points := PlanetMesh.land_points(_shape, 12, randi() % 1000)
+		_rocket_dir = points[randi() % points.size()].normalized() if not points.is_empty() else Vector3.UP
+	_rocket_t = minf(_rocket_t + delta * 0.45, 1.0)
+	_rocket.visible = true
+	var r := 1.0 + _rocket_t * _rocket_t * 0.9
+	_rocket.position = _rocket_dir * r
+	_rocket.basis = Basis(Quaternion(Vector3.UP, _rocket_dir))
+	var mat := _rocket.material_override as StandardMaterial3D
+	mat.albedo_color.a = 1.0 - _rocket_t
+
+
+## A distant star inside a Dyson swarm, and the galaxy's spiral far behind.
+func _build_galactic_layers() -> void:
+	_sun = Node3D.new()
+	_sun.position = Vector3(-5.5, 1.2, -6.0)
+	add_child(_sun)
+	var star := MeshInstance3D.new()
+	var star_mesh := SphereMesh.new()
+	star_mesh.radius = 0.5
+	star_mesh.height = 1.0
+	star.mesh = star_mesh
+	star.material_override = _emissive(Color(1.0, 0.85, 0.55), 4.0)
+	_sun.add_child(star)
+	_swarm = MultiMeshInstance3D.new()
+	var swarm_mm := MultiMesh.new()
+	swarm_mm.transform_format = MultiMesh.TRANSFORM_3D
+	var panel := BoxMesh.new()
+	panel.size = Vector3(0.09, 0.005, 0.06)
+	panel.material = _emissive(Color(0.9, 0.75, 0.45), 1.2)
+	swarm_mm.mesh = panel
+	swarm_mm.instance_count = 160
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in swarm_mm.instance_count:
+		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.6, 0.6), rng.randf_range(-1, 1)).normalized()
+		var pos := dir * rng.randf_range(0.8, 1.05)
+		swarm_mm.set_instance_transform(i, Transform3D(Basis(Quaternion(Vector3.UP, dir)), pos))
+	_swarm.multimesh = swarm_mm
+	_sun.add_child(_swarm)
+	# Superstructures: a ring world around the star and a stellar engine's jet.
+	_ring_world = MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = 1.45
+	ring.outer_radius = 1.6
+	ring.rings = 48
+	ring.ring_segments = 6
+	_ring_world.mesh = ring
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.albedo_color = Color(0.55, 0.6, 0.5)
+	ring_mat.emission_enabled = true
+	ring_mat.emission = Color(0.4, 0.7, 0.45)
+	ring_mat.emission_energy_multiplier = 0.6
+	_ring_world.material_override = ring_mat
+	_ring_world.rotation = Vector3(0.35, 0.0, 0.2)
+	_ring_world.visible = false
+	_sun.add_child(_ring_world)
+	_stellar_jet = MeshInstance3D.new()
+	var jet := CylinderMesh.new()
+	jet.top_radius = 0.02
+	jet.bottom_radius = 0.22
+	jet.height = 3.2
+	jet.radial_segments = 10
+	_stellar_jet.mesh = jet
+	_stellar_jet.material_override = _emissive(Color(0.55, 0.85, 1.0), 3.0)
+	_stellar_jet.position = Vector3(0.0, 2.1, 0.0)
+	_stellar_jet.visible = false
+	_sun.add_child(_stellar_jet)
+	_sun.visible = false
+
+	_galaxy = MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var dot := SphereMesh.new()
+	dot.radius = 0.12
+	dot.height = 0.24
+	dot.radial_segments = 4
+	dot.rings = 2
+	var dot_mat := StandardMaterial3D.new()
+	dot_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dot_mat.vertex_color_use_as_albedo = true
+	dot.material = dot_mat
+	mm.mesh = dot
+	mm.instance_count = 900
+	for i in mm.instance_count:
+		var arm := i % 2
+		var t := rng.randf()
+		var angle := t * 9.0 + arm * PI + rng.randf_range(-0.25, 0.25)
+		var r := 2.0 + t * 24.0
+		var p := Vector3(cos(angle) * r, rng.randf_range(-0.8, 0.8) * (1.0 - t), sin(angle) * r)
+		mm.set_instance_transform(i, Transform3D(Basis(), p))
+		mm.set_instance_color(i, Color(0.75, 0.65, 1.0).lerp(Color(1.0, 0.9, 0.75), 1.0 - t) * rng.randf_range(0.5, 1.0))
+	_galaxy.multimesh = mm
+	_galaxy.position = Vector3(10.0, -14.0, -46.0)
+	_galaxy.rotation = Vector3(0.9, 0.0, 0.35)
+	add_child(_galaxy)
+	_galaxy.visible = false
+
+
+## A few billboard rings reused for tap ripples (drawn over the body).
+func _build_ripples() -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.55, 0.72, 0.9, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0), Color(1, 1, 1, 0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	for i in RIPPLE_POOL:
+		var ring := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE
+		ring.mesh = quad
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.no_depth_test = true
+		mat.albedo_texture = tex
+		mat.albedo_color = Color(0.75, 0.95, 1.0, 0.0)
+		ring.material_override = mat
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ring.visible = false
+		add_child(ring)
+		_ripples.append(ring)

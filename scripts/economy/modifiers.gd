@@ -1,11 +1,14 @@
 class_name Modifiers
 extends RefCounted
-## Aggregated effect of research, meta-progression and territories
-## (GDD §8.3–8.4, §7.2, §10).
+## Aggregated effect of research, meta-progression, territories, the
+## current planet and colonies (GDD §8.3–8.4, §7.2, §7.4–7.5, §10).
 ##
 ## Rebuilt from scratch whenever any input changes, so effects never drift:
 ##   production(r) = Σ add_production(r) × multiplier(r)
-##   multiplier(r) = Π multiply_production(r) × Π (1 + biome bonus × territories)
+##   multiplier(r) = Π multiply_production(r) × Π planet factor(r)
+##                   × Π (1 + biome bonus × territories)
+##                   × Π (1 + infrastructure per level × colony levels)
+##   colonies      add Σ produces(spec) × level × colony output(spec)
 ##   click(r)      = base_click(r) × Π multiply_click(r) + Σ share(r) × production(r)
 ##   converters    take a share of the input's production (never its stock):
 ##                 input loses share × gross(from); output gains
@@ -21,6 +24,10 @@ const MAX_CONVERTED_SHARE: float = 0.9
 const BASE_OFFLINE_CAP_SEC: int = 2 * 3600
 const BASE_OFFLINE_EFFICIENCY: float = 0.5
 const MAX_OFFLINE_EFFICIENCY: float = 1.0
+## Colony rules before research (GDD §7.5). ПРЕДЛОЖЕНИЕ, tuned by the simulator.
+const BASE_COLONY_MAX_LEVEL: int = 10
+const COLONY_LEVEL_SECONDS: float = 60.0 ## Time from level 1 to 2.
+const COLONY_LEVEL_GROWTH: float = 1.25 ## Each next level takes this much longer.
 
 
 class Converter:
@@ -46,14 +53,21 @@ var milestones: Dictionary = {} ## milestone id -> true
 var discoveries: Dictionary = {} ## encyclopedia entry id -> true
 var offline_cap_sec: int = BASE_OFFLINE_CAP_SEC
 var offline_efficiency: float = BASE_OFFLINE_EFFICIENCY
+var colony_slots: int = 0
+var colony_max_level: int = BASE_COLONY_MAX_LEVEL
+var colony_growth: float = 1.0 ## Speed multiplier of colony growth.
+var colony_output: Dictionary = {} ## specialization id -> float
 
 var _rates: Dictionary = {} ## resource id -> BigNumber net production per second
 
 
 ## [param levels] research levels, [param meta_levels] meta-node levels,
-## [param territories] biome id per opened territory.
+## [param territories] biome id per opened territory, [param planet_id] the
+## current planet, [param colonies] {spec, level} per colony, [param planet_def]
+## the planet's definition when it is not the authored one (procedural worlds).
 static func build(content: Content, levels: Dictionary, meta_levels: Dictionary = {},
-		territories: Array[String] = []) -> Modifiers:
+		territories: Array[String] = [], planet_id: String = "",
+		colonies: Array[Dictionary] = [], planet_def: Dictionary = {}) -> Modifiers:
 	var m := Modifiers.new()
 	var eras := content.era_ids()
 	if not eras.is_empty():
@@ -74,9 +88,13 @@ static func build(content: Content, levels: Dictionary, meta_levels: Dictionary 
 		if level > 0 and content.has_meta_node(meta_id):
 			for effect_v: Variant in content.meta_node(meta_id).get("effects", []):
 				m._apply(effect_v as Dictionary, level, biomes)
+	var planet := planet_def if not planet_def.is_empty() else content.planet(planet_id)
+	for effect_v: Variant in planet.get("effects", []):
+		m._apply(effect_v as Dictionary, 1, biomes)
 	for biome_id in content.biome_ids():
 		if biomes.has(biome_id):
 			m.unlocked_biomes.append(biome_id)
+	m._apply_colonies(content, colonies)
 
 	# Territories multiply the production their biome favours.
 	var counts := {}
@@ -154,6 +172,39 @@ func _compute_rates() -> void:
 		_rates[id] = (gross[id] as BigNumber).mul_float(1.0 - converted_share(id))
 
 
+func colony_output_factor(spec_id: String) -> float:
+	return float(colony_output.get(spec_id, 1.0))
+
+
+## Seconds a colony needs to grow from [param level] to the next one.
+func colony_level_seconds(level: int) -> float:
+	return COLONY_LEVEL_SECONDS * pow(COLONY_LEVEL_GROWTH, maxi(level - 1, 0)) / maxf(colony_growth, 0.0001)
+
+
+## Specializations: "produces" adds production per level, "multiplies" raises
+## a resource's multiplier per level, "growth_per_level" speeds up growth.
+func _apply_colonies(content: Content, colonies: Array[Dictionary]) -> void:
+	var growth_levels := 0.0
+	for colony in colonies:
+		var spec_id := str(colony.get("spec", ""))
+		var spec := content.specialization(spec_id)
+		var levels := float(int(colony.get("level", 0))) * colony_output_factor(spec_id)
+		if spec.is_empty() or levels <= 0.0:
+			continue
+		for p_v: Variant in spec.get("produces", []):
+			var p: Dictionary = p_v
+			var res := str(p.get("resource", ""))
+			var add := BigNumber.from_variant(p.get("amount", 0)).mul_float(levels)
+			var current: Variant = base_production.get(res)
+			base_production[res] = add if not (current is BigNumber) else (current as BigNumber).add(add)
+		for x_v: Variant in spec.get("multiplies", []):
+			var x: Dictionary = x_v
+			var res := str(x.get("resource", ""))
+			production_multiplier[res] = multiplier(res) * (1.0 + float(x.get("per_level", 0.0)) * levels)
+		growth_levels += float(spec.get("growth_per_level", 0.0)) * levels
+	colony_growth *= 1.0 + growth_levels
+
+
 func click_gain(content: Content, resource_id: String) -> BigNumber:
 	var base := BigNumber.from_variant(content.resource(resource_id).get("base_click", 0))
 	var gain := base.mul_float(float(click_multiplier.get(resource_id, 1.0)))
@@ -213,3 +264,12 @@ func _apply(effect: Dictionary, level: int, biomes: Dictionary) -> void:
 			offline_cap_sec += int(float(effect.get("seconds", 0)) * level)
 		"offline_efficiency_bonus":
 			offline_efficiency += float(effect.get("amount", 0.0)) * level
+		"colony_slot":
+			colony_slots += int(effect.get("count", 0)) * level
+		"colony_max_level":
+			colony_max_level += int(effect.get("amount", 0)) * level
+		"colony_growth":
+			colony_growth *= pow(float(effect.get("factor", 1.0)), level)
+		"colony_output":
+			var spec := str(effect.get("specialization", ""))
+			colony_output[spec] = colony_output_factor(spec) * pow(float(effect.get("factor", 1.0)), level)

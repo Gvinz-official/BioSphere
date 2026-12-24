@@ -6,13 +6,16 @@ extends RefCounted
 ## static step function that converts the previous version, register it in
 ## [method create_migrator], and add a fixture-based test in tests/unit.
 
-const CURRENT_SCHEMA_VERSION: int = 3
+const CURRENT_SCHEMA_VERSION: int = 6
 
 
 static func create_migrator() -> SaveMigrator:
 	return SaveMigrator.new(CURRENT_SCHEMA_VERSION, {
 		1: SaveMigrations.v1_to_v2,
 		2: SaveMigrations.v2_to_v3,
+		3: SaveMigrations.v3_to_v4,
+		4: SaveMigrations.v4_to_v5,
+		5: SaveMigrations.v5_to_v6,
 	})
 
 
@@ -51,5 +54,40 @@ static func v2_to_v3(payload: Dictionary) -> Dictionary:
 	game["discovered"] = []
 	game["prestige_counts"] = {}
 	game["run_time_sec"] = float(game.get("play_time_sec", 0.0))
+	payload["game"] = game
+	return payload
+
+
+## Stage 2 -> Stage 3: adds the current planet and colonies. Every earlier
+## game was played on the starting planet and had no colonies.
+static func v3_to_v4(payload: Dictionary) -> Dictionary:
+	var game_v: Variant = payload.get("game", {})
+	var game: Dictionary = game_v if typeof(game_v) == TYPE_DICTIONARY else {}
+	game["planet_id"] = "cradle"
+	game["colonies"] = []
+	payload["game"] = game
+	return payload
+
+
+## Stage 3 part 1 -> part 2: adds achievements and the list of planets
+## played. Achievements already earned are recomputed on load from the
+## persistent state (milestones, encyclopedia, prestige counts).
+static func v4_to_v5(payload: Dictionary) -> Dictionary:
+	var game_v: Variant = payload.get("game", {})
+	var game: Dictionary = game_v if typeof(game_v) == TYPE_DICTIONARY else {}
+	var visited: Array = ["cradle"]
+	var current := str(game.get("planet_id", "cradle"))
+	if not visited.has(current):
+		visited.append(current)
+	game["visited_planets"] = visited
+	game["achievements"] = {}
+	payload["game"] = game
+	return payload
+
+
+## v6 adds procedural worlds (GDD §12.2): no world played yet, depth 0.
+static func v5_to_v6(payload: Dictionary) -> Dictionary:
+	var game: Dictionary = payload.get("game", {})
+	game["world"] = {"seed": 0, "depth": 0, "generator_version": 1, "next_seed": 1, "world_depth": 0}
 	payload["game"] = game
 	return payload

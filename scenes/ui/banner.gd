@@ -20,7 +20,7 @@ static func announce(parent: Control, kicker: String, title: String, effects: bo
 	var main := Label.new()
 	main.text = title
 	main.theme_type_variation = "TitleLabel"
-	main.add_theme_font_size_override("font_size", 44)
+	main.add_theme_font_size_override("font_size", UiTheme.font(44))
 	main.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_child(main)
 	parent.add_child(b)

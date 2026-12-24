@@ -133,6 +133,80 @@
 			"display_order": 100,
 			"starting_amount": 0,
 			"persistent": true
+		},
+		{
+			"id": "orbital_industry",
+			"era_id": "space_age",
+			"name_key": "resource.orbital_industry.name",
+			"desc_key": "resource.orbital_industry.desc",
+			"display_order": 15,
+			"starting_amount": 0
+		},
+		{
+			"id": "asteroid_ore",
+			"era_id": "space_age",
+			"name_key": "resource.asteroid_ore.name",
+			"desc_key": "resource.asteroid_ore.desc",
+			"display_order": 16,
+			"starting_amount": 0
+		},
+		{
+			"id": "exploration_data",
+			"era_id": "colonization",
+			"name_key": "resource.exploration_data.name",
+			"desc_key": "resource.exploration_data.desc",
+			"display_order": 17,
+			"starting_amount": 0
+		},
+		{
+			"id": "planetary_points",
+			"era_id": "colonization",
+			"name_key": "resource.planetary_points.name",
+			"desc_key": "resource.planetary_points.desc",
+			"display_order": 101,
+			"starting_amount": 0,
+			"persistent": true
+		},
+		{
+			"id": "stellar_energy",
+			"era_id": "galactic",
+			"name_key": "resource.stellar_energy.name",
+			"desc_key": "resource.stellar_energy.desc",
+			"display_order": 18,
+			"starting_amount": 0
+		},
+		{
+			"id": "star_systems",
+			"era_id": "galactic",
+			"name_key": "resource.star_systems.name",
+			"desc_key": "resource.star_systems.desc",
+			"display_order": 19,
+			"starting_amount": 0
+		},
+		{
+			"id": "universal_points",
+			"era_id": "galactic",
+			"name_key": "resource.universal_points.name",
+			"desc_key": "resource.universal_points.desc",
+			"display_order": 102,
+			"starting_amount": 0,
+			"persistent": true
+		},
+		{
+			"id": "exotic_matter",
+			"era_id": "superstructures",
+			"name_key": "resource.exotic_matter.name",
+			"desc_key": "resource.exotic_matter.desc",
+			"display_order": 20,
+			"starting_amount": 0
+		},
+		{
+			"id": "megastructures",
+			"era_id": "superstructures",
+			"name_key": "resource.megastructures.name",
+			"desc_key": "resource.megastructures.desc",
+			"display_order": 21,
+			"starting_amount": 0
 		}
 	]
 }

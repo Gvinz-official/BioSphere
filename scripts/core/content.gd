@@ -15,6 +15,12 @@ var _meta: Dictionary = {}
 var _entries: Dictionary = {}
 var _biomes: Dictionary = {}
 var _prestige: Dictionary = {}
+var _planets: Dictionary = {}
+var _specializations: Dictionary = {}
+var _planet_order: Array[String] = []
+var _achievements: Dictionary = {}
+var _achievement_order: Array[String] = []
+var _specialization_order: Array[String] = []
 var _era_order: Array[String] = []
 var _resource_order: Array[String] = []
 var _entry_order: Array[String] = []
@@ -36,6 +42,12 @@ static func from_raw(data: Dictionary) -> Content:
 	c._entries = _index(data.get("encyclopedia", []))
 	c._biomes = _index(data.get("biomes", []))
 	c._prestige = _index(data.get("prestige", []))
+	c._planets = _index(data.get("planets", []))
+	c._specializations = _index(data.get("colony_specializations", []))
+	c._planet_order = _sorted_ids(c._planets, "order")
+	c._achievements = _index(data.get("achievements", []))
+	c._achievement_order = _ordered_ids(data.get("achievements", []))
+	c._specialization_order = _ordered_ids(data.get("colony_specializations", []))
 	for item: Variant in data.get("tutorial_steps", []):
 		if typeof(item) == TYPE_DICTIONARY:
 			c._tutorial.append(item)
@@ -84,6 +96,36 @@ func biome(id: String) -> Dictionary:
 
 func prestige(id: String) -> Dictionary:
 	return _prestige.get(id, {})
+
+
+func planet(id: String) -> Dictionary:
+	return _planets.get(id, {})
+
+
+func achievement(id: String) -> Dictionary:
+	return _achievements.get(id, {})
+
+
+func achievement_ids() -> Array[String]:
+	return _achievement_order
+
+
+func specialization(id: String) -> Dictionary:
+	return _specializations.get(id, {})
+
+
+## Authored planets in campaign order; the first one is where a new game starts.
+func planet_ids() -> Array[String]:
+	return _planet_order
+
+
+func starting_planet_id() -> String:
+	return _planet_order[0] if not _planet_order.is_empty() else ""
+
+
+## Colony specializations; the first is given to newly founded colonies.
+func specialization_ids() -> Array[String]:
+	return _specialization_order
 
 
 func has_node(id: String) -> bool:
@@ -188,6 +230,12 @@ func name_key(kind: String, id: String) -> String:
 			def = biome(id)
 		"prestige":
 			def = prestige(id)
+		"planet":
+			def = planet(id)
+		"specialization":
+			def = specialization(id)
+		"achievement":
+			def = achievement(id)
 		_:
 			def = node(id)
 	return str(def.get("name_key", id))

@@ -37,7 +37,7 @@ func _ready() -> void:
 	_toggle.name = "ResourcesToggle"
 	_toggle.flat = true
 	_toggle.focus_mode = Control.FOCUS_NONE
-	_toggle.add_theme_font_size_override("font_size", 14)
+	_toggle.add_theme_font_size_override("font_size", UiTheme.font(14))
 	_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_toggle.pressed.connect(_on_toggle_pressed)
 	col.add_child(_toggle)
@@ -100,7 +100,7 @@ func _rebuild() -> void:
 		name_label.tooltip_text = tr(StringName(str(model.content.resource(id).get("desc_key", ""))))
 		name_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		var amount := Label.new()
-		amount.add_theme_font_size_override("font_size", 20 if _shown.size() <= COMPACT_AFTER else 17)
+		amount.add_theme_font_size_override("font_size", UiTheme.font(20 if _shown.size() <= COMPACT_AFTER else 17))
 		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		amount.custom_minimum_size = Vector2(80, 0)
 		var rate := Label.new()

@@ -22,6 +22,7 @@ var last_offline_result: TimeValidator.Result = null
 var last_offline_gains: Dictionary = {}
 
 var _accumulator: float = 0.0
+var _discard_long_frame: bool = false
 
 
 func _ready() -> void:
@@ -33,12 +34,23 @@ func _process(delta: float) -> void:
 		return
 	_accumulator += delta
 	if _accumulator > MAX_CATCHUP_SEC:
-		model.tick(_accumulator)
+		# On phones a long frame means the app was in the background: that time
+		# is credited as offline time on resume, never as online play.
+		if not (_discard_long_frame or OS.has_feature("mobile")):
+			model.tick(_accumulator)
 		_accumulator = 0.0
+		_discard_long_frame = false
 		return
+	_discard_long_frame = false
 	while _accumulator >= TICK_SEC:
 		model.tick(TICK_SEC)
 		_accumulator -= TICK_SEC
+
+
+## Drops time gathered before now; the next long frame is not played online.
+func discard_frame_time() -> void:
+	_accumulator = 0.0
+	_discard_long_frame = true
 
 
 func is_active() -> bool:

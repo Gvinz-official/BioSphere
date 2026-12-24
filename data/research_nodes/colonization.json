@@ -1,0 +1,439 @@
+{
+	"schema_version": 1,
+	"research_nodes": [
+		{
+			"id": "first_colony",
+			"era_id": "colonization",
+			"category": "technology",
+			"position": [
+				0,
+				1
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 1000000.0
+				},
+				{
+					"resource": "asteroid_ore",
+					"amount": 100000.0
+				}
+			],
+			"prerequisites": [
+				"interplanetary_travel"
+			],
+			"effects": [
+				{
+					"type": "colony_slot",
+					"count": 1
+				},
+				{
+					"type": "unlock_resource",
+					"resource": "exploration_data"
+				},
+				{
+					"type": "discover",
+					"entry": "first_colony"
+				}
+			],
+			"unlocks": [
+				"habitat_domes",
+				"second_colony",
+				"deep_space_probes"
+			],
+			"display_order": 0,
+			"name_key": "node.first_colony.name",
+			"desc_key": "node.first_colony.desc"
+		},
+		{
+			"id": "habitat_domes",
+			"era_id": "colonization",
+			"category": "upgrade",
+			"position": [
+				1,
+				0
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 200000.0
+				}
+			],
+			"prerequisites": [
+				"first_colony"
+			],
+			"effects": [
+				{
+					"type": "colony_growth",
+					"factor": 1.2
+				}
+			],
+			"unlocks": [],
+			"display_order": 1,
+			"name_key": "node.habitat_domes.name",
+			"desc_key": "node.habitat_domes.desc",
+			"max_level": 10,
+			"cost_growth": 1.6
+		},
+		{
+			"id": "second_colony",
+			"era_id": "colonization",
+			"category": "technology",
+			"position": [
+				1,
+				1
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 2000000.0
+				},
+				{
+					"resource": "asteroid_ore",
+					"amount": 200000.0
+				}
+			],
+			"prerequisites": [
+				"first_colony"
+			],
+			"effects": [
+				{
+					"type": "colony_slot",
+					"count": 1
+				}
+			],
+			"unlocks": [
+				"terraforming"
+			],
+			"display_order": 2,
+			"name_key": "node.second_colony.name",
+			"desc_key": "node.second_colony.desc"
+		},
+		{
+			"id": "deep_space_probes",
+			"era_id": "colonization",
+			"category": "technology",
+			"position": [
+				1,
+				2
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 1000000.0
+				},
+				{
+					"resource": "knowledge",
+					"amount": 20000000.0
+				}
+			],
+			"prerequisites": [
+				"first_colony"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "exploration_data",
+					"amount": 5
+				},
+				{
+					"type": "discover",
+					"entry": "space_probe"
+				}
+			],
+			"unlocks": [
+				"survey_network"
+			],
+			"display_order": 3,
+			"name_key": "node.deep_space_probes.name",
+			"desc_key": "node.deep_space_probes.desc"
+		},
+		{
+			"id": "terraforming",
+			"era_id": "colonization",
+			"category": "technology",
+			"position": [
+				2,
+				1
+			],
+			"costs": [
+				{
+					"resource": "exploration_data",
+					"amount": 1200
+				},
+				{
+					"resource": "asteroid_ore",
+					"amount": 500000.0
+				}
+			],
+			"prerequisites": [
+				"second_colony"
+			],
+			"effects": [
+				{
+					"type": "colony_max_level",
+					"amount": 5
+				},
+				{
+					"type": "discover",
+					"entry": "terraforming"
+				}
+			],
+			"unlocks": [
+				"colony_specialists",
+				"third_colony",
+				"interplanetary_trade"
+			],
+			"display_order": 4,
+			"name_key": "node.terraforming.name",
+			"desc_key": "node.terraforming.desc"
+		},
+		{
+			"id": "survey_network",
+			"era_id": "colonization",
+			"category": "upgrade",
+			"position": [
+				2,
+				2
+			],
+			"costs": [
+				{
+					"resource": "exploration_data",
+					"amount": 200
+				}
+			],
+			"prerequisites": [
+				"deep_space_probes"
+			],
+			"effects": [
+				{
+					"type": "add_production",
+					"resource": "exploration_data",
+					"amount": 4
+				}
+			],
+			"unlocks": [
+				"interplanetary_trade"
+			],
+			"display_order": 5,
+			"name_key": "node.survey_network.name",
+			"desc_key": "node.survey_network.desc",
+			"max_level": 20,
+			"cost_growth": 1.38
+		},
+		{
+			"id": "colony_specialists",
+			"era_id": "colonization",
+			"category": "upgrade",
+			"position": [
+				3,
+				0
+			],
+			"costs": [
+				{
+					"resource": "exploration_data",
+					"amount": 4000
+				},
+				{
+					"resource": "industry",
+					"amount": 20000000.0
+				}
+			],
+			"prerequisites": [
+				"terraforming"
+			],
+			"effects": [
+				{
+					"type": "colony_output",
+					"specialization": "extraction",
+					"factor": 2
+				},
+				{
+					"type": "colony_output",
+					"specialization": "science",
+					"factor": 2
+				}
+			],
+			"unlocks": [
+				"colonial_network"
+			],
+			"display_order": 6,
+			"name_key": "node.colony_specialists.name",
+			"desc_key": "node.colony_specialists.desc"
+		},
+		{
+			"id": "third_colony",
+			"era_id": "colonization",
+			"category": "technology",
+			"position": [
+				3,
+				1
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 5000000.0
+				},
+				{
+					"resource": "exploration_data",
+					"amount": 3000
+				}
+			],
+			"prerequisites": [
+				"terraforming"
+			],
+			"effects": [
+				{
+					"type": "colony_slot",
+					"count": 1
+				}
+			],
+			"unlocks": [
+				"fourth_colony"
+			],
+			"display_order": 7,
+			"name_key": "node.third_colony.name",
+			"desc_key": "node.third_colony.desc"
+		},
+		{
+			"id": "interplanetary_trade",
+			"era_id": "colonization",
+			"category": "synergy",
+			"position": [
+				3,
+				2
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 8000000.0
+				},
+				{
+					"resource": "asteroid_ore",
+					"amount": 1500000.0
+				},
+				{
+					"resource": "exploration_data",
+					"amount": 6000
+				}
+			],
+			"prerequisites": [
+				"terraforming",
+				"survey_network"
+			],
+			"effects": [
+				{
+					"type": "multiply_production",
+					"resource": "orbital_industry",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "industry",
+					"factor": 2
+				},
+				{
+					"type": "multiply_production",
+					"resource": "technology",
+					"factor": 2
+				},
+				{
+					"type": "discover",
+					"entry": "trade_routes"
+				}
+			],
+			"unlocks": [
+				"colonial_network"
+			],
+			"display_order": 8,
+			"name_key": "node.interplanetary_trade.name",
+			"desc_key": "node.interplanetary_trade.desc"
+		},
+		{
+			"id": "fourth_colony",
+			"era_id": "colonization",
+			"category": "technology",
+			"position": [
+				4,
+				1
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 15000000.0
+				},
+				{
+					"resource": "exploration_data",
+					"amount": 10000.0
+				}
+			],
+			"prerequisites": [
+				"third_colony"
+			],
+			"effects": [
+				{
+					"type": "colony_slot",
+					"count": 1
+				}
+			],
+			"unlocks": [
+				"colonial_network"
+			],
+			"display_order": 9,
+			"name_key": "node.fourth_colony.name",
+			"desc_key": "node.fourth_colony.desc"
+		},
+		{
+			"id": "colonial_network",
+			"era_id": "colonization",
+			"category": "key",
+			"position": [
+				5,
+				1
+			],
+			"costs": [
+				{
+					"resource": "orbital_industry",
+					"amount": 50000000.0
+				},
+				{
+					"resource": "asteroid_ore",
+					"amount": 6000000.0
+				},
+				{
+					"resource": "exploration_data",
+					"amount": 25000.0
+				}
+			],
+			"prerequisites": [
+				"fourth_colony",
+				"interplanetary_trade",
+				"colony_specialists"
+			],
+			"effects": [
+				{
+					"type": "unlock_era",
+					"era": "galactic"
+				},
+				{
+					"type": "milestone",
+					"id": "colonies_established"
+				},
+				{
+					"type": "discover",
+					"entry": "colonial_network"
+				},
+				{
+					"type": "discover",
+					"entry": "planet_crucible"
+				}
+			],
+			"unlocks": [
+				"solar_collectors"
+			],
+			"display_order": 10,
+			"name_key": "node.colonial_network.name",
+			"desc_key": "node.colonial_network.desc"
+		}
+	]
+}
