@@ -878,5 +878,9 @@
 	"achievement.deep_worlds.name": "Into the depths",
 	"achievement.deep_worlds.desc": "Reach world depth {target}.",
 	"achievement.unknown_shores.name": "Unknown shores",
-	"achievement.unknown_shores.desc": "Play on an unknown world."
+	"achievement.unknown_shores.desc": "Play on an unknown world.",
+	"game.menu_title": "Menu",
+	"game.main_menu": "Main menu",
+	"game.menu_tip": "Menu (Esc)",
+	"game.research_tip": "Research tree (Tab)"
 }

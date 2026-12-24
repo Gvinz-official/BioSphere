@@ -18,9 +18,9 @@ var _language: OptionButton
 static func open_overlay(parent: Control) -> Control:
 	var overlay := ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.6)
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 	var panel := SettingsPanel.new()
 	panel.closed.connect(overlay.queue_free)

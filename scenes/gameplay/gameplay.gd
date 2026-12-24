@@ -1,8 +1,9 @@
 extends Control
-## Gameplay screen (GDD §13.2): the 3D world with a minimal HUD, and full
-## screen modes on top of it: research, the encyclopedia, colonies and the
-## two prestige screens (evolution, planets). Presentation only: all rules live in [GameModel]
-## (GameState.model).
+## Gameplay screen (GDD §13.2): the 3D world with a minimal HUD — resources,
+## the current goal, a round research-tree button (bottom right) and a menu
+## button (top right). Every other screen (encyclopedia, colonies, the three
+## resets, achievements, hints, saving, settings) lives in the in-game menu.
+## Presentation only: all rules live in [GameModel] (GameState.model).
 
 const HUD_REFRESH_SEC: float = 0.1
 const TUTORIAL_REFRESH_SEC: float = 0.3
@@ -38,6 +39,11 @@ var _colonies_button: Button
 var _planets_button: Button
 var _universe_button: Button
 var _achievements_button: Button
+var _research_button: IconButton
+var _menu_button: IconButton
+var _bottom_row: Control
+var _menu_layer: Control
+var _menu_screens_sep: HSeparator
 var _overlay: Control
 var _tutorial_events: Dictionary = {}
 var _hud_timer: float = 0.0
@@ -51,7 +57,7 @@ var _banner_showing: bool = false
 func _ready() -> void:
 	InputActions.ensure()
 	model = GameState.model
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_apply_palette()
 
 	_world = WorldView.new()
@@ -120,17 +126,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_open_hints()
 	elif event.is_action_pressed("ui_cancel") and not _has_overlay() and _mode == null:
 		get_viewport().set_input_as_handled()
-		_open_settings()
+		toggle_menu()
 
 
 # --- HUD ---------------------------------------------------------------------------
 
 func _build_hud() -> void:
 	_hud = MarginContainer.new()
-	_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side: String in ["left", "right", "top", "bottom"]:
-		_hud.add_theme_constant_override("margin_" + side, 16)
+		_hud.add_theme_constant_override("margin_" + side, 20)
 	add_child(_hud)
 
 	var col := VBoxContainer.new()
@@ -139,7 +145,7 @@ func _build_hud() -> void:
 
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_theme_constant_override("separation", 12)
+	top.add_theme_constant_override("separation", 16)
 	col.add_child(top)
 	_top_row = top
 	_resources = ResourcePanel.new(model)
@@ -152,53 +158,144 @@ func _build_hud() -> void:
 	top.add_child(goal_holder)
 	_goal = GoalPanel.new(model)
 	goal_holder.add_child(_goal)
-	var buttons := VBoxContainer.new()
-	buttons.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	buttons.add_theme_constant_override("separation", 6)
-	top.add_child(buttons)
-	var research_btn := _button("game.research", _toggle_research)
-	research_btn.name = "ResearchButton"
-	buttons.add_child(research_btn)
-	_encyclopedia_button = _button("game.encyclopedia", _toggle_encyclopedia)
-	_encyclopedia_button.name = "EncyclopediaButton"
-	buttons.add_child(_encyclopedia_button)
-	_evolution_button = _button("game.evolution", _toggle_evolution)
-	_evolution_button.name = "EvolutionButton"
-	buttons.add_child(_evolution_button)
-	_colonies_button = _button("game.colonies", _toggle_mode.bind("colonies"))
-	_colonies_button.name = "ColoniesButton"
-	buttons.add_child(_colonies_button)
-	_planets_button = _button("game.planets", _toggle_mode.bind("planets"))
-	_planets_button.name = "PlanetsButton"
-	buttons.add_child(_planets_button)
-	_universe_button = _button("game.universe", _toggle_mode.bind("universe"))
-	_universe_button.name = "UniverseButton"
-	buttons.add_child(_universe_button)
-	_achievements_button = _button("game.achievements", _toggle_mode.bind("achievements"))
-	_achievements_button.name = "AchievementsButton"
-	buttons.add_child(_achievements_button)
-	buttons.add_child(_button("game.help", _open_hints))
-	buttons.add_child(_button("game.save", _save))
-	buttons.add_child(_button("game.settings", _open_settings))
-	buttons.add_child(_button("game.menu", _back_to_menu))
+	_menu_button = IconButton.new("menu", 52.0)
+	_menu_button.name = "MenuButton"
+	_menu_button.tooltip_text = "game.menu_tip"
+	_menu_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_menu_button.pressed.connect(toggle_menu)
+	top.add_child(_menu_button)
 
 	var spacer := Control.new()
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(spacer)
 
+	# Bottom: the tap hint and tutorial in the middle, the research tree at the right.
+	var bottom := HBoxContainer.new()
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_theme_constant_override("separation", 16)
+	col.add_child(bottom)
+	_bottom_row = bottom
+	var balance := Control.new()
+	balance.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	balance.custom_minimum_size = Vector2(80, 0)
+	bottom.add_child(balance)
+	var middle := VBoxContainer.new()
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.size_flags_vertical = Control.SIZE_SHRINK_END
+	middle.add_theme_constant_override("separation", 8)
+	bottom.add_child(middle)
 	_per_click = Label.new()
 	_per_click.theme_type_variation = "DimLabel"
 	_per_click.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_per_click.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(_per_click)
-
-	var bottom := CenterContainer.new()
-	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(bottom)
+	middle.add_child(_per_click)
+	var tutorial_holder := CenterContainer.new()
+	tutorial_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	middle.add_child(tutorial_holder)
 	_tutorial = TutorialBubble.new()
 	_tutorial.dismissed.connect(_on_tutorial_dismissed)
-	bottom.add_child(_tutorial)
+	tutorial_holder.add_child(_tutorial)
+	_research_button = IconButton.new("tree", 80.0)
+	_research_button.name = "ResearchButton"
+	_research_button.tooltip_text = "game.research_tip"
+	_research_button.size_flags_vertical = Control.SIZE_SHRINK_END
+	_research_button.pressed.connect(_toggle_research)
+	bottom.add_child(_research_button)
+
+	_build_menu()
+
+
+## The in-game menu: every screen besides research, plus save, settings and exit.
+## Built once and shown on top of everything by [method toggle_menu].
+func _build_menu() -> void:
+	_menu_layer = Control.new()
+	_menu_layer.name = "GameMenu"
+	_menu_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu_layer.visible = false
+	# Drawn above banners and notices that appear while it is open.
+	_menu_layer.z_index = 20
+	add_child(_menu_layer)
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.55)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.gui_input.connect(_on_menu_backdrop_input)
+	_menu_layer.add_child(backdrop)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_menu_layer.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(360, 0)
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	var header := HBoxContainer.new()
+	box.add_child(header)
+	var title := Label.new()
+	title.text = "game.menu_title"
+	title.theme_type_variation = "SubtitleLabel"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close := IconButton.new("close", 40.0)
+	close.name = "MenuClose"
+	close.pressed.connect(close_menu)
+	header.add_child(close)
+	_menu_screens_sep = HSeparator.new()
+	box.add_child(_menu_screens_sep)
+	_encyclopedia_button = _menu_item(box, "game.encyclopedia", _toggle_encyclopedia, "EncyclopediaButton")
+	_evolution_button = _menu_item(box, "game.evolution", _toggle_evolution, "EvolutionButton")
+	_colonies_button = _menu_item(box, "game.colonies", _toggle_mode.bind("colonies"), "ColoniesButton")
+	_planets_button = _menu_item(box, "game.planets", _toggle_mode.bind("planets"), "PlanetsButton")
+	_universe_button = _menu_item(box, "game.universe", _toggle_mode.bind("universe"), "UniverseButton")
+	_achievements_button = _menu_item(box, "game.achievements", _toggle_mode.bind("achievements"), "AchievementsButton")
+	box.add_child(HSeparator.new())
+	_menu_item(box, "game.help", _open_hints, "HintsButton")
+	_menu_item(box, "game.save", _save, "SaveButton")
+	_menu_item(box, "game.settings", _open_settings, "SettingsButton")
+	_menu_item(box, "game.main_menu", _back_to_menu, "ExitButton")
+
+
+func _menu_item(box: Control, key: String, action: Callable, node_name: String) -> Button:
+	var b := Button.new()
+	b.name = node_name
+	b.text = key
+	b.focus_mode = Control.FOCUS_NONE
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, 46)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.pressed.connect(_on_menu_item.bind(action))
+	box.add_child(b)
+	return b
+
+
+func _on_menu_item(action: Callable) -> void:
+	close_menu()
+	action.call()
+
+
+func _on_menu_backdrop_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		close_menu()
+
+
+func toggle_menu() -> void:
+	if _menu_layer.visible:
+		close_menu()
+	elif not _has_overlay():
+		_close_mode()
+		_menu_layer.visible = true
+		_menu_layer.move_to_front()
+
+
+func close_menu() -> void:
+	_menu_layer.visible = false
+
+
+func is_menu_open() -> bool:
+	return _menu_layer.visible
 
 
 func _refresh_hud() -> void:
@@ -211,6 +308,16 @@ func _refresh_hud() -> void:
 	_planets_button.visible = _prestige_visible(PLANETARY_ID)
 	_universe_button.visible = _prestige_visible(UNIVERSAL_ID)
 	_achievements_button.visible = not model.achievements.is_empty()
+	_menu_screens_sep.visible = _encyclopedia_button.visible or _evolution_button.visible or _colonies_button.visible \
+			or _planets_button.visible or _universe_button.visible or _achievements_button.visible
+	_research_button.set_highlight(_mode == null and _can_research_something())
+
+
+func _can_research_something() -> bool:
+	for id in model.content.node_ids():
+		if model.can_purchase(id):
+			return true
+	return false
 
 
 func _mode_button(mode_name: String) -> Button:
@@ -479,6 +586,7 @@ func _open_mode(mode_name: String) -> void:
 		toasts.move_to_front()
 	_top_row.visible = false
 	_per_click.visible = false
+	_research_button.visible = false
 	_refresh_tutorial()
 
 
@@ -489,6 +597,7 @@ func _close_mode() -> void:
 	_mode_name = ""
 	_top_row.visible = true
 	_per_click.visible = true
+	_research_button.visible = true
 
 
 # --- Overlays --------------------------------------------------------------------------
@@ -554,14 +663,3 @@ func _back_to_menu() -> void:
 func _on_setting_changed(key: StringName, value: Variant) -> void:
 	if key == &"effects_enabled":
 		_world.set_effects_enabled(bool(value))
-
-
-func _button(key: String, action: Callable) -> Button:
-	var b := Button.new()
-	b.text = key
-	b.add_theme_font_size_override("font_size", 16)
-	b.focus_mode = Control.FOCUS_NONE
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.custom_minimum_size = Vector2(150, 0)
-	b.pressed.connect(action)
-	return b

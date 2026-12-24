@@ -77,37 +77,78 @@ static func palette(name: String) -> Dictionary:
 
 static func build(palette_name: String = DEFAULT_PALETTE) -> Theme:
 	var p := palette(palette_name)
+	var accent: Color = p["accent"]
+	var border: Color = p["panel_border"]
 	var theme := Theme.new()
-	theme.default_font_size = 20
+	theme.default_font_size = 18
 
 	theme.set_color("font_color", "Label", p["text"])
-	theme.set_color("font_color", "Button", p["text"])
-	theme.set_color("font_hover_color", "Button", p["accent"])
-	theme.set_color("font_pressed_color", "Button", p["accent_alt"])
-	theme.set_color("font_disabled_color", "Button", p["text_dim"])
-	theme.set_color("font_color", "CheckButton", p["text"])
-	theme.set_color("font_color", "OptionButton", p["text"])
-	theme.set_stylebox("background", "ProgressBar", _box(Color(0, 0, 0, 0.35), Color(p["panel_border"], 0.4), 4, 0))
-	theme.set_stylebox("fill", "ProgressBar", _box(Color(p["accent"], 0.7), Color(0, 0, 0, 0), 4, 0))
+	for type: String in ["Button", "CheckButton", "OptionButton"]:
+		theme.set_color("font_color", type, p["text"])
+		theme.set_color("font_hover_color", type, accent)
+		theme.set_color("font_pressed_color", type, p["accent_alt"])
+		theme.set_color("font_disabled_color", type, Color(p["text_dim"], 0.6))
+		theme.set_color("font_focus_color", type, p["text"])
+	theme.set_stylebox("background", "ProgressBar", _box(Color(0, 0, 0, 0.4), Color(0, 0, 0, 0), 6, 0))
+	theme.set_stylebox("fill", "ProgressBar", _box(Color(accent, 0.85), Color(0, 0, 0, 0), 6, 0))
 
-	theme.set_stylebox("panel", "PanelContainer", _box(p["panel"], p["panel_border"], 12, 18))
-	theme.set_stylebox("normal", "Button", _box(Color(p["panel"], 0.7), p["panel_border"], 8, 10))
-	theme.set_stylebox("hover", "Button", _box(Color(p["accent"], 0.12), p["accent"], 8, 10))
-	theme.set_stylebox("pressed", "Button", _box(Color(p["accent"], 0.22), p["accent_alt"], 8, 10))
-	theme.set_stylebox("disabled", "Button", _box(Color(p["panel"], 0.4), Color(p["panel_border"], 0.3), 8, 10))
-	theme.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), p["accent_alt"], 8, 10))
+	var panel := _box(p["panel"], Color(border, 0.45), 18, 20)
+	panel.shadow_color = Color(0, 0, 0, 0.35)
+	panel.shadow_size = 18
+	theme.set_stylebox("panel", "PanelContainer", panel)
+	theme.set_stylebox("panel", "TooltipPanel", _box(p["panel"], Color(border, 0.6), 10, 10))
+	theme.set_color("font_color", "TooltipLabel", p["text"])
+
+	theme.set_stylebox("normal", "Button", _box(Color(p["panel"], 0.55), Color(border, 0.4), 12, 14))
+	theme.set_stylebox("hover", "Button", _box(Color(accent, 0.14), Color(accent, 0.85), 12, 14))
+	theme.set_stylebox("pressed", "Button", _box(Color(accent, 0.24), p["accent_alt"], 12, 14))
+	theme.set_stylebox("disabled", "Button", _box(Color(p["panel"], 0.3), Color(border, 0.2), 12, 14))
+	theme.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), Color(p["accent_alt"], 0.7), 12, 14))
+
+	# Round icon buttons (IconButton): a glassy disc with a soft glow.
+	theme.set_type_variation("RoundButton", "Button")
+	var round_normal := _box(Color(p["panel"], 0.8), Color(accent, 0.55), 64, 0)
+	round_normal.set_border_width_all(2)
+	round_normal.shadow_color = Color(accent, 0.22)
+	round_normal.shadow_size = 12
+	var round_hover := _box(Color(accent, 0.2), accent, 64, 0)
+	round_hover.set_border_width_all(2)
+	round_hover.shadow_color = Color(accent, 0.4)
+	round_hover.shadow_size = 16
+	var round_pressed := _box(Color(accent, 0.32), p["accent_alt"], 64, 0)
+	round_pressed.set_border_width_all(2)
+	theme.set_stylebox("normal", "RoundButton", round_normal)
+	theme.set_stylebox("hover", "RoundButton", round_hover)
+	theme.set_stylebox("pressed", "RoundButton", round_pressed)
+	theme.set_stylebox("focus", "RoundButton", StyleBoxEmpty.new())
+
+	theme.set_stylebox("normal", "LineEdit", _box(Color(0, 0, 0, 0.35), Color(border, 0.5), 10, 12))
+	theme.set_stylebox("focus", "LineEdit", _box(Color(0, 0, 0, 0.35), accent, 10, 12))
+	theme.set_color("font_color", "LineEdit", p["text"])
+	var sep := StyleBoxLine.new()
+	sep.color = Color(border, 0.3)
+	sep.thickness = 1
+	theme.set_stylebox("separator", "HSeparator", sep)
+	theme.set_constant("separation", "HSeparator", 10)
 
 	theme.set_type_variation("TitleLabel", "Label")
 	theme.set_font_size("font_size", "TitleLabel", 64)
-	theme.set_color("font_color", "TitleLabel", p["accent"])
+	theme.set_color("font_color", "TitleLabel", accent)
+	theme.set_type_variation("HeroTitle", "Label")
+	theme.set_font_size("font_size", "HeroTitle", 92)
+	theme.set_color("font_color", "HeroTitle", Color(1, 1, 1))
+	theme.set_color("font_shadow_color", "HeroTitle", Color(accent, 0.28))
+	theme.set_constant("shadow_offset_x", "HeroTitle", 0)
+	theme.set_constant("shadow_offset_y", "HeroTitle", 0)
+	theme.set_constant("shadow_outline_size", "HeroTitle", 28)
 	theme.set_type_variation("SubtitleLabel", "Label")
 	theme.set_font_size("font_size", "SubtitleLabel", 22)
 	theme.set_color("font_color", "SubtitleLabel", p["text_dim"])
 	theme.set_type_variation("DimLabel", "Label")
 	theme.set_color("font_color", "DimLabel", p["text_dim"])
-	theme.set_font_size("font_size", "DimLabel", 16)
+	theme.set_font_size("font_size", "DimLabel", 15)
 	theme.set_type_variation("ValueLabel", "Label")
-	theme.set_font_size("font_size", "ValueLabel", 30)
+	theme.set_font_size("font_size", "ValueLabel", 28)
 	theme.set_color("font_color", "ValueLabel", p["accent_alt"])
 	return theme
 
@@ -118,6 +159,7 @@ static func _box(bg: Color, border: Color, radius: int, padding: int) -> StyleBo
 	sb.border_color = border
 	sb.set_border_width_all(1 if border.a > 0.0 else 0)
 	sb.set_corner_radius_all(radius)
+	sb.anti_aliasing = true
 	sb.content_margin_left = padding
 	sb.content_margin_right = padding
 	sb.content_margin_top = padding * 0.6

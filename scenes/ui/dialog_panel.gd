@@ -8,13 +8,13 @@ signal closed
 
 static func open(parent: Control, title: String, lines: PackedStringArray, close_text: String) -> DialogPanel:
 	var d := DialogPanel.new()
-	d.set_anchors_preset(Control.PRESET_FULL_RECT)
+	d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var backdrop := ColorRect.new()
 	backdrop.color = Color(0, 0, 0, 0.55)
-	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	d.add_child(backdrop)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	d.add_child(center)
 	var panel := PanelContainer.new()
 	center.add_child(panel)

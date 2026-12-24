@@ -1,54 +1,121 @@
 extends Control
-## Main menu: save slots, settings, quit.
+## Main menu: a living planet turning in space, the title and the save slots.
+## Presentation only: slots come from SaveManager, the world is a WorldView
+## showing a showcase planet (no game state involved).
 
+## World layers shown behind the menu: a grown, inhabited planet.
+const SHOWCASE_FLAGS: PackedStringArray = [
+	"atoms", "molecules", "dust_cloud", "accretion", "planet_formed", "crust", "atmosphere", "oceans",
+	"life_signs", "microbial_mats", "oxygen_sky", "vegetation", "fauna", "settlements", "cities",
+	"orbital", "space_station", "moon_base", "galaxy",
+]
+const SHOWCASE_BIOMES: PackedStringArray = ["coastal_shallows", "forest", "grassland", "wetlands", "forest", "desert", "highlands"]
+const FADE_SEC: float = 1.2
+
+var _world: WorldView
 var _slot_list: VBoxContainer
 var _overlay: Control
+var _ui: Control
 
 
 func _ready() -> void:
-	theme = UiTheme.build()
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	theme = UiTheme.build("colonization")
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var palette := UiTheme.palette("colonization")
 
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	_world = WorldView.new()
+	add_child(_world)
+	_world.set_effects_enabled(SettingsManager.effects_enabled)
+	var flags := {}
+	for f in SHOWCASE_FLAGS:
+		flags[f] = true
+	_world.set_planet(ContentDB.content.planet(ContentDB.content.starting_planet_id()).get("visual", {}))
+	_world.apply_flags(flags, false)
+	_world.set_territories(_showcase_territories(), false)
+	_world.set_colonies([Color(0.55, 0.95, 0.85), Color(1.0, 0.75, 0.45)] as Array[Color], false)
+	_world.set_showcase(1.35, 3.6)
 
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 18)
-	col.custom_minimum_size = Vector2(720, 0)
-	center.add_child(col)
+	# Darken the edges and the right side so the text stays readable.
+	add_child(_shade(_radial_vignette()))
+	add_child(_shade(_side_gradient()))
+
+	_ui = MarginContainer.new()
+	_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side: String in ["left", "right", "top", "bottom"]:
+		_ui.add_theme_constant_override("margin_" + side, 48)
+	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_ui)
+
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(row)
+	var left := Control.new()
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 1.1
+	row.add_child(left)
+
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.add_theme_constant_override("separation", 14)
+	right.custom_minimum_size = Vector2(640, 0)
+	row.add_child(right)
 
 	var title := Label.new()
+	title.name = "Title"
 	title.text = "app.title"
-	title.theme_type_variation = "TitleLabel"
+	title.theme_type_variation = "HeroTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(title)
-
+	right.add_child(title)
 	var subtitle := Label.new()
 	subtitle.text = "app.subtitle"
 	subtitle.theme_type_variation = "SubtitleLabel"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(subtitle)
+	subtitle.add_theme_color_override("font_color", Color(palette["accent"], 0.9))
+	right.add_child(subtitle)
+	right.add_child(_spacer(18))
 
-	col.add_child(_spacer(12))
 	_slot_list = VBoxContainer.new()
-	_slot_list.add_theme_constant_override("separation", 10)
-	col.add_child(_slot_list)
-	col.add_child(_spacer(12))
+	_slot_list.add_theme_constant_override("separation", 12)
+	right.add_child(_slot_list)
+	right.add_child(_spacer(10))
 
-	var settings := Button.new()
-	settings.text = "menu.settings"
-	settings.pressed.connect(_open_settings)
-	col.add_child(settings)
-
+	var bottom := HBoxContainer.new()
+	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
+	bottom.add_theme_constant_override("separation", 12)
+	right.add_child(bottom)
+	var settings := _button("menu.settings", _open_settings, "SettingsButton")
+	settings.custom_minimum_size = Vector2(180, 46)
+	bottom.add_child(settings)
 	if not OS.has_feature("mobile"):
-		var quit := Button.new()
-		quit.text = "menu.quit"
-		quit.pressed.connect(func() -> void: get_tree().quit())
-		col.add_child(quit)
+		var quit := _button("menu.quit", _quit, "QuitButton")
+		quit.custom_minimum_size = Vector2(180, 46)
+		bottom.add_child(quit)
 
 	LocalizationManager.locale_changed.connect(_on_locale_changed)
 	_refresh_slots()
+	_fade_in(title)
+
+
+func _fade_in(title: Control) -> void:
+	if not SettingsManager.effects_enabled:
+		return
+	_ui.modulate.a = 0.0
+	var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_ui, "modulate:a", 1.0, FADE_SEC)
+	title.pivot_offset = title.size / 2.0
+	title.scale = Vector2(0.92, 0.92)
+	tw.parallel().tween_property(title, "scale", Vector2.ONE, FADE_SEC * 1.4)
+
+
+func _showcase_territories() -> Array[Color]:
+	var out: Array[Color] = []
+	for biome_id in SHOWCASE_BIOMES:
+		var c: Array = ContentDB.content.biome(biome_id).get("color", [])
+		if c.size() == 3:
+			out.append(Color(float(c[0]), float(c[1]), float(c[2])))
+	return out
 
 
 func _on_locale_changed(_code: String) -> void:
@@ -57,6 +124,7 @@ func _on_locale_changed(_code: String) -> void:
 
 func _refresh_slots() -> void:
 	for child in _slot_list.get_children():
+		_slot_list.remove_child(child)
 		child.queue_free()
 	for info in SaveManager.list_slots():
 		_slot_list.add_child(_build_slot_row(info))
@@ -69,19 +137,21 @@ func _refresh_slots() -> void:
 
 func _build_slot_row(info: SaveManager.SlotInfo) -> Control:
 	var panel := PanelContainer.new()
+	panel.name = "Slot%d" % info.slot
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	panel.add_child(row)
 
 	var text_col := VBoxContainer.new()
 	text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_col.add_theme_constant_override("separation", 2)
 	row.add_child(text_col)
 	var name_label := Label.new()
 	name_label.text = tr(&"menu.slot_title").format({"n": info.slot + 1})
+	name_label.add_theme_font_size_override("font_size", 20)
 	text_col.add_child(name_label)
 	var detail := Label.new()
 	detail.theme_type_variation = "DimLabel"
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_col.add_child(detail)
 
 	match info.status:
@@ -111,6 +181,8 @@ func _button(key: String, action: Callable, node_name: String = "") -> Button:
 	var b := Button.new()
 	b.text = key
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.custom_minimum_size = Vector2(0, 42)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if not node_name.is_empty():
 		b.name = node_name
 	b.pressed.connect(action)
@@ -135,17 +207,24 @@ func _delete(slot: int) -> void:
 	_refresh_slots()
 
 
+func _quit() -> void:
+	get_tree().quit()
+
+
 func _confirm(message_key: String, action: Callable) -> void:
 	var dialog := ConfirmationDialog.new()
 	dialog.dialog_text = message_key
 	dialog.ok_button_text = "menu.confirm"
 	dialog.cancel_button_text = "menu.cancel"
 	dialog.confirmed.connect(action)
-	dialog.visibility_changed.connect(func() -> void:
-		if not dialog.visible:
-			dialog.queue_free())
+	dialog.visibility_changed.connect(_on_dialog_visibility.bind(dialog))
 	add_child(dialog)
 	dialog.popup_centered()
+
+
+func _on_dialog_visibility(dialog: ConfirmationDialog) -> void:
+	if not dialog.visible:
+		dialog.queue_free()
 
 
 func _open_settings() -> void:
@@ -153,7 +232,47 @@ func _open_settings() -> void:
 		_overlay = SettingsPanel.open_overlay(self)
 
 
+static func _shade(texture: Texture2D) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = texture
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+static func _radial_vignette() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0))
+	g.set_color(1, Color(0, 0, 0, 0.75))
+	g.add_point(0.55, Color(0, 0, 0, 0.1))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.15, 1.15)
+	tex.width = 256
+	tex.height = 256
+	return tex
+
+
+static func _side_gradient() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0))
+	g.set_color(1, Color(0.0, 0.01, 0.02, 0.7))
+	g.add_point(0.45, Color(0, 0, 0, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(1, 0)
+	tex.width = 256
+	tex.height = 4
+	return tex
+
+
 static func _spacer(height: float) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(0, height)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return c

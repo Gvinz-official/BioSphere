@@ -60,8 +60,29 @@ func test_gameplay_tap_research_and_era_flow() -> void:
 	await _frames(3)
 	check_eq(game.find_children("*", "WorldView", true, false).size(), 1)
 	var input: WorldInput = game.find_children("*", "WorldInput", true, false)[0]
-	input.tapped.emit(Vector2(640, 360))
+	check(input.size.x > 100.0 and input.size.y > 100.0, "the tap layer covers the screen: %s" % input.size)
+	# A real click in the middle of the screen, through the GUI, must count.
+	var center := game.get_viewport().get_visible_rect().size / 2.0
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = center
+	down.global_position = center
+	game.get_viewport().push_input(down, true)
+	var up: InputEventMouseButton = down.duplicate()
+	up.pressed = false
+	game.get_viewport().push_input(up, true)
+	await _frames(2)
+	check_eq(m.total_clicks, 1, "a real click on the world counts")
 	check_big(m.amount("interaction_energy"), BigNumber.one(), "tap gives energy")
+	var research_button: IconButton = game.find_child("ResearchButton", true, false)
+	check(research_button != null and research_button.visible, "round research button in the HUD")
+	var menu_button: IconButton = game.find_child("MenuButton", true, false)
+	menu_button.pressed.emit()
+	await _frames(1)
+	check(game.call("is_menu_open"), "menu opens")
+	(game.find_child("MenuClose", true, false) as Button).pressed.emit()
+	check(not game.call("is_menu_open"), "menu closes")
 
 	# Open research, buy through the details panel.
 	m.resources["interaction_energy"] = BigNumber.from_float(1000.0)

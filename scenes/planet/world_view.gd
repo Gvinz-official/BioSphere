@@ -253,6 +253,16 @@ func hit_test(screen_pos: Vector2) -> bool:
 	return b * b - c >= 0.0 and -b > 0.0
 
 
+## Showcase framing for menus: the world shifted sideways on screen (camera
+## h_offset), at [param distance], spinning slowly from the start.
+func set_showcase(offset_x: float, distance: float) -> void:
+	_camera.h_offset = offset_x
+	_distance = distance
+	_target_distance = distance
+	_idle_time = 10.0
+	_update_camera()
+
+
 ## Briefly takes the camera closer, then returns control (GDD §13.2).
 func play_discovery_shot() -> void:
 	if not _effects:
