@@ -182,6 +182,10 @@ func _build_summary() -> void:
 	_summary.add_child(gain_label)
 	_summary.add_child(_label(tr(&"prestige.gain_formula").format({
 		"resource": gain_res_name, "produced": LocalizationManager.format_number(model.produced_total(gain_res))}), "DimLabel"))
+	var bonus := model.prestige_milestone_bonus(PRESTIGE_ID)
+	if bonus > 0.0:
+		_summary.add_child(_label(tr(&"prestige.milestone_bonus").format({
+			"amount": LocalizationManager.format_number(BigNumber.from_float(bonus))}), "DimLabel"))
 	_summary.add_child(_label(tr(&"prestige.next_point").format({
 		"amount": LocalizationManager.format_number(model.prestige_next_threshold(PRESTIGE_ID)),
 		"resource": gain_res_name}), "DimLabel"))

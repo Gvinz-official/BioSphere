@@ -434,7 +434,7 @@
 	"biome.highlands.name": "Высокогорья",
 	"biome.highlands.desc": "Прохладные горные склоны. Каждая территория: +15% генетического разнообразия.",
 	"meta.adaptive_memory.name": "Адаптивная память",
-	"meta.adaptive_memory.desc": "Жизнь помнит, как расти.",
+	"meta.adaptive_memory.desc": "Жизнь помнит, как расти: все биологические ресурсы растут быстрее.",
 	"meta.primordial_soup.name": "Богатый первичный бульон",
 	"meta.primordial_soup.desc": "Каждый забег начинается с запасом органики и биомассы.",
 	"meta.inherited_traits.name": "Унаследованные черты",
@@ -519,5 +519,6 @@
 	"tutorial.prestige": "Evolution Reset открыт. Загляните на экран «Эволюция»: там точно указано, что сбросится, что сохранится и что вы получите.",
 	"prestige.confirm_button": "Да, начать заново",
 	"game.resources_all": "Все ресурсы ({count})",
-	"game.resources_less": "Свернуть"
+	"game.resources_less": "Свернуть",
+	"prestige.milestone_bonus": "За рубежи, достигнутые в этом забеге: +{amount}"
 }

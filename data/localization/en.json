@@ -434,7 +434,7 @@
 	"biome.highlands.name": "Highlands",
 	"biome.highlands.desc": "Cool mountain slopes. Each territory: +15% genetic diversity.",
 	"meta.adaptive_memory.name": "Adaptive memory",
-	"meta.adaptive_memory.desc": "Life remembers how to grow.",
+	"meta.adaptive_memory.desc": "Life remembers how to grow: every biological resource grows faster.",
 	"meta.primordial_soup.name": "Rich primordial soup",
 	"meta.primordial_soup.desc": "Each run starts with organic compounds and biomass.",
 	"meta.inherited_traits.name": "Inherited traits",
@@ -519,5 +519,6 @@
 	"tutorial.prestige": "Evolution Reset is open. Look at the Evolution screen: it shows exactly what resets, what stays and what you get.",
 	"prestige.confirm_button": "Yes, start again",
 	"game.resources_all": "All resources ({count})",
-	"game.resources_less": "Fewer resources"
+	"game.resources_less": "Fewer resources",
+	"prestige.milestone_bonus": "Milestones reached in this run: +{amount}"
 }

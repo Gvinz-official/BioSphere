@@ -235,22 +235,42 @@ func is_prestige_unlocked(prestige_id: String) -> bool:
 	return not def.is_empty() and milestone_times.has(str(def.get("unlock_milestone", "")))
 
 
-## Currency a reset would grant now:
-## floor((produced this run / divisor) ^ exponent × gain multiplier).
+## Currency a reset would grant now (GDD §10.5, decided by the owner):
+## floor(((produced this run / divisor) ^ exponent + milestone bonus) × gain multiplier),
+## where the milestone bonus sums the points of every milestone reached in
+## this run (milestones are derived from the run's research).
 func prestige_gain(prestige_id: String) -> BigNumber:
-	var def := content.prestige(prestige_id)
-	var gain_v: Variant = def.get("gain", {})
+	var gain_v: Variant = content.prestige(prestige_id).get("gain", {})
+	if typeof(gain_v) != TYPE_DICTIONARY:
+		return BigNumber.zero()
+	var value := prestige_production_part(prestige_id).add(BigNumber.from_float(prestige_milestone_bonus(prestige_id)))
+	value = value.mul_float(float(modifiers.prestige_gain_multiplier.get(prestige_id, 1.0)))
+	if value.exponent < 15:
+		return BigNumber.from_float(floorf(value.to_float()))
+	return value
+
+
+## (produced this run / divisor) ^ exponent, before multipliers; zero below one divisor.
+func prestige_production_part(prestige_id: String) -> BigNumber:
+	var gain_v: Variant = content.prestige(prestige_id).get("gain", {})
 	if typeof(gain_v) != TYPE_DICTIONARY:
 		return BigNumber.zero()
 	var gain: Dictionary = gain_v
 	var base := produced_total(str(gain.get("resource", ""))).div(BigNumber.from_variant(gain.get("divisor", 1)))
 	if base.lt(BigNumber.one()):
 		return BigNumber.zero()
-	var value := base.pow_float(float(gain.get("exponent", 0.5)))
-	value = value.mul_float(float(modifiers.prestige_gain_multiplier.get(prestige_id, 1.0)))
-	if value.exponent < 15:
-		return BigNumber.from_float(floorf(value.to_float()))
-	return value
+	return base.pow_float(float(gain.get("exponent", 0.5)))
+
+
+## Points for milestones reached in this run, before multipliers.
+func prestige_milestone_bonus(prestige_id: String) -> float:
+	var bonus_v: Variant = content.prestige(prestige_id).get("milestone_bonus", {})
+	var total := 0.0
+	if typeof(bonus_v) == TYPE_DICTIONARY:
+		for id: String in (bonus_v as Dictionary):
+			if modifiers.milestones.has(id):
+				total += float(bonus_v[id])
+	return total
 
 
 ## Amount of the gain resource that must be produced this run for the
@@ -260,9 +280,10 @@ func prestige_next_threshold(prestige_id: String) -> BigNumber:
 	if typeof(gain_v) != TYPE_DICTIONARY:
 		return BigNumber.zero()
 	var gain: Dictionary = gain_v
-	var target := prestige_gain(prestige_id).add(BigNumber.one())
-	var mult := float(modifiers.prestige_gain_multiplier.get(prestige_id, 1.0))
-	var base := target.div_float(maxf(mult, 0.0001)).pow_float(1.0 / float(gain.get("exponent", 0.5)))
+	var mult := maxf(float(modifiers.prestige_gain_multiplier.get(prestige_id, 1.0)), 0.0001)
+	var target := prestige_gain(prestige_id).to_float() + 1.0
+	var needed := maxf(target / mult - prestige_milestone_bonus(prestige_id), 1.0)
+	var base := BigNumber.from_float(needed).pow_float(1.0 / float(gain.get("exponent", 0.5)))
 	return base.mul(BigNumber.from_variant(gain.get("divisor", 1)))
 
 

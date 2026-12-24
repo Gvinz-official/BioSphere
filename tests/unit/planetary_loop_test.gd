@@ -40,7 +40,8 @@ func _content(thresholds: Array = [1e9, 2e9]) -> Content:
 			"bonus": {"resource": "life", "per_territory": 0.5}}],
 		"territory_thresholds": thresholds,
 		"prestige": [{"id": "evo", "currency": "points", "unlock_milestone": "alive",
-			"gain": {"resource": "life", "divisor": 10, "exponent": 0.5}, "reset_eras": ["two", "three"],
+			"gain": {"resource": "life", "divisor": 10, "exponent": 0.5}, "milestone_bonus": {"alive": 3},
+			"reset_eras": ["two", "three"],
 			"name_key": "x", "desc_key": "x"}],
 		"meta_nodes": [
 			_meta("m_boost", [], [{"type": "multiply_production", "resource": "life", "factor": 2}], {"max_level": 3, "cost_growth": 2.0}),
@@ -135,8 +136,9 @@ func test_evolution_reset_follows_the_table() -> void:
 	check(m.is_prestige_unlocked("evo"), "milestone reached")
 	m.tick(50.0) # 20/s × 50 s = 1000 life produced
 	check_big(m.produced_total("life"), BigNumber.from_float(1000.0))
-	check_big(m.prestige_gain("evo"), BigNumber.from_float(10.0), "floor(sqrt(1000 / 10))")
-	check_big(m.prestige_next_threshold("evo"), BigNumber.from_float(1210.0), "10 × 11²")
+	check_approx(m.prestige_milestone_bonus("evo"), 3.0)
+	check_big(m.prestige_gain("evo"), BigNumber.from_float(13.0), "floor(sqrt(1000 / 10) + 3)")
+	check_big(m.prestige_next_threshold("evo"), BigNumber.from_float(1210.0), "10 × (14 - 3)²")
 	var energy := m.amount("energy")
 	check(m.perform_prestige("evo"))
 	check_eq(m.level("start"), 1, "era one research kept")
@@ -144,7 +146,7 @@ func test_evolution_reset_follows_the_table() -> void:
 	check_eq(m.level("path_a"), 0)
 	check_big(m.amount("energy"), energy, "era one resources kept")
 	check(m.amount("life").is_zero(), "era two resources reset")
-	check_big(m.amount("points"), BigNumber.from_float(10.0))
+	check_big(m.amount("points"), BigNumber.from_float(13.0))
 	check_eq(int(m.prestige_counts["evo"]), 1)
 	check(m.territories.is_empty())
 	check(m.produced_total("life").is_zero(), "run totals reset")
@@ -152,6 +154,7 @@ func test_evolution_reset_follows_the_table() -> void:
 	check(m.milestone_times.has("alive"), "milestones kept")
 	check(m.is_prestige_unlocked("evo"), "stays unlocked")
 	check(not m.can_prestige("evo"), "nothing to gain right after a reset")
+	check_approx(m.prestige_milestone_bonus("evo"), 0.0, "milestone bonus counts this run only")
 	_buy(m, ["spark"])
 	check_eq(m.node_state("path_b"), GameModel.NodeState.AVAILABLE, "another path can be chosen")
 
@@ -170,8 +173,8 @@ func test_meta_tree_bonuses() -> void:
 	_rich(m)
 	_buy(m, ["start", "spark"])
 	check_big(m.rate("life"), BigNumber.from_float(20.0), "meta multiplier")
-	m.tick(10.0) # 200 produced -> sqrt(20) = 4.47 × 2 = 8
-	check_big(m.prestige_gain("evo"), BigNumber.from_float(8.0))
+	m.tick(10.0) # 200 produced -> (sqrt(20) + 3) × 2 = 14.9
+	check_big(m.prestige_gain("evo"), BigNumber.from_float(14.0))
 	m.perform_prestige("evo")
 	check_big(m.amount("life"), BigNumber.from_float(100.0), "starting resource after reset")
 	check_eq(m.meta_level("m_boost"), 1, "meta levels persist")

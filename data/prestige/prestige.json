@@ -10,6 +10,14 @@
 				"divisor": 100000,
 				"exponent": 0.5
 			},
+			"milestone_bonus": {
+				"multicellular": 1,
+				"land_conquered": 2,
+				"complex_life": 3,
+				"sapience": 5,
+				"civilization": 8,
+				"planet_mature": 15
+			},
 			"reset_eras": [
 				"abiogenesis",
 				"early_ecosystems",

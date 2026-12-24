@@ -20,6 +20,21 @@
 					"type": "multiply_production",
 					"resource": "biomass",
 					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "genetic_diversity",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "flora",
+					"factor": 1.5
+				},
+				{
+					"type": "multiply_production",
+					"resource": "fauna",
+					"factor": 1.5
 				}
 			],
 			"unlocks": [

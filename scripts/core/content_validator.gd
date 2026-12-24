@@ -389,6 +389,15 @@ static func _validate_prestige(items: Array, refs: Refs, resources: Array, miles
 			var exponent := float(g.get("exponent", 0))
 			if not _is_number(g.get("exponent")) or exponent <= 0.0 or exponent > 1.0:
 				errors.append("prestige '%s': gain.exponent must be in (0, 1]" % id)
+		var bonus: Variant = item.get("milestone_bonus", {})
+		if typeof(bonus) != TYPE_DICTIONARY:
+			errors.append("prestige '%s': milestone_bonus must be an object" % id)
+		else:
+			for m: String in (bonus as Dictionary):
+				if not milestones.has(m):
+					errors.append("prestige '%s': milestone_bonus uses unknown milestone '%s'" % [id, m])
+				if not _is_number(bonus[m]) or float(bonus[m]) < 0.0:
+					errors.append("prestige '%s': milestone_bonus.%s must be a non-negative number" % [id, m])
 		var eras: Variant = item.get("reset_eras", [])
 		if typeof(eras) != TYPE_ARRAY or (eras as Array).is_empty():
 			errors.append("prestige '%s': reset_eras must be a non-empty array" % id)
