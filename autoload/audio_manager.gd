@@ -51,6 +51,13 @@ func _process(_delta: float) -> void:
 	_feed_music()
 
 
+## Releases the music stream at exit (the playback would otherwise outlive
+## the player and be reported as leaked).
+func _exit_tree() -> void:
+	stop_music()
+	_music_player.stream = null
+
+
 # --- Effects -----------------------------------------------------------------------
 
 ## Plays effect [param id] (see [constant SoundSynth.SFX_IDS]). [param pitch]
@@ -119,8 +126,9 @@ func stop_music() -> void:
 
 
 func _update_music_state() -> void:
-	# No audio device to feed in headless runs (tests, servers).
-	var wanted := SettingsManager.music_volume > 0.0 and DisplayServer.get_name() != "headless"
+	# Nothing to feed without an audio device (headless runs, the dummy driver).
+	var wanted := SettingsManager.music_volume > 0.0 and DisplayServer.get_name() != "headless" \
+			and AudioServer.get_driver_name() != "Dummy"
 	if wanted and not _music_player.playing:
 		_start_music()
 	elif not wanted and _music_player.playing:
