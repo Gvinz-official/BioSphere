@@ -236,3 +236,11 @@ func test_generator_templates_validated() -> void:
 	check(_has_error(errors, "generator.penalty_floor"), str(errors))
 	check(_has_error(errors, "generator.palettes"), str(errors))
 
+
+
+func test_unknown_music_mood() -> void:
+	var c := _valid()
+	((c["eras"] as Array)[0] as Dictionary)["music"] = "polka"
+	check(_has_error(ContentValidator.validate(c), "unknown music mood 'polka'"))
+	((c["eras"] as Array)[0] as Dictionary)["music"] = "cosmos"
+	check(ContentValidator.validate(c).is_empty(), "a known mood is accepted")

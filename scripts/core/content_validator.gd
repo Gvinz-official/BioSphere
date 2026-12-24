@@ -129,6 +129,11 @@ static func validate(content: Dictionary) -> PackedStringArray:
 			SPECIALIZATION_FIELDS, errors)
 	refs.planets = _collect_ids(content.get("planets", []), "planet", PLANET_FIELDS, errors)
 
+	for era_v: Variant in content.get("eras", []):
+		if typeof(era_v) == TYPE_DICTIONARY and (era_v as Dictionary).has("music") \
+				and not MusicSynth.has_mood(str((era_v as Dictionary)["music"])):
+			errors.append("era '%s': unknown music mood '%s'" % [(era_v as Dictionary).get("id"), (era_v as Dictionary)["music"]])
+
 	for res: Variant in resources:
 		if typeof(res) != TYPE_DICTIONARY:
 			continue

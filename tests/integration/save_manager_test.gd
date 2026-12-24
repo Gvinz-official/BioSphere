@@ -106,3 +106,32 @@ func test_slot_listing_and_delete() -> void:
 	SaveManager.delete_slot(0)
 	check(not GameState.is_active(), "deleting the active slot closes the game")
 	check(not SaveManager.slot_info(0).has_save())
+
+
+func test_resume_from_background_credits_offline_time_once() -> void:
+	SaveManager.start_new_game(3)
+	var m := GameState.model
+	m.resources[E] = BigNumber.from_float(100.0)
+	m.purchase("particle_resonance")
+	m.purchase("quantum_foam")
+	m.resources[E] = BigNumber.zero()
+	SaveManager.save_current()
+	# The app went to the background half an hour ago.
+	var record := GameState.time_record
+	record.last_save_unix -= 1800
+	record.offline_claimed_until_unix -= 1800
+	record.highest_seen_unix -= 1800
+	var notices: Array[int] = []
+	var on_credit := func() -> void: notices.append(1)
+	SaveManager.offline_credited.connect(on_credit)
+	SaveManager.resume_from_background()
+	check_eq(GameState.last_offline_result.status, TimeValidator.Status.OK)
+	var gain: BigNumber = GameState.last_offline_gains.get(E, BigNumber.zero())
+	var expected := 1.5 * 1800.0 * Modifiers.BASE_OFFLINE_EFFICIENCY
+	check(absf(gain.to_float() - expected) <= 1.5 * 2.0, "offline energy ≈ %.0f, got %s" % [expected, gain])
+	check_eq(notices.size(), 1, "the screen is told to show the notice")
+	# Resuming again right away pays nothing more.
+	SaveManager.resume_from_background()
+	var again: BigNumber = GameState.last_offline_gains.get(E, BigNumber.zero())
+	check(again.to_float() <= 1.5 * 2.0, "interval already claimed")
+	SaveManager.offline_credited.disconnect(on_credit)

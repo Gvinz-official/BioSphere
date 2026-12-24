@@ -19,6 +19,13 @@ func _ready() -> void:
 	_session_start_ticks_msec = Time.get_ticks_msec()
 
 
+## Restarts the session clock from the system clock, as at launch. Used when
+## the app returns from the background (the monotonic timer may not have run).
+func reanchor() -> void:
+	_session_start_unix = int(Time.get_unix_time_from_system())
+	_session_start_ticks_msec = Time.get_ticks_msec()
+
+
 ## Trusted current time in unix seconds for this session.
 func now_unix() -> int:
 	return _session_start_unix + (Time.get_ticks_msec() - _session_start_ticks_msec) / 1000

@@ -24,6 +24,14 @@
 	"settings.effects": "Visual effects",
 	"settings.language": "Language",
 	"settings.close": "Close",
+	"settings.section_sound": "Sound and language",
+	"settings.section_display": "Display and accessibility",
+	"settings.text_size": "Text size",
+	"settings.text_size_0": "Normal",
+	"settings.text_size_1": "Large",
+	"settings.text_size_2": "Extra large",
+	"settings.reduce_motion": "Reduce motion",
+	"settings.high_contrast": "High contrast",
 	"lang.en": "English",
 	"lang.ru": "Русский",
 	"game.save": "Save",
@@ -882,5 +890,6 @@
 	"game.menu_title": "Menu",
 	"game.main_menu": "Main menu",
 	"game.menu_tip": "Menu (Esc)",
-	"game.research_tip": "Research tree (Tab)"
+	"game.research_tip": "Research tree (Tab)",
+	"research.zoom_tip": "Zoom the tree (also Ctrl + wheel, pinch, + and −)"
 }

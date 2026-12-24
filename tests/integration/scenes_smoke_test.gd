@@ -306,3 +306,74 @@ func test_locale_switch_updates_hud() -> void:
 	TranslationServer.set_locale(previous)
 	LocalizationManager.locale_changed.emit(previous)
 	await _unmount(game)
+
+
+## Stage 5: keyboard tap, Android back button, tree zoom, accessibility
+## settings and procedural audio hooks.
+func test_keyboard_back_button_zoom_and_accessibility() -> void:
+	var real_settings := SettingsManager.settings_path
+	SettingsManager.settings_path = "user://test_saves/smoke_settings.cfg"
+	SaveManager.start_new_game(0)
+	var m := GameState.model
+	var game := _mount(SceneRouter.GAMEPLAY)
+	await _frames(3)
+
+	var taps_before := int(AudioManager.played_counts.get("tap", 0))
+	var space := InputEventKey.new()
+	space.physical_keycode = KEY_SPACE
+	space.pressed = true
+	game.get_viewport().push_input(space)
+	await _frames(1)
+	check_eq(m.total_clicks, 1, "Space taps the world")
+	check(int(AudioManager.played_counts.get("tap", 0)) > taps_before, "the tap plays a sound")
+	var echo: InputEventKey = space.duplicate()
+	echo.echo = true
+	game.get_viewport().push_input(echo)
+	await _frames(1)
+	check_eq(m.total_clicks, 1, "holding Space does not auto-tap")
+
+	# Android back button: menu, then the open screen.
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(game.is_menu_open(), "back opens the menu")
+	var hint := game.find_child("HintsButton", true, false).find_child("Shortcut", true, false) as Label
+	check(hint != null and hint.text == "H", "menu items show their keyboard shortcut")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(not game.is_menu_open(), "back closes the menu")
+	game._toggle_research()
+	await _frames(2)
+	var views := game.find_children("*", "ResearchView", true, false)
+	check_eq(views.size(), 1, "research is open")
+	var view: ResearchView = views[0]
+	view.zoom_by(10.0)
+	check_eq(view.zoom(), ResearchView.ZOOM_MAX, "zoom stops at the maximum")
+	view.zoom_by(0.01)
+	check_eq(view.zoom(), ResearchView.ZOOM_MIN, "zoom stops at the minimum")
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _frames(2)
+	check(game.find_children("*", "ResearchView", true, false).is_empty(), "back closes the open screen")
+
+	# Accessibility settings apply at once and persist.
+	SettingsManager.set_text_scale(1.3)
+	check_eq((game as Control).theme.default_font_size, 23, "larger text rebuilds the theme")
+	SettingsManager.set_high_contrast(true)
+	check_eq((UiTheme.palette("matter")["panel"] as Color).a, 1.0, "high contrast makes panels opaque")
+	SettingsManager.set_reduce_motion(true)
+	game._on_world_tapped(game.get_viewport().get_visible_rect().size / 2.0)
+	var world: WorldView = game.find_children("*", "WorldView", true, false)[0]
+	check(not world.is_bouncing(), "no bounce with reduced motion")
+	SettingsManager.load_settings()
+	check_eq(SettingsManager.text_scale, 1.3, "text size persists")
+	check(SettingsManager.high_contrast and SettingsManager.reduce_motion, "contrast and motion persist")
+	SettingsManager.set_text_scale(1.0)
+	SettingsManager.set_high_contrast(false)
+	SettingsManager.set_reduce_motion(false)
+
+	# Every era has a palette of its own and a music mood.
+	for era_id in m.content.era_ids():
+		var era := m.content.era(era_id)
+		check(UiTheme.PALETTES.has(str(era.get("palette", ""))), "era %s has its own palette" % era_id)
+		check(MusicSynth.has_mood(str(era.get("music", ""))), "era %s has a music mood" % era_id)
+	await _unmount(game)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SettingsManager.settings_path))
+	SettingsManager.settings_path = real_settings
+	SettingsManager.load_settings()

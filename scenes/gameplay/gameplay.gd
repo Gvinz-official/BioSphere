@@ -7,6 +7,10 @@ extends Control
 
 const HUD_REFRESH_SEC: float = 0.1
 const TUTORIAL_REFRESH_SEC: float = 0.3
+const HUD_MARGIN: float = 20.0
+## Fast tapping raises the tap sound a little, up to this many steps.
+const TAP_COMBO_MAX: float = 12.0
+const TAP_COMBO_PITCH: float = 0.015
 
 var model: GameModel
 var _world: WorldView
@@ -52,6 +56,7 @@ var _hud_dirty: bool = true
 var _palette_name: String = ""
 var _banner_queue: Array[PackedStringArray] = []
 var _banner_showing: bool = false
+var _tap_combo: float = 0.0
 
 
 func _ready() -> void:
@@ -63,6 +68,7 @@ func _ready() -> void:
 	_world = WorldView.new()
 	add_child(_world)
 	_world.set_effects_enabled(SettingsManager.effects_enabled)
+	_world.set_motion_enabled(SettingsManager.motion_enabled())
 	_world.apply_flags(model.modifiers.world_flags, false)
 	_world.set_territories(_territory_colors(), false)
 	_world.set_planet(model.current_planet_def().get("visual", {}))
@@ -88,16 +94,22 @@ func _ready() -> void:
 	model.colony_founded.connect(_on_colony_founded)
 	model.colonies_changed.connect(_on_colonies_changed)
 	model.achievement_unlocked.connect(_on_achievement_unlocked)
+	model.meta_purchased.connect(_on_meta_purchased)
 	SettingsManager.setting_changed.connect(_on_setting_changed)
 	LocalizationManager.locale_changed.connect(_on_locale_changed)
 	SaveManager.save_failed.connect(_on_save_failed)
+	SaveManager.offline_credited.connect(_show_load_notices)
+	get_viewport().size_changed.connect(_apply_safe_area)
 
+	_apply_safe_area()
 	_refresh_hud()
 	_refresh_tutorial()
 	_show_load_notices()
+	AudioManager.set_music_mood(_era_music())
 
 
 func _process(delta: float) -> void:
+	_tap_combo = maxf(_tap_combo - delta * 4.0, 0.0)
 	_hud_timer -= delta
 	if _hud_dirty and _hud_timer <= 0.0:
 		_hud_timer = HUD_REFRESH_SEC
@@ -124,9 +136,42 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(InputActions.OPEN_HINTS) and not _has_overlay():
 		get_viewport().set_input_as_handled()
 		_open_hints()
+	elif event.is_action_pressed(InputActions.TAP_WORLD) and _mode == null and not _has_overlay() \
+			and not is_menu_open():
+		get_viewport().set_input_as_handled()
+		_on_world_tapped(get_viewport_rect().size / 2.0)
 	elif event.is_action_pressed("ui_cancel") and not _has_overlay() and _mode == null:
 		get_viewport().set_input_as_handled()
+		toggle_menu(true)
+
+
+## Android back button: closes the topmost layer, or opens the menu.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _has_overlay():
+		_overlay.queue_free()
+	elif _mode != null:
+		_close_mode()
+	elif is_menu_open():
+		close_menu()
+	else:
 		toggle_menu()
+
+
+## Keeps the HUD and open screens clear of notches and system bars (mobile).
+func _apply_safe_area() -> void:
+	SafeArea.apply_margins(_hud as MarginContainer, HUD_MARGIN)
+	if _mode:
+		_fit_mode_to_safe_area()
+
+
+func _fit_mode_to_safe_area() -> void:
+	var i := SafeArea.insets(get_viewport())
+	_mode.offset_left = i.x
+	_mode.offset_top = i.y
+	_mode.offset_right = -i.z
+	_mode.offset_bottom = -i.w
 
 
 # --- HUD ---------------------------------------------------------------------------
@@ -136,7 +181,7 @@ func _build_hud() -> void:
 	_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side: String in ["left", "right", "top", "bottom"]:
-		_hud.add_theme_constant_override("margin_" + side, 20)
+		_hud.add_theme_constant_override("margin_" + side, int(HUD_MARGIN))
 	add_child(_hud)
 
 	var col := VBoxContainer.new()
@@ -245,29 +290,48 @@ func _build_menu() -> void:
 	header.add_child(close)
 	_menu_screens_sep = HSeparator.new()
 	box.add_child(_menu_screens_sep)
-	_encyclopedia_button = _menu_item(box, "game.encyclopedia", _toggle_encyclopedia, "EncyclopediaButton")
-	_evolution_button = _menu_item(box, "game.evolution", _toggle_evolution, "EvolutionButton")
-	_colonies_button = _menu_item(box, "game.colonies", _toggle_mode.bind("colonies"), "ColoniesButton")
-	_planets_button = _menu_item(box, "game.planets", _toggle_mode.bind("planets"), "PlanetsButton")
-	_universe_button = _menu_item(box, "game.universe", _toggle_mode.bind("universe"), "UniverseButton")
-	_achievements_button = _menu_item(box, "game.achievements", _toggle_mode.bind("achievements"), "AchievementsButton")
+	_encyclopedia_button = _menu_item(box, "game.encyclopedia", _toggle_encyclopedia, "EncyclopediaButton",
+			InputActions.TOGGLE_ENCYCLOPEDIA)
+	_evolution_button = _menu_item(box, "game.evolution", _toggle_evolution, "EvolutionButton",
+			InputActions.TOGGLE_EVOLUTION)
+	_colonies_button = _menu_item(box, "game.colonies", _toggle_mode.bind("colonies"), "ColoniesButton",
+			InputActions.TOGGLE_COLONIES)
+	_planets_button = _menu_item(box, "game.planets", _toggle_mode.bind("planets"), "PlanetsButton",
+			InputActions.TOGGLE_PLANETS)
+	_universe_button = _menu_item(box, "game.universe", _toggle_mode.bind("universe"), "UniverseButton",
+			InputActions.TOGGLE_UNIVERSE)
+	_achievements_button = _menu_item(box, "game.achievements", _toggle_mode.bind("achievements"),
+			"AchievementsButton", InputActions.TOGGLE_ACHIEVEMENTS)
 	box.add_child(HSeparator.new())
-	_menu_item(box, "game.help", _open_hints, "HintsButton")
+	_menu_item(box, "game.help", _open_hints, "HintsButton", InputActions.OPEN_HINTS)
 	_menu_item(box, "game.save", _save, "SaveButton")
 	_menu_item(box, "game.settings", _open_settings, "SettingsButton")
 	_menu_item(box, "game.main_menu", _back_to_menu, "ExitButton")
 
 
-func _menu_item(box: Control, key: String, action: Callable, node_name: String) -> Button:
+func _menu_item(box: Control, key: String, action: Callable, node_name: String,
+		shortcut: StringName = &"") -> Button:
 	var b := Button.new()
 	b.name = node_name
 	b.text = key
-	b.focus_mode = Control.FOCUS_NONE
+	# Arrow keys move between items when the menu was opened from the keyboard.
+	b.focus_mode = Control.FOCUS_ALL
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(0, 46)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.pressed.connect(_on_menu_item.bind(action))
 	box.add_child(b)
+	# The keyboard shortcut, right-aligned (not on touch devices).
+	var key_text := InputActions.key_label(shortcut) if not shortcut.is_empty() else ""
+	if not key_text.is_empty() and not OS.has_feature("mobile"):
+		var hint := Label.new()
+		hint.name = "Shortcut"
+		hint.text = key_text
+		hint.theme_type_variation = "DimLabel"
+		hint.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(hint)
+		hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 14)
 	return b
 
 
@@ -281,17 +345,35 @@ func _on_menu_backdrop_input(event: InputEvent) -> void:
 		close_menu()
 
 
-func toggle_menu() -> void:
+## Opens or closes the in-game menu. Opened from the keyboard, the first item
+## takes focus so the arrow keys and Enter work.
+func toggle_menu(from_keyboard: bool = false) -> void:
 	if _menu_layer.visible:
 		close_menu()
 	elif not _has_overlay():
 		_close_mode()
 		_menu_layer.visible = true
 		_menu_layer.move_to_front()
+		ScreenFx.pop_in(_menu_layer.get_child(1).get_child(0) as Control, 0.16)
+		AudioManager.play("ui_open")
+		if from_keyboard:
+			for b: Button in [_encyclopedia_button, _evolution_button, _colonies_button, _planets_button,
+					_universe_button, _achievements_button]:
+				if b.visible:
+					b.grab_focus()
+					return
+			var hints := _menu_layer.find_child("HintsButton", true, false) as Button
+			if hints:
+				hints.grab_focus()
 
 
 func close_menu() -> void:
+	if _menu_layer.visible:
+		AudioManager.play("ui_close")
 	_menu_layer.visible = false
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused and _menu_layer.is_ancestor_of(focused):
+		focused.release_focus()
 
 
 func is_menu_open() -> bool:
@@ -371,9 +453,12 @@ func _on_save_failed(_slot: int, _err: Error) -> void:
 func _on_world_tapped(screen_pos: Vector2) -> void:
 	var gain := model.click()
 	_world.play_tap_bounce()
+	_tap_combo = minf(_tap_combo + 1.0, TAP_COMBO_MAX)
+	AudioManager.play("tap", 1.0 + _tap_combo * TAP_COMBO_PITCH, 0.04)
 	if SettingsManager.effects_enabled and not gain.is_zero():
-		FloatingText.spawn(self, "+" + LocalizationManager.format_number(gain), screen_pos,
-			UiTheme.palette(_palette_name)["accent_alt"])
+		var color: Color = UiTheme.palette(_palette_name)["accent_alt"]
+		FloatingText.spawn(self, "+" + LocalizationManager.format_number(gain), screen_pos, color)
+		ScreenFx.burst(self, screen_pos, color, 8, 110.0)
 
 
 func _on_world_rotated() -> void:
@@ -393,11 +478,23 @@ func _on_research_completed(node_id: String, level: int) -> void:
 	# Era and milestone announcements cover key nodes that have those effects.
 	if level == 1 and str(def.get("category", "")) == "key" and not _has_effect(def, "unlock_era") \
 			and not _has_effect(def, "milestone"):
+		AudioManager.play("discovery")
 		_announce(tr(&"game.discovery"), tr(StringName(str(def.get("name_key", "")))))
+	elif not _has_effect(def, "unlock_era") and not _has_effect(def, "milestone"):
+		AudioManager.play("purchase", 1.0, 0.03)
+
+
+func _on_meta_purchased(_node_id: String, _level: int) -> void:
+	AudioManager.play("purchase", 1.0, 0.03)
 
 
 func _on_era_unlocked(era_id: String) -> void:
 	_apply_palette()
+	var accent: Color = UiTheme.palette(_palette_name)["accent"]
+	AudioManager.play("era")
+	AudioManager.set_music_mood(_era_music())
+	ScreenFx.flash(self, accent, 0.28, 1.2)
+	ScreenFx.burst(self, size / 2.0, accent, 42, 340.0)
 	_announce(tr(&"game.new_era"), tr(StringName(model.content.name_key("era", era_id))))
 	if _mode_name == "research":
 		# Reopen the research screen in the new era's palette.
@@ -407,12 +504,14 @@ func _on_era_unlocked(era_id: String) -> void:
 
 
 func _on_milestone(milestone_id: String) -> void:
+	AudioManager.play("discovery")
 	_announce(tr(&"game.discovery"), tr(StringName("game.milestone." + milestone_id)))
 	SaveManager.save_current()
 
 
 func _on_territory_opened(_index: int, biome_id: String) -> void:
 	_world.set_territories(_territory_colors(), true)
+	AudioManager.play("territory")
 	Toast.show_message(self, tr(&"game.new_territory").format({
 		"biome": tr(StringName(model.content.name_key("biome", biome_id)))}))
 	_refresh_tutorial()
@@ -420,6 +519,7 @@ func _on_territory_opened(_index: int, biome_id: String) -> void:
 
 func _on_entry_discovered(entry_id: String) -> void:
 	_mark_hud_dirty()
+	AudioManager.play("entry")
 	Toast.show_message(self, "%s: %s" % [tr(&"game.encyclopedia"),
 		tr(StringName(model.content.name_key("entry", entry_id)))])
 
@@ -432,6 +532,9 @@ func _on_prestige_performed(prestige_id: String, gained: BigNumber) -> void:
 	_world.set_territories(_territory_colors(), false)
 	_world.set_colonies(_colony_colors(), false)
 	_apply_palette()
+	AudioManager.play("prestige")
+	AudioManager.set_music_mood(_era_music())
+	ScreenFx.flash(self, Color(1, 1, 1), 0.4, 1.6)
 	var def := model.content.prestige(prestige_id)
 	_announce(tr(StringName(str(def.get("name_key", "")))), tr(StringName(str(def.get("done_key", "prestige.done")))).format({
 		"amount": LocalizationManager.format_number(gained),
@@ -447,6 +550,7 @@ func _on_prestige_performed(prestige_id: String, gained: BigNumber) -> void:
 
 func _on_colony_founded(index: int) -> void:
 	_world.set_colonies(_colony_colors(), true)
+	AudioManager.play("colony")
 	Toast.show_message(self, tr(&"game.colony_founded").format({"n": index + 1}))
 	_mark_hud_dirty()
 	_refresh_tutorial()
@@ -456,6 +560,7 @@ func _on_achievement_unlocked(achievement_id: String, tier: int) -> void:
 	var def := model.content.achievement(achievement_id)
 	var max_tier := Achievements.thresholds(def).size()
 	var achievement_name := tr(StringName(str(def.get("name_key", ""))))
+	AudioManager.play("achievement")
 	if max_tier > 1:
 		Toast.show_message(self, tr(&"game.achievement_tier").format({"name": achievement_name, "tier": tier, "max": max_tier}))
 	else:
@@ -511,6 +616,10 @@ func _apply_palette() -> void:
 	var era := model.current_era()
 	_palette_name = str(model.content.era(era).get("palette", UiTheme.DEFAULT_PALETTE))
 	theme = UiTheme.build(_palette_name)
+
+
+func _era_music() -> String:
+	return str(model.content.era(model.current_era()).get("music", MusicSynth.DEFAULT_MOOD))
 
 
 # --- Full-screen modes ----------------------------------------------------------------
@@ -577,6 +686,8 @@ func _open_mode(mode_name: String) -> void:
 	_mode_name = mode_name
 	add_child(_mode)
 	_mode.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fit_mode_to_safe_area()
+	ScreenFx.pop_in(_mode)
 	# Tutorial events use the original view names.
 	_tutorial_events["view_opened:" + str(TUTORIAL_VIEW_NAMES.get(mode_name, mode_name))] = true
 	# Keep tutorial hints visible above the screen; screens have their own
@@ -661,6 +772,15 @@ func _back_to_menu() -> void:
 	SceneRouter.goto_main_menu(get_tree())
 
 
-func _on_setting_changed(key: StringName, value: Variant) -> void:
-	if key == &"effects_enabled":
-		_world.set_effects_enabled(bool(value))
+func _on_setting_changed(key: StringName, _value: Variant) -> void:
+	match key:
+		&"effects_enabled", &"reduce_motion":
+			_world.set_effects_enabled(SettingsManager.effects_enabled)
+			_world.set_motion_enabled(SettingsManager.motion_enabled())
+		&"text_scale", &"high_contrast":
+			_apply_palette()
+			if not _mode_name.is_empty():
+				# Rebuild the open screen with the new text size or contrast.
+				var name_was := _mode_name
+				_close_mode()
+				_open_mode(name_was)

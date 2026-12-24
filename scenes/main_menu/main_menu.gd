@@ -26,6 +26,7 @@ func _ready() -> void:
 	_world = WorldView.new()
 	add_child(_world)
 	_world.set_effects_enabled(SettingsManager.effects_enabled)
+	_world.set_motion_enabled(SettingsManager.motion_enabled())
 	var flags := {}
 	for f in SHOWCASE_FLAGS:
 		flags[f] = true
@@ -94,12 +95,32 @@ func _ready() -> void:
 		bottom.add_child(quit)
 
 	LocalizationManager.locale_changed.connect(_on_locale_changed)
+	SettingsManager.setting_changed.connect(_on_setting_changed)
 	_refresh_slots()
 	_fade_in(title)
+	AudioManager.set_music_mood(MusicSynth.DEFAULT_MOOD)
+
+
+## Android back button: closes an open dialog first, otherwise leaves the app.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if is_instance_valid(_overlay):
+			_overlay.queue_free()
+		else:
+			get_tree().quit()
+
+
+func _on_setting_changed(key: StringName, _value: Variant) -> void:
+	match key:
+		&"effects_enabled", &"reduce_motion":
+			_world.set_effects_enabled(SettingsManager.effects_enabled)
+			_world.set_motion_enabled(SettingsManager.motion_enabled())
+		&"text_scale", &"high_contrast":
+			theme = UiTheme.build("colonization")
 
 
 func _fade_in(title: Control) -> void:
-	if not SettingsManager.effects_enabled:
+	if not SettingsManager.motion_enabled():
 		return
 	_ui.modulate.a = 0.0
 	var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -148,7 +169,7 @@ func _build_slot_row(info: SaveManager.SlotInfo) -> Control:
 	row.add_child(text_col)
 	var name_label := Label.new()
 	name_label.text = tr(&"menu.slot_title").format({"n": info.slot + 1})
-	name_label.add_theme_font_size_override("font_size", 20)
+	name_label.add_theme_font_size_override("font_size", UiTheme.font(20))
 	text_col.add_child(name_label)
 	var detail := Label.new()
 	detail.theme_type_variation = "DimLabel"

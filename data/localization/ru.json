@@ -24,6 +24,14 @@
 	"settings.effects": "Визуальные эффекты",
 	"settings.language": "Язык",
 	"settings.close": "Закрыть",
+	"settings.section_sound": "Звук и язык",
+	"settings.section_display": "Экран и доступность",
+	"settings.text_size": "Размер текста",
+	"settings.text_size_0": "Обычный",
+	"settings.text_size_1": "Крупный",
+	"settings.text_size_2": "Очень крупный",
+	"settings.reduce_motion": "Меньше движения",
+	"settings.high_contrast": "Высокий контраст",
 	"lang.en": "English",
 	"lang.ru": "Русский",
 	"game.save": "Сохранить",
@@ -882,5 +890,6 @@
 	"game.menu_title": "Меню",
 	"game.main_menu": "Главное меню",
 	"game.menu_tip": "Меню (Esc)",
-	"game.research_tip": "Дерево исследований (Tab)"
+	"game.research_tip": "Дерево исследований (Tab)",
+	"research.zoom_tip": "Масштаб дерева (также Ctrl + колесо, щипок, + и −)"
 }

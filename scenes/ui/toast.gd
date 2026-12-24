@@ -22,7 +22,7 @@ static func show_message(parent: Node, text: String) -> void:
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size = Vector2(260, 0)
-	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_font_size_override("font_size", UiTheme.font(16))
 	toast.add_child(label)
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(toast)

@@ -6,91 +6,104 @@
 			"order": 0,
 			"name_key": "era.matter.name",
 			"desc_key": "era.matter.desc",
-			"palette": "matter"
+			"palette": "matter",
+			"music": "cosmos"
 		},
 		{
 			"id": "planetogenesis",
 			"order": 1,
 			"name_key": "era.planetogenesis.name",
 			"desc_key": "era.planetogenesis.desc",
-			"palette": "planetogenesis"
+			"palette": "planetogenesis",
+			"music": "cosmos"
 		},
 		{
 			"id": "abiogenesis",
 			"order": 2,
 			"name_key": "era.abiogenesis.name",
 			"desc_key": "era.abiogenesis.desc",
-			"palette": "abiogenesis"
+			"palette": "abiogenesis",
+			"music": "primordial"
 		},
 		{
 			"id": "early_ecosystems",
 			"order": 3,
 			"name_key": "era.early_ecosystems.name",
 			"desc_key": "era.early_ecosystems.desc",
-			"palette": "early_ecosystems"
+			"palette": "early_ecosystems",
+			"music": "primordial"
 		},
 		{
 			"id": "land_colonization",
 			"order": 4,
 			"name_key": "era.land_colonization.name",
 			"desc_key": "era.land_colonization.desc",
-			"palette": "land_colonization"
+			"palette": "land_colonization",
+			"music": "life"
 		},
 		{
 			"id": "complex_life",
 			"order": 5,
 			"name_key": "era.complex_life.name",
 			"desc_key": "era.complex_life.desc",
-			"palette": "complex_life"
+			"palette": "complex_life",
+			"music": "life"
 		},
 		{
 			"id": "intelligence",
 			"order": 6,
 			"name_key": "era.intelligence.name",
 			"desc_key": "era.intelligence.desc",
-			"palette": "intelligence"
+			"palette": "intelligence",
+			"music": "life"
 		},
 		{
 			"id": "civilization",
 			"order": 7,
 			"name_key": "era.civilization.name",
 			"desc_key": "era.civilization.desc",
-			"palette": "civilization"
+			"palette": "civilization",
+			"music": "civilization"
 		},
 		{
 			"id": "planetary_maturity",
 			"order": 8,
 			"name_key": "era.planetary_maturity.name",
 			"desc_key": "era.planetary_maturity.desc",
-			"palette": "planetary_maturity"
+			"palette": "planetary_maturity",
+			"music": "civilization"
 		},
 		{
 			"id": "space_age",
 			"order": 9,
 			"name_key": "era.space_age.name",
 			"desc_key": "era.space_age.desc",
-			"palette": "space_age"
+			"palette": "space_age",
+			"music": "stellar"
 		},
 		{
 			"id": "colonization",
 			"order": 10,
 			"name_key": "era.colonization.name",
 			"desc_key": "era.colonization.desc",
-			"palette": "colonization"
+			"palette": "colonization",
+			"music": "stellar"
 		},
 		{
 			"id": "galactic",
 			"order": 11,
 			"name_key": "era.galactic.name",
 			"desc_key": "era.galactic.desc",
-			"palette": "galactic"
+			"palette": "galactic",
+			"music": "stellar"
 		},
 		{
 			"id": "superstructures",
 			"order": 12,
 			"name_key": "era.superstructures.name",
 			"desc_key": "era.superstructures.desc",
-			"palette": "superstructures"
+			"palette": "superstructures",
+			"music": "stellar"
 		}
 	]
 }

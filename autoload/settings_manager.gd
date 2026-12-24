@@ -11,6 +11,10 @@ const SUPPORTED_LOCALES: PackedStringArray = ["en", "ru"]
 const UI_SCALE_MIN: float = 0.75
 const UI_SCALE_MAX: float = 2.0
 const AUTOSAVE_MIN_SEC: int = 15
+## Text size steps offered in the settings (accessibility).
+const TEXT_SCALES: Array[float] = [1.0, 1.15, 1.3]
+## Phones and tablets start with a larger interface for touch (GDD §14.2).
+const MOBILE_UI_SCALE: float = 1.15
 
 var music_volume: float = 0.8
 var sfx_volume: float = 0.8
@@ -18,6 +22,11 @@ var ui_scale: float = 1.0
 var effects_enabled: bool = true
 var locale: String = ""
 var autosave_interval_sec: int = 60
+## Accessibility (GDD §14.3): text size, a high-contrast theme, and less
+## motion (no camera spin, bounces, slides or screen transitions).
+var text_scale: float = 1.0
+var high_contrast: bool = false
+var reduce_motion: bool = false
 
 ## Overridable in tests to avoid touching the real settings file.
 var settings_path: String = SETTINGS_PATH
@@ -35,8 +44,11 @@ func load_settings() -> void:
 		push_warning("Settings: could not read %s (%s); using defaults" % [settings_path, error_string(err)])
 	music_volume = clampf(float(cfg.get_value("audio", "music_volume", music_volume)), 0.0, 1.0)
 	sfx_volume = clampf(float(cfg.get_value("audio", "sfx_volume", sfx_volume)), 0.0, 1.0)
-	ui_scale = clampf(float(cfg.get_value("ui", "scale", ui_scale)), UI_SCALE_MIN, UI_SCALE_MAX)
+	ui_scale = clampf(float(cfg.get_value("ui", "scale", default_ui_scale())), UI_SCALE_MIN, UI_SCALE_MAX)
 	effects_enabled = bool(cfg.get_value("ui", "effects_enabled", effects_enabled))
+	text_scale = nearest_text_scale(float(cfg.get_value("accessibility", "text_scale", text_scale)))
+	high_contrast = bool(cfg.get_value("accessibility", "high_contrast", high_contrast))
+	reduce_motion = bool(cfg.get_value("accessibility", "reduce_motion", reduce_motion))
 	autosave_interval_sec = maxi(int(cfg.get_value("game", "autosave_interval_sec", autosave_interval_sec)), AUTOSAVE_MIN_SEC)
 	var saved_locale := str(cfg.get_value("ui", "locale", ""))
 	locale = saved_locale if SUPPORTED_LOCALES.has(saved_locale) else detect_os_locale()
@@ -49,6 +61,9 @@ func save_settings() -> void:
 	cfg.set_value("ui", "scale", ui_scale)
 	cfg.set_value("ui", "effects_enabled", effects_enabled)
 	cfg.set_value("ui", "locale", locale)
+	cfg.set_value("accessibility", "text_scale", text_scale)
+	cfg.set_value("accessibility", "high_contrast", high_contrast)
+	cfg.set_value("accessibility", "reduce_motion", reduce_motion)
 	cfg.set_value("game", "autosave_interval_sec", autosave_interval_sec)
 	var err := cfg.save(settings_path)
 	if err != OK:
@@ -70,6 +85,36 @@ func set_ui_scale(value: float) -> void:
 
 func set_effects_enabled(value: bool) -> void:
 	_update(&"effects_enabled", value)
+
+
+func set_text_scale(value: float) -> void:
+	_update(&"text_scale", nearest_text_scale(value))
+
+
+func set_high_contrast(value: bool) -> void:
+	_update(&"high_contrast", value)
+
+
+func set_reduce_motion(value: bool) -> void:
+	_update(&"reduce_motion", value)
+
+
+## True when animations that move things (bounces, slides, spins, screen
+## transitions) should play.
+func motion_enabled() -> bool:
+	return effects_enabled and not reduce_motion
+
+
+static func default_ui_scale() -> float:
+	return MOBILE_UI_SCALE if OS.has_feature("mobile") else 1.0
+
+
+static func nearest_text_scale(value: float) -> float:
+	var best := TEXT_SCALES[0]
+	for s in TEXT_SCALES:
+		if absf(s - value) < absf(best - value):
+			best = s
+	return best
 
 
 func set_locale(value: String) -> void:

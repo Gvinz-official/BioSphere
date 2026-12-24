@@ -25,6 +25,8 @@ const TRANSITION_SEC: float = 1.6
 
 var _flags: Dictionary = {}
 var _effects: bool = true
+## Camera spin, bounces and cinematic camera moves (off with "reduce motion").
+var _motion: bool = true
 var _yaw: float = 0.0
 var _pitch: float = 0.15
 var _distance: float = 4.2
@@ -95,6 +97,13 @@ func _ready() -> void:
 
 
 # --- Public API ------------------------------------------------------------------
+
+func set_motion_enabled(enabled: bool) -> void:
+	_motion = enabled
+	if not enabled and _bounce and _bounce.is_valid():
+		_bounce.kill()
+		_pivot.scale = Vector3.ONE
+
 
 func set_effects_enabled(enabled: bool) -> void:
 	_effects = enabled
@@ -268,17 +277,19 @@ func _body_radius() -> float:
 
 
 ## A tap on the central body: the world gives a quick springy bounce and a
-## ring of light spreads from it. Skipped when effects are off.
+## ring of light spreads from it. No bounce with reduced motion, nothing at
+## all with effects off.
 func play_tap_bounce() -> void:
 	if not _effects:
 		return
-	if _bounce and _bounce.is_valid():
-		_bounce.kill()
-	_bounce = create_tween()
-	_bounce.tween_property(_pivot, "scale", Vector3.ONE * TAP_SQUASH, TAP_SQUASH_SEC) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_bounce.tween_property(_pivot, "scale", Vector3.ONE, TAP_SPRING_SEC) \
-		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	if _motion:
+		if _bounce and _bounce.is_valid():
+			_bounce.kill()
+		_bounce = create_tween()
+		_bounce.tween_property(_pivot, "scale", Vector3.ONE * TAP_SQUASH, TAP_SQUASH_SEC) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_bounce.tween_property(_pivot, "scale", Vector3.ONE, TAP_SPRING_SEC) \
+			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	var ripple := _ripples[_next_ripple]
 	_next_ripple = (_next_ripple + 1) % _ripples.size()
 	var r := _body_radius()
@@ -310,7 +321,7 @@ func set_showcase(offset_x: float, distance: float) -> void:
 
 ## Briefly takes the camera closer, then returns control (GDD §13.2).
 func play_discovery_shot() -> void:
-	if not _effects:
+	if not _effects or not _motion:
 		return
 	# Shots in quick succession return to the distance the player chose.
 	var start := _target_distance
@@ -328,7 +339,7 @@ func play_discovery_shot() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_idle_time += delta
-	if _effects and _idle_time > 3.0:
+	if _motion and _idle_time > 3.0:
 		_yaw += IDLE_SPIN * delta
 	_distance = lerpf(_distance, _target_distance, clampf(delta * 6.0, 0.0, 1.0))
 	_update_camera()

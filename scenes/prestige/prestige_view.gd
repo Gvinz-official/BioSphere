@@ -397,11 +397,11 @@ func _build_tree() -> void:
 		var btn := ResearchNodeButton.new()
 		btn.name = "Meta_" + id
 		btn.setup(id, false, palette)
-		btn.position = MARGIN + Vector2(float(pos[0]), float(pos[1])) * CELL
+		btn.position = MARGIN + Vector2(float(pos[0]), float(pos[1])) * CELL * SettingsManager.text_scale
 		btn.pressed.connect(select_meta.bind(id))
 		_canvas.add_child(btn)
 		_buttons[id] = btn
-		max_pos = max_pos.max(btn.position + ResearchNodeButton.SIZE)
+		max_pos = max_pos.max(btn.position + ResearchNodeButton.node_size())
 	_canvas.custom_minimum_size = max_pos + MARGIN
 	var ids := model.content.meta_nodes_for(prestige_id)
 	if _selected.is_empty() and not ids.is_empty():
@@ -434,8 +434,8 @@ func _draw_links() -> void:
 			if not _buttons.has(pre):
 				continue
 			var from_btn: ResearchNodeButton = _buttons[pre]
-			var a := from_btn.position + Vector2(ResearchNodeButton.SIZE.x, ResearchNodeButton.SIZE.y * 0.5)
-			var b := to_btn.position + Vector2(0, ResearchNodeButton.SIZE.y * 0.5)
+			var a := from_btn.position + Vector2(ResearchNodeButton.node_size().x, ResearchNodeButton.node_size().y * 0.5)
+			var b := to_btn.position + Vector2(0, ResearchNodeButton.node_size().y * 0.5)
 			var done := model.meta_level(str(pre)) > 0
 			var color: Color = Color(palette["accent_alt"], 0.8) if done else Color(palette["text_dim"], 0.35)
 			var mid := (a.x + b.x) * 0.5

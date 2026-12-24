@@ -6,6 +6,11 @@ extends Button
 enum Look { LOCKED, UNAFFORDABLE, AFFORDABLE, DONE, EXCLUDED }
 
 const SIZE: Vector2 = Vector2(185, 70)
+
+
+## Node size at the current text size, so labels never get cut off.
+static func node_size() -> Vector2:
+	return (SIZE * SettingsManager.text_scale).round()
 const KEY_COLOR: Color = Color(1.0, 0.8, 0.3)
 
 var node_id: String = ""
@@ -19,12 +24,12 @@ func setup(p_node_id: String, p_is_key: bool, palette: Dictionary) -> void:
 	node_id = p_node_id
 	is_key = p_is_key
 	_palette = palette
-	custom_minimum_size = SIZE
-	size = SIZE
+	custom_minimum_size = node_size()
+	size = node_size()
 	clip_text = true
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	focus_mode = Control.FOCUS_ALL
-	add_theme_font_size_override("font_size", 16)
+	add_theme_font_size_override("font_size", UiTheme.font(16))
 
 
 func update_view(title: String, subtitle: String, look: Look, selected: bool) -> void:

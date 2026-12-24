@@ -17,6 +17,9 @@ Design source of truth: `docs/GDD.md` (Russian). Items marked УТВЕРЖДЕН
 - Procedural worlds: a planet with a `generator` record is a template; `PlanetGenerator.generate(template, seed, depth)` must stay deterministic for one seed, depth and `GENERATOR_VERSION` (own `RandomNumberGenerator`, never the global one). Saves keep the seed, depth and generator version, never the generated world. Changing generator output means bumping `GENERATOR_VERSION`.
 - Converters (`convert`) divert a share of the input's *production*, never its stock, so chains cannot dead-end; keep it that way.
 - UI must not connect lambdas to long-lived objects (autoloads, `GameState.model`): connect methods, which Godot disconnects automatically when the node is freed.
+- Sound is procedural: effects are recipes in `SoundSynth.RECIPES`, played with `AudioManager.play(id)`; an era's music mood is its `music` field (a `MusicSynth.MOODS` key). Do not add audio files without the owner's approval.
+- Visual effects go through `ScreenFx` and respect `SettingsManager.effects_enabled` and `SettingsManager.motion_enabled()` (reduce motion); sizes of text go through `UiTheme.font()`.
+- Time spent in the background on mobile is offline time: it goes through `SaveManager.resume_from_background()` → `TimeValidator`, never through online ticks.
 - Pacing: after changing numbers in `data/`, run `tools/simulate.gd` and keep `tests/unit/balance_test.gd` green (GDD §4.3: first signs of life in ~15 min).
 - UI (`scenes/`) only displays state and calls systems; no business logic.
 - Content is data (`data/**/*.json`) referenced by stable lower_snake_case IDs. Effects are typed records validated by `ContentValidator.EFFECT_SCHEMAS`, never code. New content must pass validation and have keys in **every** localization table. A node's `unlocks` must mirror the other nodes' `prerequisites`; world flags must be in `ContentValidator.WORLD_FLAGS` and handled by `WorldView`.

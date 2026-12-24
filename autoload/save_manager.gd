@@ -9,6 +9,8 @@ extends Node
 signal saved(slot: int)
 signal save_failed(slot: int, error: Error)
 signal loaded(slot: int, result: SaveStorage.LoadResult)
+## Offline time was credited after the app returned from the background.
+signal offline_credited
 
 const SAVE_DIR: String = "user://saves"
 const SLOT_COUNT: int = 3
@@ -46,6 +48,26 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST:
 			if GameState.is_active():
 				save_current()
+		NOTIFICATION_APPLICATION_RESUMED:
+			resume_from_background()
+
+
+## Android/iOS: the app was in the background. Time away is offline time and
+## goes through [TimeValidator] like a new launch, so it is capped, paid at
+## offline efficiency and claimed only once (GDD §9.3). The session clock
+## restarts from the system clock, as at launch: a suspended device does not
+## advance the monotonic timer.
+func resume_from_background() -> void:
+	TimeManager.reanchor()
+	if not GameState.is_active():
+		return
+	GameState.discard_frame_time()
+	var offline := TimeManager.evaluate_offline(GameState.time_record, GameState.model.modifiers.offline_cap_sec)
+	GameState.last_offline_result = offline
+	GameState.last_offline_gains = GameState.model.apply_offline(offline.credited_sec)
+	GameState.time_record = TimeValidator.commit(GameState.time_record, TimeManager.now_unix(), offline)
+	save_current()
+	offline_credited.emit()
 
 
 func save_current() -> Error:
