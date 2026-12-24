@@ -15,6 +15,7 @@ const CONDITION_SCHEMAS: Dictionary = {
 	"discovered_count": {},
 	"species_count": {},
 	"rare_species_count": {},
+	"form_count": {},
 	"clicks": {},
 	"prestige_count": {"prestige": "prestige"},
 	"planets_visited": {},
@@ -41,6 +42,8 @@ static func value(m: GameModel, cond: Dictionary) -> float:
 			return float(m.species_found())
 		"rare_species_count":
 			return float(m.species_found(true))
+		"form_count":
+			return float(m.forms_found())
 		"clicks":
 			return float(m.total_clicks)
 		"prestige_count":

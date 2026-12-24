@@ -81,6 +81,16 @@
 					0.95
 				],
 				"sea_level": 0.35
+			},
+			"life": {
+				"traits": [
+					"large",
+					"small",
+					"stripes",
+					"spots",
+					"pale",
+					"glow"
+				]
 			}
 		},
 		{
@@ -143,6 +153,15 @@
 					0.42
 				],
 				"sea_level": -0.3
+			},
+			"life": {
+				"traits": [
+					"dark",
+					"spots",
+					"stripes",
+					"small",
+					"glow"
+				]
 			}
 		},
 		{
@@ -195,6 +214,15 @@
 					0.7
 				],
 				"sea_level": 0.1
+			},
+			"life": {
+				"traits": [
+					"large",
+					"spots",
+					"stripes",
+					"dark",
+					"glow"
+				]
 			}
 		},
 		{
@@ -252,6 +280,15 @@
 					1.0
 				],
 				"sea_level": -0.1
+			},
+			"life": {
+				"traits": [
+					"pale",
+					"large",
+					"small",
+					"spots",
+					"stripes"
+				]
 			}
 		},
 		{
@@ -309,6 +346,15 @@
 					1.0
 				],
 				"sea_level": 0.0
+			},
+			"life": {
+				"traits": [
+					"small",
+					"pale",
+					"stripes",
+					"spots",
+					"large"
+				]
 			}
 		},
 		{
@@ -361,6 +407,15 @@
 					0.5
 				],
 				"sea_level": -0.5
+			},
+			"life": {
+				"traits": [
+					"spots",
+					"stripes",
+					"pale",
+					"dark",
+					"large"
+				]
 			}
 		},
 		{
@@ -418,6 +473,15 @@
 					0.6
 				],
 				"sea_level": 0.0
+			},
+			"life": {
+				"traits": [
+					"glow",
+					"dark",
+					"small",
+					"pale",
+					"spots"
+				]
 			}
 		},
 		{
@@ -726,6 +790,17 @@
 							0.8
 						]
 					}
+				]
+			},
+			"life": {
+				"traits": [
+					"small",
+					"large",
+					"spots",
+					"stripes",
+					"pale",
+					"dark",
+					"glow"
 				]
 			}
 		}

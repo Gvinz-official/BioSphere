@@ -62,49 +62,98 @@
 			"category": "microorganisms",
 			"era_id": "abiogenesis",
 			"name_key": "entry.protocell.name",
-			"desc_key": "entry.protocell.desc"
+			"desc_key": "entry.protocell.desc",
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#a0f0d0",
+					"#40a080"
+				]
+			}
 		},
 		{
 			"id": "cyanobacteria",
 			"category": "microorganisms",
 			"era_id": "early_ecosystems",
 			"name_key": "entry.cyanobacteria.name",
-			"desc_key": "entry.cyanobacteria.desc"
+			"desc_key": "entry.cyanobacteria.desc",
+			"art": {
+				"shape": "rod",
+				"colors": [
+					"#48b890",
+					"#187858"
+				]
+			}
 		},
 		{
 			"id": "stromatolites",
 			"category": "microorganisms",
 			"era_id": "early_ecosystems",
 			"name_key": "entry.stromatolites.name",
-			"desc_key": "entry.stromatolites.desc"
+			"desc_key": "entry.stromatolites.desc",
+			"art": {
+				"shape": "moss",
+				"colors": [
+					"#a89878",
+					"#48a080"
+				]
+			}
 		},
 		{
 			"id": "eukaryotes",
 			"category": "microorganisms",
 			"era_id": "early_ecosystems",
 			"name_key": "entry.eukaryotes.name",
-			"desc_key": "entry.eukaryotes.desc"
+			"desc_key": "entry.eukaryotes.desc",
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#f0c0a0",
+					"#b06080"
+				]
+			}
 		},
 		{
 			"id": "plankton",
 			"category": "microorganisms",
 			"era_id": "early_ecosystems",
 			"name_key": "entry.plankton.name",
-			"desc_key": "entry.plankton.desc"
+			"desc_key": "entry.plankton.desc",
+			"art": {
+				"shape": "star_cell",
+				"colors": [
+					"#90e0c0",
+					"#308878"
+				]
+			}
 		},
 		{
 			"id": "endosymbiosis",
 			"category": "microorganisms",
 			"era_id": "early_ecosystems",
 			"name_key": "entry.endosymbiosis.name",
-			"desc_key": "entry.endosymbiosis.desc"
+			"desc_key": "entry.endosymbiosis.desc",
+			"art": {
+				"shape": "cell",
+				"colors": [
+					"#c0e080",
+					"#e07048"
+				]
+			}
 		},
 		{
 			"id": "sponges",
 			"category": "animals",
 			"era_id": "early_ecosystems",
 			"name_key": "entry.sponges.name",
-			"desc_key": "entry.sponges.desc"
+			"desc_key": "entry.sponges.desc",
+			"art": {
+				"shape": "colony",
+				"colors": [
+					"#f0c060",
+					"#b07828"
+				]
+			}
 		},
 		{
 			"id": "ozone_layer",
@@ -118,91 +167,194 @@
 			"category": "plants",
 			"era_id": "land_colonization",
 			"name_key": "entry.mosses.name",
-			"desc_key": "entry.mosses.desc"
+			"desc_key": "entry.mosses.desc",
+			"art": {
+				"shape": "moss",
+				"colors": [
+					"#70b050",
+					"#387030"
+				]
+			}
 		},
 		{
 			"id": "ferns",
 			"category": "plants",
 			"era_id": "land_colonization",
 			"name_key": "entry.ferns.name",
-			"desc_key": "entry.ferns.desc"
+			"desc_key": "entry.ferns.desc",
+			"art": {
+				"shape": "fern",
+				"colors": [
+					"#58a850",
+					"#306830"
+				]
+			}
 		},
 		{
 			"id": "insects",
 			"category": "animals",
 			"era_id": "land_colonization",
 			"name_key": "entry.insects.name",
-			"desc_key": "entry.insects.desc"
+			"desc_key": "entry.insects.desc",
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#58a0a0",
+					"#285058"
+				],
+				"features": [
+					"antennae",
+					"wings"
+				]
+			}
 		},
 		{
 			"id": "conifers",
 			"category": "plants",
 			"era_id": "land_colonization",
 			"name_key": "entry.conifers.name",
-			"desc_key": "entry.conifers.desc"
+			"desc_key": "entry.conifers.desc",
+			"art": {
+				"shape": "conifer",
+				"colors": [
+					"#307050",
+					"#705038"
+				]
+			}
 		},
 		{
 			"id": "amphibians",
 			"category": "animals",
 			"era_id": "land_colonization",
 			"name_key": "entry.amphibians.name",
-			"desc_key": "entry.amphibians.desc"
+			"desc_key": "entry.amphibians.desc",
+			"art": {
+				"shape": "frog",
+				"colors": [
+					"#70b858",
+					"#387838"
+				]
+			}
 		},
 		{
 			"id": "reptiles",
 			"category": "animals",
 			"era_id": "complex_life",
 			"name_key": "entry.reptiles.name",
-			"desc_key": "entry.reptiles.desc"
+			"desc_key": "entry.reptiles.desc",
+			"art": {
+				"shape": "lizard",
+				"colors": [
+					"#78a050",
+					"#405828"
+				]
+			}
 		},
 		{
 			"id": "flowering_plants",
 			"category": "plants",
 			"era_id": "complex_life",
 			"name_key": "entry.flowering_plants.name",
-			"desc_key": "entry.flowering_plants.desc"
+			"desc_key": "entry.flowering_plants.desc",
+			"art": {
+				"shape": "flower",
+				"colors": [
+					"#f888b8",
+					"#f8e070"
+				]
+			}
 		},
 		{
 			"id": "birds",
 			"category": "animals",
 			"era_id": "complex_life",
 			"name_key": "entry.birds.name",
-			"desc_key": "entry.birds.desc"
+			"desc_key": "entry.birds.desc",
+			"art": {
+				"shape": "bird",
+				"colors": [
+					"#5898d8",
+					"#f0c060"
+				]
+			}
 		},
 		{
 			"id": "mammals",
 			"category": "animals",
 			"era_id": "complex_life",
 			"name_key": "entry.mammals.name",
-			"desc_key": "entry.mammals.desc"
+			"desc_key": "entry.mammals.desc",
+			"art": {
+				"shape": "quadruped",
+				"colors": [
+					"#b88050",
+					"#f0d8b0"
+				],
+				"features": [
+					"ears",
+					"bushy"
+				]
+			}
 		},
 		{
 			"id": "corals",
 			"category": "animals",
 			"era_id": "complex_life",
 			"name_key": "entry.corals.name",
-			"desc_key": "entry.corals.desc"
+			"desc_key": "entry.corals.desc",
+			"art": {
+				"shape": "coral",
+				"colors": [
+					"#f87868",
+					"#f8b0a0"
+				]
+			}
 		},
 		{
 			"id": "primates",
 			"category": "sapient",
 			"era_id": "intelligence",
 			"name_key": "entry.primates.name",
-			"desc_key": "entry.primates.desc"
+			"desc_key": "entry.primates.desc",
+			"art": {
+				"shape": "ape",
+				"colors": [
+					"#785848",
+					"#d8b090"
+				]
+			}
 		},
 		{
 			"id": "cephalopods",
 			"category": "sapient",
 			"era_id": "intelligence",
 			"name_key": "entry.cephalopods.name",
-			"desc_key": "entry.cephalopods.desc"
+			"desc_key": "entry.cephalopods.desc",
+			"art": {
+				"shape": "octopus",
+				"colors": [
+					"#7868d8",
+					"#c0b0f8"
+				]
+			}
 		},
 		{
 			"id": "hive_minds",
 			"category": "sapient",
 			"era_id": "intelligence",
 			"name_key": "entry.hive_minds.name",
-			"desc_key": "entry.hive_minds.desc"
+			"desc_key": "entry.hive_minds.desc",
+			"art": {
+				"shape": "bug",
+				"colors": [
+					"#f0a838",
+					"#503010"
+				],
+				"features": [
+					"antennae",
+					"wings"
+				]
+			}
 		},
 		{
 			"id": "agriculture",

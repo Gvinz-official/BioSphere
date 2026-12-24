@@ -124,6 +124,16 @@ func _check_all(locale: String, size: Vector2i, text_scale: float, ui_scale: flo
 			view.select_entry("mammoth")
 			await _frames(3)
 			_check_screen(game, context + " species")
+			# The longest case: a species met on every world.
+			var worlds := {}
+			for id in GameState.model.content.planet_ids():
+				worlds[id] = [0, 0]
+			GameState.model.discovered.append("wolf")
+			GameState.model.species_worlds["wolf"] = worlds
+			view.select_entry("wolf")
+			view.select_form("aurelia")
+			await _frames(3)
+			_check_screen(game, context + " species forms")
 		game.call("_close_mode")
 		await _frames(2)
 	game.queue_free()

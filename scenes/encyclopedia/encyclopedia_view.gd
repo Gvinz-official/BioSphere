@@ -7,6 +7,7 @@ extends Control
 signal closed
 
 const COLUMNS: int = 3
+const THUMB_WIDTH: float = 74.0
 
 var model: GameModel
 var palette: Dictionary = {}
@@ -18,6 +19,8 @@ var _tabs_scroll: ScrollContainer
 var _grid: GridContainer
 var _details: VBoxContainer
 var _progress: Label
+var _form_planet: String = "" ## world whose form is shown; "" is the typical one
+var _rebuild_queued: bool = false
 
 
 func _init(p_model: GameModel, p_palette: Dictionary) -> void:
@@ -107,8 +110,11 @@ func _on_close_pressed() -> void:
 	closed.emit()
 
 
+## Several species can appear in one frame; the grid is rebuilt once.
 func _on_entry_discovered(_entry_id: String) -> void:
-	_rebuild()
+	if not _rebuild_queued:
+		_rebuild_queued = true
+		_rebuild.call_deferred()
 
 
 func _on_locale_changed(_code: String) -> void:
@@ -134,11 +140,14 @@ func select_category(category: String) -> void:
 
 func select_entry(entry_id: String) -> void:
 	_selected = entry_id
+	var met := model.species_planets(entry_id)
+	_form_planet = model.planet_id if met.has(model.planet_id) else (met[0] if not met.is_empty() else "")
 	_rebuild_details()
 	_refresh_grid_selection()
 
 
 func _rebuild() -> void:
+	_rebuild_queued = false
 	var cats := categories()
 	if _category.is_empty() and not cats.is_empty():
 		_category = cats[0]
@@ -177,6 +186,8 @@ func _rebuild() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
 		b.text = tr(StringName(str(def.get("name_key", "")))) if model.is_discovered(id) else tr(&"research.unknown")
+		if def.has("art") and model.is_discovered(id):
+			_add_thumbnail(b, def)
 		b.set_meta("entry", id)
 		if not model.is_discovered(id):
 			b.add_theme_color_override("font_color", palette["text_dim"])
@@ -184,6 +195,70 @@ func _rebuild() -> void:
 		_grid.add_child(b)
 	_refresh_grid_selection()
 	_rebuild_details()
+
+
+## Small picture at the left edge; the text keeps to the right of it.
+func _add_thumbnail(b: Button, def: Dictionary) -> void:
+	var art := SpeciesArt.new(def["art"])
+	art.framed = false
+	art.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	art.offset_left = 4
+	art.offset_right = THUMB_WIDTH
+	b.add_child(art)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# Long names wrap to a second line next to the picture.
+	b.clip_text = false
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		var box := get_theme_stylebox(state, "Button").duplicate() as StyleBox
+		box.content_margin_left = THUMB_WIDTH + 6
+		b.add_theme_stylebox_override(state, box)
+
+
+## Known species show their form on the chosen world; undiscovered species of
+## a reached era show a silhouette.
+func _add_picture(def: Dictionary, silhouette: bool) -> void:
+	if not def.has("art"):
+		return
+	var form := {} if silhouette else model.species_form(_selected, _form_planet)
+	var art := SpeciesArt.new(def["art"], form, silhouette)
+	art.name = "Picture"
+	art.custom_minimum_size = Vector2(0, 210)
+	_details.add_child(art)
+
+
+func select_form(planet: String) -> void:
+	_form_planet = planet
+	_rebuild_details()
+
+
+func _add_forms(def: Dictionary) -> void:
+	if not Species.is_species(def) or (def["requires"] as Dictionary).has("planet"):
+		return
+	var met := model.species_planets(_selected)
+	if met.is_empty():
+		_details.add_child(_label(tr(&"encyclopedia.forms_more"), "DimLabel"))
+		return
+	_details.add_child(_label(tr(&"encyclopedia.forms").format({
+		"found": met.size(), "total": model.content.planet_ids().size()}), "DimLabel"))
+	var row := HFlowContainer.new()
+	row.name = "Forms"
+	_details.add_child(row)
+	for planet in met:
+		var b := Button.new()
+		b.name = "Form_" + planet
+		b.toggle_mode = true
+		b.set_pressed_no_signal(planet == _form_planet)
+		b.text = tr(StringName(model.content.name_key("planet", planet)))
+		b.pressed.connect(select_form.bind(planet))
+		row.add_child(b)
+	var words := PackedStringArray()
+	for t: String in model.species_form(_selected, _form_planet).get("traits", []):
+		words.append(tr(StringName("form_trait." + t)))
+	_details.add_child(_label(tr(&"encyclopedia.form_typical") if words.is_empty()
+		else tr(&"encyclopedia.form_here").format({"traits": ", ".join(words)})))
+	if met.size() == 1:
+		_details.add_child(_label(tr(&"encyclopedia.forms_more"), "DimLabel"))
 
 
 func _scroll_tab_into_view(tab: Button) -> void:
@@ -207,6 +282,8 @@ func _rebuild_details() -> void:
 	var era_id := str(def.get("era_id", ""))
 	var era_name := tr(StringName(model.content.name_key("era", era_id)))
 	if not model.is_discovered(_selected):
+		if model.is_era_unlocked(era_id):
+			_add_picture(def, true)
 		_details.add_child(_label(tr(&"research.unknown"), "SubtitleLabel"))
 		_details.add_child(_label(tr(&"encyclopedia.unknown"), "DimLabel"))
 		var source := model.content.entry_source(_selected)
@@ -221,6 +298,7 @@ func _rebuild_details() -> void:
 		else:
 			_details.add_child(_label(tr(&"encyclopedia.hint"), "DimLabel"))
 		return
+	_add_picture(def, false)
 	_details.add_child(_label(tr(StringName(str(def.get("name_key", "")))), "SubtitleLabel"))
 	var cat := _label(tr(StringName("entry_category." + str(def.get("category", "")))), "DimLabel")
 	cat.add_theme_color_override("font_color", palette["accent_alt"])
@@ -229,6 +307,7 @@ func _rebuild_details() -> void:
 		_details.add_child(_rare_label())
 	_details.add_child(_label(tr(&"encyclopedia.era").format({"era": era_name}), "DimLabel"))
 	_details.add_child(_label(tr(StringName(str(def.get("desc_key", ""))))))
+	_add_forms(def)
 	var src := model.content.entry_source(_selected)
 	if not src.is_empty():
 		_details.add_child(_label(tr(&"encyclopedia.discovered_by").format({

@@ -382,7 +382,10 @@ static func _validate_species(content: Dictionary, refs: Refs, discovered: Dicti
 	# Territories go to the least used biome, so each gets an equal share.
 	var max_per_biome := (content.get("territory_thresholds", []) as Array).size() / biome_count
 	for entry_v: Variant in content.get("encyclopedia", []):
-		if typeof(entry_v) != TYPE_DICTIONARY or not (entry_v as Dictionary).has("requires"):
+		if typeof(entry_v) != TYPE_DICTIONARY:
+			continue
+		_validate_art(entry_v, errors)
+		if not (entry_v as Dictionary).has("requires"):
 			continue
 		var entry: Dictionary = entry_v
 		var id := str(entry.get("id", "?"))
@@ -390,6 +393,8 @@ static func _validate_species(content: Dictionary, refs: Refs, discovered: Dicti
 			errors.append("species '%s': requires must be an object" % id)
 			continue
 		var req: Dictionary = entry["requires"]
+		if not entry.has("art"):
+			errors.append("species '%s': has no art" % id)
 		if discovered.has(id):
 			errors.append("species '%s': also discovered by a research node" % id)
 		var nodes: Array = _as_array(req, "nodes", id, errors)
@@ -420,6 +425,41 @@ static func _validate_species(content: Dictionary, refs: Refs, discovered: Dicti
 			var count: Variant = biomes[biome]
 			if not _is_number(count) or int(count) < 1 or int(count) > max_per_biome:
 				errors.append("species '%s': biome count must be 1..%d" % [id, max_per_biome])
+
+
+static func _validate_art(entry: Dictionary, errors: PackedStringArray) -> void:
+	if not entry.has("art"):
+		return
+	var id := str(entry.get("id", "?"))
+	if typeof(entry["art"]) != TYPE_DICTIONARY:
+		errors.append("entry '%s': art must be an object" % id)
+		return
+	var art: Dictionary = entry["art"]
+	if not Species.ART_SHAPES.has(str(art.get("shape", ""))):
+		errors.append("entry '%s': unknown art shape '%s'" % [id, art.get("shape", "")])
+	var colors: Array = _as_array(art, "colors", id, errors)
+	if colors.size() != 2 or colors.any(func(c: Variant) -> bool: return not Color.html_is_valid(str(c))):
+		errors.append("entry '%s': art needs two html colors" % id)
+	if art.has("features"):
+		for feature: Variant in _as_array(art, "features", id, errors):
+			if not Species.ART_FEATURES.has(str(feature)):
+				errors.append("entry '%s': unknown art feature '%s'" % [id, feature])
+
+
+## Every planet but the starting one gives its species forms (SpeciesVariants).
+static func _validate_life(id: String, item: Dictionary, is_start: bool, errors: PackedStringArray) -> void:
+	var life: Variant = item.get("life", {})
+	if typeof(life) != TYPE_DICTIONARY:
+		errors.append("planet '%s': life must be an object" % id)
+		return
+	var groups := {}
+	for t: Variant in (life as Dictionary).get("traits", []):
+		if not SpeciesVariants.TRAITS.has(t):
+			errors.append("planet '%s': unknown life trait '%s'" % [id, t])
+		else:
+			groups[SpeciesVariants.TRAITS[t]] = true
+	if not is_start and groups.size() < SpeciesVariants.TRAIT_COUNT:
+		errors.append("planet '%s': life needs traits of at least %d groups" % [id, SpeciesVariants.TRAIT_COUNT])
 
 
 static func _validate_biomes(content: Dictionary, refs: Refs, spreading: int, errors: PackedStringArray) -> void:
@@ -599,6 +639,10 @@ static func _validate_planets(items: Array, refs: Refs, milestones: Dictionary, 
 				start = item_v
 		if not str(start.get("unlock_milestone", "")).is_empty() or int(start.get("unlock_visited", 0)) > 1:
 			errors.append("planet '%s': the starting planet must not need a milestone" % first)
+	for item_v: Variant in items:
+		if typeof(item_v) == TYPE_DICTIONARY:
+			var planet := str((item_v as Dictionary).get("id", "?"))
+			_validate_life(planet, item_v, planet == first, errors)
 
 
 static func _validate_achievements(items: Array, refs: Refs, milestones: Dictionary, errors: PackedStringArray) -> void:

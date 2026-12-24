@@ -5,6 +5,21 @@ extends RefCounted
 ## of one world, the planet. It appears by itself once all of them hold in the
 ## current run; nothing is random. Species give no bonuses.
 
+##
+## An optional "art" record describes the illustration ([SpeciesArt]).
+
+const ART_SHAPES: Array[String] = [
+	"ape", "bat", "biped", "bird", "bug", "butterfly", "cactus", "cell", "clam", "colony", "conifer", "coral",
+	"crab", "dino", "fern", "fish", "flower", "frog", "grass", "jelly", "lizard", "moss", "mushroom", "octopus",
+	"palm", "quadruped", "ray", "rod", "seahorse", "seaweed", "shell", "snake", "spider", "star_cell",
+	"starfish", "tall_bird", "tree", "turtle", "whale", "worm",
+]
+const ART_FEATURES: Array[String] = [
+	"antennae", "antlers", "bushy", "crest", "ears", "foot", "heavy", "horn", "horns", "hump", "lantern",
+	"legs", "long_ears", "long_neck", "mane", "narrow", "plates", "shark", "small", "spines", "spots",
+	"stripes", "thick", "trunk", "tusks", "wings", "woolly",
+]
+
 
 static func is_species(entry: Dictionary) -> bool:
 	return entry.has("requires")

@@ -115,3 +115,13 @@ func test_v5_to_v6_adds_an_empty_world() -> void:
 	check_eq(model.world_depth, 0)
 	check_eq(model.planet_id, "nox")
 
+
+
+func test_v6_to_v7_fills_in_species_of_the_current_planet() -> void:
+	var out := SaveMigrations.v6_to_v7({"game": {"planet_id": "nox", "discovered": ["yeast", "dog"],
+		"research_levels": {"agriculture": 1, "settlements": 1}}})
+	check_eq(out["game"]["species_worlds"], {})
+	var model := GameModel.new(ContentDB.content)
+	model.load_dict(out["game"])
+	check_eq(model.species_planets("yeast"), ["nox"] as Array[String], "alive here, so its form is known")
+	check(model.is_discovered("dog") and model.species_planets("dog").is_empty(), "met earlier, nobody knows where")
