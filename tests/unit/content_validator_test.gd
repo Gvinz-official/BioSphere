@@ -216,3 +216,23 @@ func test_achievements_and_planet_resets_validated() -> void:
 	check(_has_error(errors, "achievement 'bad_milestone': no research node grants milestone 'nowhere'"), str(errors))
 	check(_has_error(errors, "changes_planet and resets_planet exclude each other"), str(errors))
 
+
+func test_generator_templates_validated() -> void:
+	var c := _valid()
+	c["planets"] = [
+		{"id": "home", "order": 0, "name_key": "x", "desc_key": "x", "effects": [],
+			"visual": {"ocean_color": [0, 0, 1], "land_color": [0, 1, 0], "atmosphere_color": [1, 1, 1]}},
+		{"id": "odd", "order": 1, "name_key": "x", "desc_key": "x", "effects": [],
+			"visual": {"ocean_color": [0, 0, 1], "land_color": [0, 1, 0], "atmosphere_color": [1, 1, 1]},
+			"generator": {"depth_milestone": "nowhere", "bonus_pool": [{"resource": "energy", "min": 0.5, "max": 2}],
+				"penalty_pool": [{"resource": "ghost", "min": 0.5, "max": 0.8}], "bonus_count": [3, 1],
+				"penalty_count": [1, 2], "sea_level": [0, 0], "penalty_floor": 1.5, "palettes": []}},
+	]
+	var errors := ContentValidator.validate(c)
+	check(_has_error(errors, "generator.depth_milestone"), str(errors))
+	check(_has_error(errors, "generator.bonus_pool 'energy' has an invalid factor range"), str(errors))
+	check(_has_error(errors, "unknown resource 'ghost'"), str(errors))
+	check(_has_error(errors, "generator.bonus_count must be [min, max]"), str(errors))
+	check(_has_error(errors, "generator.penalty_floor"), str(errors))
+	check(_has_error(errors, "generator.palettes"), str(errors))
+

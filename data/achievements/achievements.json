@@ -260,6 +260,43 @@
 				1
 			],
 			"hidden": true
+		},
+		{
+			"id": "megabuilder",
+			"name_key": "achievement.megabuilder.name",
+			"desc_key": "achievement.megabuilder.desc",
+			"condition": {
+				"type": "milestone",
+				"id": "superstructures"
+			},
+			"tiers": [
+				1
+			]
+		},
+		{
+			"id": "deep_worlds",
+			"name_key": "achievement.deep_worlds.name",
+			"desc_key": "achievement.deep_worlds.desc",
+			"condition": {
+				"type": "world_depth"
+			},
+			"tiers": [
+				1,
+				3,
+				10
+			]
+		},
+		{
+			"id": "unknown_shores",
+			"name_key": "achievement.unknown_shores.name",
+			"desc_key": "achievement.unknown_shores.desc",
+			"condition": {
+				"type": "planets_visited"
+			},
+			"tiers": [
+				9
+			],
+			"hidden": true
 		}
 	]
 }

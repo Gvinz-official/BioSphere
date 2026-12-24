@@ -16,6 +16,7 @@ const CONDITION_SCHEMAS: Dictionary = {
 	"clicks": {},
 	"prestige_count": {"prestige": "prestige"},
 	"planets_visited": {},
+	"world_depth": {},
 	"territories": {},
 	"colony_level": {},
 	"research_level": {"node": "node"},
@@ -40,6 +41,8 @@ static func value(m: GameModel, cond: Dictionary) -> float:
 			return float(int(m.prestige_counts.get(str(cond.get("prestige", "")), 0)))
 		"planets_visited":
 			return float(m.visited_planets.size())
+		"world_depth":
+			return float(m.world_depth)
 		"territories":
 			return float(m.territories.size())
 		"colony_level":

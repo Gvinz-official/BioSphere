@@ -63,10 +63,11 @@ var _rates: Dictionary = {} ## resource id -> BigNumber net production per secon
 
 ## [param levels] research levels, [param meta_levels] meta-node levels,
 ## [param territories] biome id per opened territory, [param planet_id] the
-## current planet, [param colonies] {spec, level} per colony.
+## current planet, [param colonies] {spec, level} per colony, [param planet_def]
+## the planet's definition when it is not the authored one (procedural worlds).
 static func build(content: Content, levels: Dictionary, meta_levels: Dictionary = {},
 		territories: Array[String] = [], planet_id: String = "",
-		colonies: Array[Dictionary] = []) -> Modifiers:
+		colonies: Array[Dictionary] = [], planet_def: Dictionary = {}) -> Modifiers:
 	var m := Modifiers.new()
 	var eras := content.era_ids()
 	if not eras.is_empty():
@@ -87,7 +88,8 @@ static func build(content: Content, levels: Dictionary, meta_levels: Dictionary 
 		if level > 0 and content.has_meta_node(meta_id):
 			for effect_v: Variant in content.meta_node(meta_id).get("effects", []):
 				m._apply(effect_v as Dictionary, level, biomes)
-	for effect_v: Variant in content.planet(planet_id).get("effects", []):
+	var planet := planet_def if not planet_def.is_empty() else content.planet(planet_id)
+	for effect_v: Variant in planet.get("effects", []):
 		m._apply(effect_v as Dictionary, 1, biomes)
 	for biome_id in content.biome_ids():
 		if biomes.has(biome_id):

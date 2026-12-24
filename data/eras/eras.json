@@ -84,6 +84,13 @@
 			"name_key": "era.galactic.name",
 			"desc_key": "era.galactic.desc",
 			"palette": "galactic"
+		},
+		{
+			"id": "superstructures",
+			"order": 12,
+			"name_key": "era.superstructures.name",
+			"desc_key": "era.superstructures.desc",
+			"palette": "superstructures"
 		}
 	]
 }

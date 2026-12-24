@@ -153,8 +153,9 @@ func _refresh() -> void:
 		LocalizationManager.format_number(model.amount(currency))]
 	if model.prestige_changes_planet(prestige_id) and not model.is_planet_unlocked(_next_planet):
 		_next_planet = _default_planet()
-	var key := "%s|%s|%s|%s|%s|%d" % [model.is_prestige_unlocked(prestige_id), model.prestige_gain(prestige_id),
-		_confirming, TranslationServer.get_locale(), _next_planet, model.colony_count()]
+	var key := "%s|%s|%s|%s|%s|%d|%d|%d" % [model.is_prestige_unlocked(prestige_id), model.prestige_gain(prestige_id),
+		_confirming, TranslationServer.get_locale(), _next_planet, model.colony_count(), model.next_world_seed,
+		model.world_depth]
 	if key != _summary_key:
 		_summary_key = key
 		_build_summary()
@@ -193,6 +194,10 @@ func _build_summary() -> void:
 	if bonus > 0.0:
 		_summary.add_child(_label(tr(&"prestige.milestone_bonus").format({
 			"amount": LocalizationManager.format_number(BigNumber.from_float(bonus))}), "DimLabel"))
+	var depth_factor := model.prestige_depth_factor(prestige_id)
+	if depth_factor > 1.0:
+		_summary.add_child(_label(tr(&"prestige.depth_bonus").format({
+			"depth": model.world_depth, "factor": "%.2f" % depth_factor}), "DimLabel"))
 	_summary.add_child(_label(tr(&"prestige.next_point").format({
 		"amount": LocalizationManager.format_number(model.prestige_next_threshold(prestige_id)),
 		"resource": gain_res_name}), "DimLabel"))
@@ -289,8 +294,9 @@ func _default_planet() -> String:
 
 func _build_planet_picker() -> void:
 	_summary.add_child(_heading(tr(&"prestige.choose_planet"), palette["accent"]))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 6)
+	row.add_theme_constant_override("v_separation", 6)
 	_summary.add_child(row)
 	var group := ButtonGroup.new()
 	for id in model.unlocked_planet_ids():
@@ -305,10 +311,57 @@ func _build_planet_picker() -> void:
 		row.add_child(b)
 	var def := model.content.planet(_next_planet)
 	_summary.add_child(_label(tr(StringName(str(def.get("desc_key", "")))), "DimLabel"))
+	if model.is_procedural(_next_planet):
+		def = model.preview_world(_next_planet, model.next_world_seed)
+		_build_seed_row()
 	for effect_v: Variant in def.get("effects", []):
 		_summary.add_child(_label("  " + EffectText.describe(effect_v as Dictionary, model.content, self, false), "DimLabel"))
 	if model.unlocked_planet_ids().size() < model.content.planet_ids().size():
 		_summary.add_child(_label(tr(&"prestige.planet_locked"), "DimLabel"))
+
+
+## Seed of the procedural world offered next: shown, rerolled or typed in.
+func _build_seed_row() -> void:
+	_summary.add_child(_label(tr(&"prestige.world_info").format({
+		"seed": model.next_world_seed, "depth": model.world_depth}), "ValueLabel"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	_summary.add_child(row)
+	var edit := LineEdit.new()
+	edit.name = "SeedEdit"
+	edit.text = str(model.next_world_seed)
+	edit.placeholder_text = "prestige.seed_placeholder"
+	edit.custom_minimum_size = Vector2(160, 0)
+	edit.text_submitted.connect(_on_seed_submitted)
+	row.add_child(edit)
+	var apply := Button.new()
+	apply.name = "SeedApply"
+	apply.text = "prestige.seed_apply"
+	apply.pressed.connect(_on_seed_apply.bind(edit))
+	row.add_child(apply)
+	var reroll := Button.new()
+	reroll.name = "SeedReroll"
+	reroll.text = "prestige.seed_reroll"
+	reroll.pressed.connect(reroll_seed)
+	row.add_child(reroll)
+
+
+func set_seed(seed: int) -> void:
+	model.set_next_world_seed(seed)
+	_refresh()
+
+
+func reroll_seed() -> void:
+	set_seed(model.roll_world_seed())
+
+
+func _on_seed_submitted(text: String) -> void:
+	if text.strip_edges().is_valid_int():
+		set_seed(text.strip_edges().to_int())
+
+
+func _on_seed_apply(edit: LineEdit) -> void:
+	_on_seed_submitted(edit.text)
 
 
 func select_planet(id: String) -> void:

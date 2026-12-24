@@ -483,6 +483,62 @@
 			"era_id": "galactic",
 			"name_key": "entry.planet_nox.name",
 			"desc_key": "entry.planet_nox.desc"
+		},
+		{
+			"era_id": "superstructures",
+			"id": "exotic_matter",
+			"category": "technology",
+			"name_key": "entry.exotic_matter.name",
+			"desc_key": "entry.exotic_matter.desc"
+		},
+		{
+			"era_id": "superstructures",
+			"id": "stellar_lifting",
+			"category": "technology",
+			"name_key": "entry.stellar_lifting.name",
+			"desc_key": "entry.stellar_lifting.desc"
+		},
+		{
+			"era_id": "superstructures",
+			"id": "ring_world",
+			"category": "technology",
+			"name_key": "entry.ring_world.name",
+			"desc_key": "entry.ring_world.desc"
+		},
+		{
+			"era_id": "superstructures",
+			"id": "matrioshka_brain",
+			"category": "technology",
+			"name_key": "entry.matrioshka_brain.name",
+			"desc_key": "entry.matrioshka_brain.desc"
+		},
+		{
+			"era_id": "superstructures",
+			"id": "stellar_engine",
+			"category": "technology",
+			"name_key": "entry.stellar_engine.name",
+			"desc_key": "entry.stellar_engine.desc"
+		},
+		{
+			"era_id": "superstructures",
+			"id": "artificial_world",
+			"category": "technology",
+			"name_key": "entry.artificial_world.name",
+			"desc_key": "entry.artificial_world.desc"
+		},
+		{
+			"era_id": "superstructures",
+			"id": "superstructure_age",
+			"category": "technology",
+			"name_key": "entry.superstructure_age.name",
+			"desc_key": "entry.superstructure_age.desc"
+		},
+		{
+			"era_id": "superstructures",
+			"id": "unknown_worlds",
+			"category": "cosmic",
+			"name_key": "entry.unknown_worlds.name",
+			"desc_key": "entry.unknown_worlds.desc"
 		}
 	]
 }

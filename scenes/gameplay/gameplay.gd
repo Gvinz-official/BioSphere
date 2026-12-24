@@ -59,7 +59,7 @@ func _ready() -> void:
 	_world.set_effects_enabled(SettingsManager.effects_enabled)
 	_world.apply_flags(model.modifiers.world_flags, false)
 	_world.set_territories(_territory_colors(), false)
-	_world.set_planet(model.content.planet(model.planet_id).get("visual", {}))
+	_world.set_planet(model.current_planet_def().get("visual", {}))
 	_world.set_colonies(_colony_colors(), false)
 
 	_input = WorldInput.new()
@@ -319,7 +319,7 @@ func _on_entry_discovered(entry_id: String) -> void:
 ## After a reset the world loses the layers of the reset eras; a planetary
 ## reset also swaps the planet itself.
 func _on_prestige_performed(prestige_id: String, gained: BigNumber) -> void:
-	_world.set_planet(model.content.planet(model.planet_id).get("visual", {}))
+	_world.set_planet(model.current_planet_def().get("visual", {}))
 	_world.apply_flags(model.modifiers.world_flags, false)
 	_world.set_territories(_territory_colors(), false)
 	_world.set_colonies(_colony_colors(), false)

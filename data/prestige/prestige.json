@@ -17,7 +17,8 @@
 				"sapience": 5,
 				"civilization": 8,
 				"planet_mature": 15,
-				"galactic": 20
+				"galactic": 20,
+				"superstructures": 30
 			},
 			"reset_eras": [
 				"abiogenesis",
@@ -29,7 +30,8 @@
 				"planetary_maturity",
 				"space_age",
 				"colonization",
-				"galactic"
+				"galactic",
+				"superstructures"
 			],
 			"name_key": "prestige.evolution.name",
 			"desc_key": "prestige.evolution.desc",
@@ -52,7 +54,8 @@
 			"milestone_bonus": {
 				"interplanetary": 2,
 				"colonies_established": 5,
-				"galactic": 8
+				"galactic": 8,
+				"superstructures": 12
 			},
 			"reset_eras": [
 				"matter",
@@ -66,7 +69,8 @@
 				"planetary_maturity",
 				"space_age",
 				"colonization",
-				"galactic"
+				"galactic",
+				"superstructures"
 			],
 			"reset_meta": [
 				"evolution"
@@ -82,7 +86,8 @@
 			"confirm_key": "prestige.planetary.confirm",
 			"opens_key": "prestige.planetary.opens",
 			"done_key": "prestige.planetary.done",
-			"tree_key": "prestige.planetary.tree"
+			"tree_key": "prestige.planetary.tree",
+			"depth_bonus": 0.25
 		},
 		{
 			"id": "universal",
@@ -94,7 +99,8 @@
 				"exponent": 0.5
 			},
 			"milestone_bonus": {
-				"galactic": 5
+				"galactic": 5,
+				"superstructures": 10
 			},
 			"reset_eras": [
 				"matter",
@@ -108,7 +114,8 @@
 				"planetary_maturity",
 				"space_age",
 				"colonization",
-				"galactic"
+				"galactic",
+				"superstructures"
 			],
 			"reset_meta": [
 				"evolution",
@@ -126,7 +133,8 @@
 			"confirm_key": "prestige.universal.confirm",
 			"opens_key": "prestige.universal.opens",
 			"done_key": "prestige.universal.done",
-			"tree_key": "prestige.universal.tree"
+			"tree_key": "prestige.universal.tree",
+			"depth_bonus": 0.25
 		}
 	]
 }

@@ -106,3 +106,12 @@ func test_v4_to_v5_adds_achievements_and_visited_planets() -> void:
 	check_eq(model.achievement_tier("first_spark"), 1, "earned achievements are recomputed on load")
 	check_eq(model.achievement_tier("quick_spark"), 1)
 
+
+func test_v5_to_v6_adds_an_empty_world() -> void:
+	var out := SaveMigrations.v5_to_v6({"game": {"planet_id": "nox"}})
+	check_eq(int(out["game"]["world"]["world_depth"]), 0)
+	var model := GameModel.new(ContentDB.content)
+	model.load_dict(out["game"])
+	check_eq(model.world_depth, 0)
+	check_eq(model.planet_id, "nox")
+

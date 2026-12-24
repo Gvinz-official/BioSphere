@@ -58,6 +58,15 @@ const PALETTES: Dictionary = {
 		"text": Color(0.97, 0.94, 1.0),
 		"text_dim": Color(0.72, 0.64, 0.8),
 	},
+	"superstructures": {
+		"bg": Color(0.03, 0.02, 0.01),
+		"panel": Color(0.13, 0.09, 0.04, 0.92),
+		"panel_border": Color(0.95, 0.72, 0.35, 0.6),
+		"accent": Color(1.0, 0.78, 0.4),
+		"accent_alt": Color(0.6, 0.9, 1.0),
+		"text": Color(1.0, 0.97, 0.9),
+		"text_dim": Color(0.8, 0.72, 0.6),
+	},
 }
 const DEFAULT_PALETTE: String = "matter"
 

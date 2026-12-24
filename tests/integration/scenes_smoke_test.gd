@@ -95,10 +95,10 @@ func test_gameplay_tap_research_and_era_flow() -> void:
 	await _frames(5)
 	check(m.has_flag("life_signs"), "life appeared")
 	for flag: String in ["vegetation", "fauna", "settlements", "cities", "orbital", "launches", "space_station",
-			"moon_base", "dyson_swarm", "galaxy"]:
+			"moon_base", "dyson_swarm", "galaxy", "ring_world", "stellar_engine"]:
 		check(m.has_flag(flag), "world shows " + flag)
-	check_eq(m.current_era(), "galactic")
-	check(m.modifiers.milestones.has("galactic"), "campaign complete")
+	check_eq(m.current_era(), "superstructures")
+	check(m.modifiers.milestones.has("superstructures"), "campaign complete")
 	check_eq(m.colony_count(), 6, "six colonies founded")
 	var ach_button: Button = game.find_child("AchievementsButton", true, false)
 	await _frames(2)
@@ -175,6 +175,36 @@ func test_colonies_and_planetary_reset_screens() -> void:
 	check_big(m.amount("planetary_points"), gain)
 	check_eq(m.colony_count(), 0)
 	await _unmount(game)
+
+
+func test_unknown_world_seed_picker() -> void:
+	var m := GameModel.new(ContentDB.content)
+	for id in m.content.resource_ids():
+		if not bool(m.content.resource(id).get("persistent", false)):
+			m.resources[id] = BigNumber.new(1.0, 40)
+	for _i in 60:
+		for id in m.content.node_ids():
+			while m.can_purchase(id):
+				m.purchase(id)
+	for id in m.content.planet_ids():
+		if not m.visited_planets.has(id) and id != "procedural":
+			m.visited_planets.append(id)
+	m.produced["orbital_industry"] = BigNumber.new(1.0, 9)
+	var view := PrestigeView.new(m, UiTheme.palette("colonization"), "planetary")
+	_tree().root.add_child(view)
+	await _frames(2)
+	view.select_planet("procedural")
+	await _frames(2)
+	var edit: LineEdit = view.find_child("SeedEdit", true, false)
+	check(edit != null, "seed field shown for the unknown world")
+	edit.text = "4242"
+	(view.find_child("SeedApply", true, false) as Button).pressed.emit()
+	await _frames(2)
+	check_eq(m.next_world_seed, 4242, "typed seed applied")
+	check(m.perform_prestige("planetary", "procedural"))
+	check_eq(m.world_seed, 4242, "the next run is played on that seed")
+	view.queue_free()
+	await _frames(1)
 
 
 func test_encyclopedia_and_evolution_reset_screens() -> void:

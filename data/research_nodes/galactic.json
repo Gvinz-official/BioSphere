@@ -463,6 +463,10 @@
 			],
 			"effects": [
 				{
+					"type": "unlock_era",
+					"era": "superstructures"
+				},
+				{
 					"type": "milestone",
 					"id": "galactic"
 				},
@@ -475,7 +479,9 @@
 					"entry": "planet_nox"
 				}
 			],
-			"unlocks": [],
+			"unlocks": [
+				"exotic_physics"
+			],
 			"display_order": 10,
 			"name_key": "node.galactic_civilization.name",
 			"desc_key": "node.galactic_civilization.desc"

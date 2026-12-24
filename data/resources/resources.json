@@ -191,6 +191,22 @@
 			"display_order": 102,
 			"starting_amount": 0,
 			"persistent": true
+		},
+		{
+			"id": "exotic_matter",
+			"era_id": "superstructures",
+			"name_key": "resource.exotic_matter.name",
+			"desc_key": "resource.exotic_matter.desc",
+			"display_order": 20,
+			"starting_amount": 0
+		},
+		{
+			"id": "megastructures",
+			"era_id": "superstructures",
+			"name_key": "resource.megastructures.name",
+			"desc_key": "resource.megastructures.desc",
+			"display_order": 21,
+			"starting_amount": 0
 		}
 	]
 }

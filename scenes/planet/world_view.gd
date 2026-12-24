@@ -65,6 +65,8 @@ var _station: Node3D
 var _moon: Node3D
 var _colonies: Node3D
 var _sun: Node3D
+var _ring_world: MeshInstance3D
+var _stellar_jet: MeshInstance3D
 var _swarm: MultiMeshInstance3D
 var _galaxy: MultiMeshInstance3D
 var _colony_colors: Array[Color] = []
@@ -134,6 +136,8 @@ func apply_flags(flags: Dictionary, animate: bool) -> void:
 	_show(_moon, _has("moon_base"), animate)
 	_show(_sun, _has("dyson_swarm"), animate)
 	_show(_galaxy, _has("galaxy"), animate)
+	_show(_ring_world, _has("ring_world"), animate)
+	_show(_stellar_jet, _has("stellar_engine"), animate)
 
 	if animate and not added.is_empty():
 		play_discovery_shot()
@@ -747,6 +751,34 @@ func _build_galactic_layers() -> void:
 		swarm_mm.set_instance_transform(i, Transform3D(Basis(Quaternion(Vector3.UP, dir)), pos))
 	_swarm.multimesh = swarm_mm
 	_sun.add_child(_swarm)
+	# Superstructures: a ring world around the star and a stellar engine's jet.
+	_ring_world = MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = 1.45
+	ring.outer_radius = 1.6
+	ring.rings = 48
+	ring.ring_segments = 6
+	_ring_world.mesh = ring
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.albedo_color = Color(0.55, 0.6, 0.5)
+	ring_mat.emission_enabled = true
+	ring_mat.emission = Color(0.4, 0.7, 0.45)
+	ring_mat.emission_energy_multiplier = 0.6
+	_ring_world.material_override = ring_mat
+	_ring_world.rotation = Vector3(0.35, 0.0, 0.2)
+	_ring_world.visible = false
+	_sun.add_child(_ring_world)
+	_stellar_jet = MeshInstance3D.new()
+	var jet := CylinderMesh.new()
+	jet.top_radius = 0.02
+	jet.bottom_radius = 0.22
+	jet.height = 3.2
+	jet.radial_segments = 10
+	_stellar_jet.mesh = jet
+	_stellar_jet.material_override = _emissive(Color(0.55, 0.85, 1.0), 3.0)
+	_stellar_jet.position = Vector3(0.0, 2.1, 0.0)
+	_stellar_jet.visible = false
+	_sun.add_child(_stellar_jet)
 	_sun.visible = false
 
 	_galaxy = MultiMeshInstance3D.new()

@@ -71,6 +71,9 @@ var colony_plan: Array[String] = ["extraction", "infrastructure", "science", "su
 var next_planet: String = ""
 ## Planet the first run is played on ("" = the starting planet).
 var start_planet: String = ""
+## Seed and depth of the first run's world when [member start_planet] is procedural.
+var start_world_seed: int = 0
+var start_world_depth: int = 0
 ## The model of the last run, for diagnostics.
 var last_model: GameModel
 
@@ -80,6 +83,9 @@ func run(content: Content, max_seconds: float) -> Report:
 	var model := GameModel.new(content)
 	if not start_planet.is_empty():
 		model.planet_id = start_planet
+		model.world_seed = start_world_seed
+		model.world_depth = start_world_depth
+		model.world_seed_depth = start_world_depth
 		model._rebuild()
 	last_model = model
 	var run_index := [1]

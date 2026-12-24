@@ -44,6 +44,16 @@ var territories: Array[String] = [] ## biome id per opened territory
 var colonies: Array[Dictionary] = [] ## {spec: String, level: int, progress: float}
 var planet_id: String = ""
 var visited_planets: Array[String] = [] ## planets ever played (persistent)
+## Procedural worlds (GDD §12.2–12.3): the current world's seed and the depth
+## it was generated at (run state), the seed offered next and the world depth
+## reached so far (both persistent; no reset clears them).
+var world_seed: int = 0
+var world_seed_depth: int = 0
+var world_generator_version: int = PlanetGenerator.GENERATOR_VERSION
+var next_world_seed: int = 1
+var world_depth: int = 0
+var _planet_def: Dictionary = {}
+var _planet_def_key: String = ""
 var achievements: Dictionary = {} ## achievement id -> highest tier reached (persistent)
 var _achievement_timer: float = 0.0
 var produced: Dictionary = {} ## id -> BigNumber produced this run
@@ -73,6 +83,11 @@ func reset() -> void:
 	visited_planets = []
 	if not planet_id.is_empty():
 		visited_planets.append(planet_id)
+	world_seed = 0
+	world_seed_depth = 0
+	world_generator_version = PlanetGenerator.GENERATOR_VERSION
+	next_world_seed = roll_world_seed()
+	world_depth = 0
 	achievements = {}
 	produced = {}
 	discovered = []
@@ -82,7 +97,7 @@ func reset() -> void:
 	total_clicks = 0
 	play_time_sec = 0.0
 	run_time_sec = 0.0
-	modifiers = Modifiers.build(content, {}, {}, [], planet_id)
+	modifiers = Modifiers.build(content, {}, {}, [], planet_id, [], current_planet_def())
 	for id in content.resource_ids():
 		resources[id] = _starting_amount(id)
 	_rebuild()
@@ -254,6 +269,46 @@ func check_achievements(emit: bool = true) -> void:
 				achievement_unlocked.emit(id, tier)
 
 
+## The definition of the planet being played: authored as it is, or a
+## procedural template generated from the current seed and depth.
+func current_planet_def() -> Dictionary:
+	var key := "%s:%d:%d" % [planet_id, world_seed, world_seed_depth]
+	if key != _planet_def_key:
+		_planet_def_key = key
+		_planet_def = PlanetGenerator.generate(content.planet(planet_id), world_seed, world_seed_depth)
+	return _planet_def
+
+
+func is_procedural(id: String) -> bool:
+	return PlanetGenerator.is_template(content.planet(id))
+
+
+## The world a procedural template would give for [param seed] at the current depth.
+func preview_world(id: String, seed: int) -> Dictionary:
+	return PlanetGenerator.generate(content.planet(id), seed, world_depth)
+
+
+func roll_world_seed() -> int:
+	return randi_range(0, PlanetGenerator.MAX_SEED)
+
+
+func set_next_world_seed(seed: int) -> void:
+	next_world_seed = PlanetGenerator.clamp_seed(seed)
+
+
+## Reward factor for the world depth reached ("depth_bonus" per depth level).
+func prestige_depth_factor(prestige_id: String) -> float:
+	return 1.0 + float(content.prestige(prestige_id).get("depth_bonus", 0.0)) * world_depth
+
+
+func prestige_multiplier(prestige_id: String) -> float:
+	return float(modifiers.prestige_gain_multiplier.get(prestige_id, 1.0)) * prestige_depth_factor(prestige_id)
+
+
+func _build_modifiers() -> Modifiers:
+	return Modifiers.build(content, levels, meta_levels, territories, planet_id, colonies, current_planet_def())
+
+
 func unlocked_planet_ids() -> Array[String]:
 	var out: Array[String] = []
 	for id in content.planet_ids():
@@ -346,7 +401,7 @@ func prestige_gain(prestige_id: String) -> BigNumber:
 	if typeof(gain_v) != TYPE_DICTIONARY:
 		return BigNumber.zero()
 	var value := prestige_production_part(prestige_id).add(BigNumber.from_float(prestige_milestone_bonus(prestige_id)))
-	value = value.mul_float(float(modifiers.prestige_gain_multiplier.get(prestige_id, 1.0)))
+	value = value.mul_float(prestige_multiplier(prestige_id))
 	if value.exponent < 15:
 		return BigNumber.from_float(floorf(value.to_float()))
 	return value
@@ -382,7 +437,7 @@ func prestige_next_threshold(prestige_id: String) -> BigNumber:
 	if typeof(gain_v) != TYPE_DICTIONARY:
 		return BigNumber.zero()
 	var gain: Dictionary = gain_v
-	var mult := maxf(float(modifiers.prestige_gain_multiplier.get(prestige_id, 1.0)), 0.0001)
+	var mult := maxf(prestige_multiplier(prestige_id), 0.0001)
 	var target := prestige_gain(prestige_id).to_float() + 1.0
 	var needed := maxf(target / mult - prestige_milestone_bonus(prestige_id), 1.0)
 	var base := BigNumber.from_float(needed).pow_float(1.0 / float(gain.get("exponent", 0.5)))
@@ -424,8 +479,11 @@ func prestige_reset_eras(prestige_id: String) -> Array[String]:
 ## Meta trees and currencies listed in "reset_meta"/"reset_currencies" are
 ## cleared; a prestige with "changes_planet" moves the game to
 ## [param next_planet] (an unlocked planet; empty keeps the current one).
+## A procedural planet is generated from [param seed] (negative: the offered
+## [member next_world_seed]) at the current world depth. Leaving a procedural
+## world whose run reached its "depth_milestone" deepens later worlds.
 ## Everything else is kept.
-func perform_prestige(prestige_id: String, next_planet: String = "") -> bool:
+func perform_prestige(prestige_id: String, next_planet: String = "", seed: int = -1) -> bool:
 	if not can_prestige(prestige_id):
 		return false
 	if not next_planet.is_empty() and (not prestige_changes_planet(prestige_id) or not is_planet_unlocked(next_planet)):
@@ -443,16 +501,26 @@ func perform_prestige(prestige_id: String, next_planet: String = "") -> bool:
 			meta_levels.erase(meta_id)
 	for currency_id in prestige_reset_currencies(prestige_id):
 		resources[currency_id] = BigNumber.zero()
+	var leaving := prestige_resets_planet(prestige_id) or not next_planet.is_empty()
+	if leaving and is_procedural(planet_id):
+		var gen: Dictionary = content.planet(planet_id)["generator"]
+		if modifiers.milestones.has(str(gen.get("depth_milestone", ""))):
+			world_depth += 1
 	if prestige_resets_planet(prestige_id):
 		planet_id = content.starting_planet_id()
 	elif not next_planet.is_empty():
 		planet_id = next_planet
+		if is_procedural(planet_id):
+			world_seed = PlanetGenerator.clamp_seed(seed) if seed >= 0 else next_world_seed
+			world_seed_depth = world_depth
+			world_generator_version = PlanetGenerator.GENERATOR_VERSION
+			next_world_seed = roll_world_seed()
 	if not visited_planets.has(planet_id):
 		visited_planets.append(planet_id)
 	territories = []
 	produced = {}
 	run_time_sec = 0.0
-	modifiers = Modifiers.build(content, levels, meta_levels, territories, planet_id)
+	modifiers = _build_modifiers()
 	if colonies.size() > modifiers.colony_slots:
 		colonies.resize(modifiers.colony_slots)
 	for id in content.resource_ids():
@@ -561,6 +629,13 @@ func to_dict() -> Dictionary:
 		"planet_id": planet_id,
 		"visited_planets": visited_planets.duplicate(),
 		"achievements": achievements.duplicate(),
+		"world": {
+			"seed": world_seed,
+			"depth": world_seed_depth,
+			"generator_version": world_generator_version,
+			"next_seed": next_world_seed,
+			"world_depth": world_depth,
+		},
 		"colonies": colonies.duplicate(true),
 		"discovered": discovered.duplicate(),
 		"prestige_counts": prestige_counts.duplicate(),
@@ -595,6 +670,16 @@ func load_dict(data: Dictionary) -> void:
 				visited_planets.append(str(p))
 	if not visited_planets.has(planet_id):
 		visited_planets.append(planet_id)
+	var world_v: Variant = data.get("world", {})
+	if typeof(world_v) == TYPE_DICTIONARY:
+		var world: Dictionary = world_v
+		world_depth = maxi(int(world.get("world_depth", 0)), 0)
+		world_seed = PlanetGenerator.clamp_seed(int(world.get("seed", 0)))
+		world_seed_depth = clampi(int(world.get("depth", 0)), 0, world_depth)
+		next_world_seed = PlanetGenerator.clamp_seed(int(world.get("next_seed", next_world_seed)))
+		# Worlds are regenerated with the current generator; the saved version
+		# records which one made the world (GDD §12.2).
+		world_generator_version = int(world.get("generator_version", PlanetGenerator.GENERATOR_VERSION))
 	var ach: Variant = data.get("achievements", {})
 	if typeof(ach) == TYPE_DICTIONARY:
 		for id: String in (ach as Dictionary):
@@ -726,15 +811,15 @@ func _least_used_biome() -> String:
 
 
 func _rebuild() -> void:
-	modifiers = Modifiers.build(content, levels, meta_levels, territories, planet_id, colonies)
+	modifiers = _build_modifiers()
 	if colonies.size() > modifiers.colony_slots:
 		colonies.resize(modifiers.colony_slots)
-		modifiers = Modifiers.build(content, levels, meta_levels, territories, planet_id, colonies)
+		modifiers = _build_modifiers()
 	var founded := colonies.size()
 	while colonies.size() < modifiers.colony_slots:
 		colonies.append({"spec": _default_specialization(), "level": 1, "progress": 0.0})
 	if colonies.size() > founded:
-		modifiers = Modifiers.build(content, levels, meta_levels, territories, planet_id, colonies)
+		modifiers = _build_modifiers()
 		for i in range(founded, colonies.size()):
 			colony_founded.emit(i)
 	for i in colonies.size():

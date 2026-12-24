@@ -54,7 +54,7 @@ const WORLD_FLAGS: PackedStringArray = [
 	"atoms", "molecules", "dust_cloud", "accretion", "planet_formed", "crust",
 	"atmosphere", "oceans", "lightning", "life_signs", "microbial_mats", "oxygen_sky",
 	"vegetation", "fauna", "settlements", "cities", "orbital", "launches", "space_station",
-	"moon_base", "dyson_swarm", "galaxy",
+	"moon_base", "dyson_swarm", "galaxy", "ring_world", "stellar_engine",
 ]
 
 ## Tutorial condition type -> required parameters and their kinds.
@@ -418,6 +418,8 @@ static func _validate_prestige(items: Array, refs: Refs, resources: Array, miles
 			var exponent := float(g.get("exponent", 0))
 			if not _is_number(g.get("exponent")) or exponent <= 0.0 or exponent > 1.0:
 				errors.append("prestige '%s': gain.exponent must be in (0, 1]" % id)
+		if item.has("depth_bonus") and (not _is_number(item["depth_bonus"]) or float(item["depth_bonus"]) < 0.0):
+			errors.append("prestige '%s': depth_bonus must be a non-negative number" % id)
 		var bonus: Variant = item.get("milestone_bonus", {})
 		if typeof(bonus) != TYPE_DICTIONARY:
 			errors.append("prestige '%s': milestone_bonus must be an object" % id)
@@ -450,6 +452,43 @@ static func _validate_prestige(items: Array, refs: Refs, resources: Array, miles
 					errors.append("prestige '%s': reset_eras has unknown era '%s'" % [id, e])
 
 
+## A procedural template's generator (GDD §12.2): controlled pools only, every
+## factor positive, favoured and penalised ranges on the right side of 1.
+static func _validate_generator(id: String, gen_v: Variant, refs: Refs, milestones: Dictionary, errors: PackedStringArray) -> void:
+	if typeof(gen_v) != TYPE_DICTIONARY:
+		errors.append("planet '%s': generator must be an object" % id)
+		return
+	var gen: Dictionary = gen_v
+	var milestone := str(gen.get("depth_milestone", ""))
+	if milestone.is_empty() or not milestones.has(milestone):
+		errors.append("planet '%s': generator.depth_milestone must be a milestone a node grants" % id)
+	for pool_name: String in ["bonus_pool", "penalty_pool"]:
+		var pool: Variant = gen.get(pool_name, [])
+		if typeof(pool) != TYPE_ARRAY or (pool as Array).is_empty():
+			errors.append("planet '%s': generator.%s must be a non-empty array" % [id, pool_name])
+			continue
+		for entry_v: Variant in pool:
+			var entry: Dictionary = entry_v if typeof(entry_v) == TYPE_DICTIONARY else {}
+			var problem := _check_ref("resource", entry.get("resource"), refs)
+			if not problem.is_empty():
+				errors.append("planet '%s': generator.%s %s" % [id, pool_name, problem])
+			var lo := float(entry.get("min", 0.0)) if _is_number(entry.get("min")) else -1.0
+			var hi := float(entry.get("max", 0.0)) if _is_number(entry.get("max")) else -1.0
+			var ok := lo > 1.0 and hi >= lo if pool_name == "bonus_pool" else lo > 0.0 and hi >= lo and hi < 1.0
+			if not ok:
+				errors.append("planet '%s': generator.%s '%s' has an invalid factor range" % [id, pool_name, entry.get("resource")])
+	for count_name: String in ["bonus_count", "penalty_count", "sea_level"]:
+		var r: Variant = gen.get(count_name, [])
+		if typeof(r) != TYPE_ARRAY or (r as Array).size() != 2 or not _is_number(r[0]) or not _is_number(r[1]) or float(r[0]) > float(r[1]):
+			errors.append("planet '%s': generator.%s must be [min, max]" % [id, count_name])
+	var floor_v: Variant = gen.get("penalty_floor")
+	if not _is_number(floor_v) or float(floor_v) <= 0.0 or float(floor_v) >= 1.0:
+		errors.append("planet '%s': generator.penalty_floor must be between 0 and 1" % id)
+	var palettes: Variant = gen.get("palettes", [])
+	if typeof(palettes) != TYPE_ARRAY or (palettes as Array).is_empty():
+		errors.append("planet '%s': generator.palettes must be a non-empty array" % id)
+
+
 static func _validate_planets(items: Array, refs: Refs, milestones: Dictionary, errors: PackedStringArray) -> void:
 	var first := ""
 	var first_order := INF
@@ -475,6 +514,8 @@ static func _validate_planets(items: Array, refs: Refs, milestones: Dictionary, 
 				var c: Variant = (visual as Dictionary).get(key, [])
 				if typeof(c) != TYPE_ARRAY or (c as Array).size() != 3:
 					errors.append("planet '%s': visual.%s must be [r, g, b]" % [id, key])
+		if item.has("generator"):
+			_validate_generator(id, item["generator"], refs, milestones, errors)
 		var effects: Variant = item.get("effects", [])
 		if typeof(effects) != TYPE_ARRAY:
 			errors.append("planet '%s': effects must be an array" % id)
