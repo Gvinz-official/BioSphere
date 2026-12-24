@@ -136,6 +136,9 @@ func _check_all(locale: String, size: Vector2i, text_scale: float, ui_scale: flo
 			_check_screen(game, context + " species forms")
 		game.call("_close_mode")
 		await _frames(2)
+	game.call("toggle_dev_panel")
+	await _frames(3)
+	_check_screen(game, context + " developer panel")
 	game.queue_free()
 	await _frames(2)
 

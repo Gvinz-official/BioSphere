@@ -21,6 +21,9 @@ var last_offline_result: TimeValidator.Result = null
 ## Resources granted for offline time at load: id -> BigNumber.
 var last_offline_gains: Dictionary = {}
 
+## Production speed; only the developer panel changes it, and it is never saved.
+var time_scale: float = 1.0
+
 var _accumulator: float = 0.0
 var _discard_long_frame: bool = false
 
@@ -43,8 +46,12 @@ func _process(delta: float) -> void:
 		return
 	_discard_long_frame = false
 	while _accumulator >= TICK_SEC:
-		model.tick(TICK_SEC)
+		model.tick(TICK_SEC * time_scale)
 		_accumulator -= TICK_SEC
+
+
+func set_time_scale(value: float) -> void:
+	time_scale = maxf(value, 0.0)
 
 
 ## Drops time gathered before now; the next long frame is not played online.
@@ -89,6 +96,7 @@ func load_from_dict(slot: int, data: Dictionary, record: TimeRecord) -> void:
 
 func _clear_session() -> void:
 	active_slot = -1
+	time_scale = 1.0
 	time_record = TimeRecord.new()
 	last_offline_result = null
 	last_offline_gains = {}

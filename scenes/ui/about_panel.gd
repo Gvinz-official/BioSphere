@@ -5,6 +5,12 @@ extends PanelContainer
 
 signal closed
 
+## Taps on the version that switch developer mode.
+const DEV_TAPS: int = 7
+
+var _taps: int = 0
+var _made: Label
+
 
 static func open_overlay(parent: Control) -> Control:
 	var overlay := ColorRect.new()
@@ -33,10 +39,13 @@ func _ready() -> void:
 	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	title.theme_type_variation = "SubtitleLabel"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.mouse_filter = Control.MOUSE_FILTER_STOP
+	title.gui_input.connect(_on_title_input)
 	box.add_child(title)
 	var made := Label.new()
 	made.text = "about.made_with"
 	made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_made = made
 	box.add_child(made)
 	var text := RichTextLabel.new()
 	text.name = "Licences"
@@ -70,6 +79,16 @@ static func licence_text() -> String:
 	for id: String in licences:
 		parts.append("%s\n\n%s" % [id, licences[id]])
 	return "\n\n".join(parts)
+
+
+func _on_title_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		_taps += 1
+		if _taps >= DEV_TAPS:
+			_taps = 0
+			SettingsManager.set_developer_mode(not SettingsManager.developer_mode)
+			_made.text = "about.dev_on" if SettingsManager.developer_mode else "about.dev_off"
 
 
 func _close() -> void:

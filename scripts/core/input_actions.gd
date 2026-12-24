@@ -11,6 +11,7 @@ const TOGGLE_COLONIES: StringName = &"toggle_colonies"
 const TOGGLE_PLANETS: StringName = &"toggle_planets"
 const TOGGLE_UNIVERSE: StringName = &"toggle_universe"
 const TOGGLE_ACHIEVEMENTS: StringName = &"toggle_achievements"
+const TOGGLE_DEV_PANEL: StringName = &"toggle_dev_panel"
 ## Taps the central body from the keyboard (accessibility; no key repeat).
 const TAP_WORLD: StringName = &"tap_world"
 
@@ -25,6 +26,7 @@ static func ensure() -> void:
 	_add(TOGGLE_UNIVERSE, [KEY_U])
 	_add(TOGGLE_ACHIEVEMENTS, [KEY_A])
 	_add(TAP_WORLD, [KEY_SPACE])
+	_add(TOGGLE_DEV_PANEL, [KEY_F12])
 
 
 ## Display name of the first key bound to [param action] ("" if none).

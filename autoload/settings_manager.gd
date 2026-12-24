@@ -28,6 +28,9 @@ var autosave_interval_sec: int = 60
 var text_scale: float = 1.0
 var high_contrast: bool = false
 var reduce_motion: bool = false
+## Shows the developer panel. On in debug builds; in a release build it is
+## turned on by tapping the version in "About" several times.
+var developer_mode: bool = OS.is_debug_build()
 ## Rendering quality (GDD §16.7): a [QualityProfile] choice. The automatic
 ## result is remembered per graphics card so quality does not drop anew at
 ## every launch.
@@ -56,6 +59,7 @@ func load_settings() -> void:
 	text_scale = nearest_text_scale(float(cfg.get_value("accessibility", "text_scale", text_scale)))
 	high_contrast = bool(cfg.get_value("accessibility", "high_contrast", high_contrast))
 	reduce_motion = bool(cfg.get_value("accessibility", "reduce_motion", reduce_motion))
+	developer_mode = bool(cfg.get_value("game", "developer_mode", developer_mode))
 	var saved_quality := str(cfg.get_value("video", "quality", quality))
 	quality = saved_quality if QualityProfile.CHOICES.has(saved_quality) else QualityProfile.AUTO
 	auto_quality = str(cfg.get_value("video", "auto_quality", ""))
@@ -79,6 +83,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "auto_quality", auto_quality)
 	cfg.set_value("video", "auto_quality_adapter", auto_quality_adapter)
 	cfg.set_value("game", "autosave_interval_sec", autosave_interval_sec)
+	cfg.set_value("game", "developer_mode", developer_mode)
 	var err := cfg.save(settings_path)
 	if err != OK:
 		push_error("Settings: could not write %s (%s)" % [settings_path, error_string(err)])
@@ -111,6 +116,10 @@ func set_high_contrast(value: bool) -> void:
 
 func set_reduce_motion(value: bool) -> void:
 	_update(&"reduce_motion", value)
+
+
+func set_developer_mode(value: bool) -> void:
+	_update(&"developer_mode", value)
 
 
 ## Choosing automatic quality again starts the measurement over.
