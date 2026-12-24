@@ -69,7 +69,8 @@
 - [x] Визуальные эффекты: искры при касании и покупке, вспышка при смене эпохи и сбросе, плавные переходы экранов, своя палитра у каждой из 13 эпох
 - [x] Доступность: размер текста, высокий контраст, «меньше движения», касание пробелом, меню с клавиатуры, подсказки клавиш
 - [x] Android: пресет экспорта, кнопка «Назад», безопасные зоны экрана, масштаб дерева щипком, офлайн-время после сворачивания через проверку времени
-- [ ] Сборка APK и проверка на телефоне (нужен Android SDK)
+- [x] Отладочный APK собирается (arm64, Godot 4.8, Android SDK build-tools 36.1.0)
+- [ ] Проверка на телефоне
 - [ ] Плейтест
 
 ## Запуск
@@ -103,7 +104,7 @@ godot --headless --path . --export-release "Linux" build/linux/biosphere.x86_64
 godot --headless --path . --export-release "Windows Desktop" build/windows/biosphere.exe
 ```
 
-Для Android дополнительно нужны Android SDK (build-tools с `apksigner`) и JDK 17; пути к ним задаются в настройках редактора Godot.
+Для Android дополнительно нужны Android SDK (`platform-tools`, `build-tools;36.1.0`, `platforms;android-36`) и JDK (проверено на 21); пути к ним задаются в настройках редактора Godot.
 
 ```bash
 godot --headless --path . --export-debug "Android" build/android/biosphere.apk
