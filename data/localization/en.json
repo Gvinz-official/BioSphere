@@ -1596,6 +1596,6 @@
 	"dev.copy_kept": "A copy of your progress is kept and can be restored.",
 	"dev.copy_failed": "The copy could not be made, so nothing was changed.",
 	"dev.restored": "Progress restored from the copy.",
-	"about.dev_on": "Developer mode is on: open the panel from the game menu or with F12.",
+	"about.dev_on": "Developer mode is on. In the game: F12 or a long press on the menu button.",
 	"about.dev_off": "Developer mode is off."
 }

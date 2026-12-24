@@ -10,6 +10,8 @@ const TUTORIAL_REFRESH_SEC: float = 0.3
 ## Names listed in one "new entries" toast; the rest are counted.
 const MAX_TOAST_ENTRIES: int = 3
 const HUD_MARGIN: float = 20.0
+## Holding the menu button opens the developer panel (developer mode only).
+const DEV_HOLD_SEC: float = 1.5
 ## Fast tapping raises the tap sound a little, up to this many steps.
 const TAP_COMBO_MAX: float = 12.0
 const TAP_COMBO_PITCH: float = 0.015
@@ -54,7 +56,8 @@ var _menu_scroll: ScrollContainer
 var _menu_screens_sep: HSeparator
 var _overlay: Control
 var _dev_panel: DevPanel
-var _dev_button: Button
+var _menu_hold: float = 0.0
+var _menu_held: bool = false
 var _tutorial_events: Dictionary = {}
 var _hud_timer: float = 0.0
 var _tutorial_timer: float = 0.0
@@ -116,6 +119,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_tap_combo = maxf(_tap_combo - delta * 4.0, 0.0)
+	_track_menu_hold(delta)
 	_hud_timer -= delta
 	if _hud_dirty and _hud_timer <= 0.0:
 		_hud_timer = HUD_REFRESH_SEC
@@ -220,7 +224,8 @@ func _build_hud() -> void:
 	_menu_button.name = "MenuButton"
 	_menu_button.tooltip_text = "game.menu_tip"
 	_menu_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_menu_button.pressed.connect(toggle_menu)
+	_menu_button.button_down.connect(_on_menu_button_down)
+	_menu_button.pressed.connect(_on_menu_button)
 	top.add_child(_menu_button)
 
 	var spacer := Control.new()
@@ -328,7 +333,6 @@ func _build_menu() -> void:
 	_menu_item(items, "game.help", _open_hints, "HintsButton", InputActions.OPEN_HINTS)
 	_menu_item(items, "game.save", _save, "SaveButton")
 	_menu_item(items, "game.settings", _open_settings, "SettingsButton")
-	_dev_button = _menu_item(items, "dev.title", toggle_dev_panel, "DevButton", InputActions.TOGGLE_DEV_PANEL)
 	_menu_item(items, "game.main_menu", _back_to_menu, "ExitButton")
 
 
@@ -381,7 +385,6 @@ func toggle_menu(from_keyboard: bool = false) -> void:
 	elif not _has_overlay():
 		_close_mode()
 		close_dev_panel()
-		_dev_button.visible = SettingsManager.developer_mode
 		_menu_layer.visible = true
 		_fit_menu()
 		_menu_layer.move_to_front()
@@ -421,7 +424,6 @@ func _refresh_hud() -> void:
 	_planets_button.visible = _prestige_visible(PLANETARY_ID)
 	_universe_button.visible = _prestige_visible(UNIVERSAL_ID)
 	_achievements_button.visible = not model.achievements.is_empty()
-	_dev_button.visible = SettingsManager.developer_mode
 	_menu_screens_sep.visible = _encyclopedia_button.visible or _evolution_button.visible or _colonies_button.visible \
 			or _planets_button.visible or _universe_button.visible or _achievements_button.visible
 	_research_button.set_highlight(_mode == null and _can_research_something())
@@ -755,6 +757,26 @@ func _close_mode() -> void:
 
 
 # --- Developer panel ---------------------------------------------------------------------
+
+func _on_menu_button_down() -> void:
+	_menu_hold = 0.0
+	_menu_held = false
+
+
+func _on_menu_button() -> void:
+	if not _menu_held:
+		toggle_menu()
+
+
+## The way in on a phone, where there is no F12.
+func _track_menu_hold(delta: float) -> void:
+	if _menu_held or not SettingsManager.developer_mode or not _menu_button.button_pressed:
+		return
+	_menu_hold += delta
+	if _menu_hold >= DEV_HOLD_SEC:
+		_menu_held = true
+		toggle_dev_panel()
+
 
 func toggle_dev_panel() -> void:
 	if is_instance_valid(_dev_panel):

@@ -23,7 +23,7 @@ func after_each() -> void:
 		_game.queue_free()
 	SaveManager.delete_slot(0)
 	SaveManager.storage = _real_storage
-	SettingsManager.set_developer_mode(OS.is_debug_build())
+	SettingsManager.set_developer_mode(false)
 	SettingsManager.settings_path = _real_settings
 	DirAccess.remove_absolute(SETTINGS)
 
@@ -109,10 +109,10 @@ func test_hidden_without_developer_mode() -> void:
 	SettingsManager.set_developer_mode(false)
 	var panel := await _open()
 	check(panel == null, "F12 does nothing")
-	_game.call("toggle_menu")
-	await _frames(2)
-	check(not (_game.find_child("DevButton", true, false) as Button).visible, "and the menu has no such item")
-	_game.call("close_menu")
+	_game.call("_on_menu_button_down")
+	(_game.get("_menu_button") as BaseButton).set_pressed_no_signal(true)
+	_game.call("_track_menu_hold", 5.0)
+	check(_game.find_child("DevPanel", true, false) == null, "neither does holding the menu button")
 	var overlay := AboutPanel.open_overlay(_game)
 	await _frames(2)
 	var tap := InputEventMouseButton.new()
@@ -123,3 +123,44 @@ func test_hidden_without_developer_mode() -> void:
 	check(SettingsManager.developer_mode, "tapping the version turns it on")
 	overlay.queue_free()
 	await _frames(1)
+
+
+func test_panel_is_off_by_default_and_not_in_the_menu() -> void:
+	var fresh: Node = (load("res://autoload/settings_manager.gd") as GDScript).new()
+	check(not bool(fresh.get("developer_mode")), "off in every build")
+	fresh.free()
+	_game = (load(SceneRouter.GAMEPLAY) as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(_game)
+	await _frames(2)
+	for b in _game.find_child("GameMenu", true, false).find_children("*", "Button", true, false):
+		check(not (b as Button).text.begins_with("dev."), "the menu does not give the panel away")
+
+
+func test_holding_the_menu_button_opens_the_panel() -> void:
+	_game = (load(SceneRouter.GAMEPLAY) as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(_game)
+	await _frames(2)
+	var at := (_game.get("_menu_button") as Control).get_global_rect().get_center()
+	_mouse(at, true)
+	await _frames(1)
+	_game.call("_track_menu_hold", 2.0)
+	check(is_instance_valid(_game.get("_dev_panel")), "a long press opens it")
+	_mouse(at, false)
+	await _frames(1)
+	check(not bool(_game.call("is_menu_open")), "and the menu stays closed")
+	_game.call("close_dev_panel")
+	await _frames(2)
+	_mouse(at, true)
+	await _frames(1)
+	_mouse(at, false)
+	await _frames(1)
+	check(bool(_game.call("is_menu_open")), "a normal press still opens the menu")
+
+
+func _mouse(at: Vector2, pressed: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = pressed
+	ev.position = at
+	ev.global_position = at
+	_game.get_viewport().push_input(ev, true)
